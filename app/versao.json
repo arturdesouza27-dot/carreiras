@@ -1,17 +1,17 @@
 {
- "versao": 39,
- "notas": "Acha o save de cada FIFA/EA FC sozinho, lê saves do FIFA 15/16 e mostra o botão de carregar o save em todos os jogos",
+ "versao": 40,
+ "notas": "Calendário lido do save, pesquisa de jogadores e times, pedidos da diretoria e do técnico, respostas prontas e por voz, modo sem IA, troféus novos",
  "arquivos": {
-  "index.html": "64f5f009c105456c69a0e34d83c8d9c914f8f4162e4715382195ae8b80516b01",
-  "nativo.js": "58b23c293dac07fcec261e86e57e26a6b27ab4476ef7e42bbcc0f71bdf1b3082",
+  "index.html": "e66bcd1ed97844ad749e0e5659caa3c64b90fc49c50671ad43dd093159456275",
+  "nativo.js": "64b55afe60c24ccf98f47d613f794c3b6a0194a0727b999aa409529a9c0a2d84",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
-  "save-parser.js": "aa41d49cc479584aa989722ef5fc0c91c262f95bf5c96c769fbfc60f7f50fe52",
+  "save-parser.js": "8041a43ed8d5932ca7e78fa08f140cc1a87a2e262d73649840f7f13f219dd241",
   "fzstd.js": "505a947edf70b86ab2a480dac7d11dd06e4994ae1c2f24150b7c851aea57dbba",
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
  },
  "exe": {
-  "versao": 5,
+  "versao": 6,
   "arquivo": "programa/Carreira FIFA.exe",
-  "sha256": "053a5142d80b9a8001357cec685eafa6caf424427d864c1835a85a882c31e0f5"
+  "sha256": "019818f160147f6b715a1ab69a88aef4fbd3b6ce8c40efcf7069cdf222011151"
  }
 }

@@ -651,6 +651,33 @@ body[data-view=inicio] #fab{display:none}
 :root[data-era="24"] .areas a{text-transform:none;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px}
 :root[data-era="24"] .areas a.on{background:#c6ff3d;color:#0b0d0c;border-bottom-color:transparent;border-radius:999px;margin:12px 4px}
 :root[data-era="24"] .areas a i{background:#0b0d0c;color:#c6ff3d}
+
+/* ===== v40 ===== */
+.keys{display:none!important}
+.tro[data-tip]{position:relative}
+.tro[data-tip]:hover::after,.tro[data-tip]:focus::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:300px;white-space:normal;background:#0b0e13;color:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:500 13px/1.4 Barlow,sans-serif;text-transform:none;z-index:30;box-shadow:0 8px 24px #0008}
+.uj{display:flex;align-items:center;gap:10px;padding:10px 14px;color:inherit;text-decoration:none}.uj span:last-child{display:flex;flex-direction:column}.uj small{opacity:.7}
+.uj-r{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;color:#fff;font:800 13px 'Barlow Condensed',sans-serif;flex:none}
+.cal-m{margin:14px 0 4px;text-transform:capitalize}
+.cal-l{display:flex;flex-direction:column}
+.cal-r{display:grid;grid-template-columns:70px minmax(110px,1fr) minmax(180px,2fr) 120px;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line)}
+.cal-r.feito{opacity:.75}.cal-r.prox{background:color-mix(in srgb,var(--g) 16%,transparent);border-radius:8px;opacity:1}
+.cal-d{display:flex;flex-direction:column;line-height:1.1}.cal-d b{font:800 22px 'Barlow Condensed',sans-serif}.cal-d small,.cal-c{font-size:13px;opacity:.75}
+.cal-a{display:flex;align-items:center;gap:8px}.cal-a small{opacity:.65;margin-left:4px}.cal-x{text-align:right;font-weight:700}
+.tbf{width:100%}.tbf td,.tbf th{padding:5px 6px;text-align:center}
+.pq-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;margin-top:8px}
+.pq-r,.pd-n,.mundo-i{display:flex;align-items:center;gap:10px;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:inherit;cursor:pointer;min-height:0;font:inherit;text-transform:none;letter-spacing:0}
+.pq-r img,.pd-n img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none}
+.pq-r .mav,.pd-n .mav{width:42px;height:42px;border-radius:50%;display:inline-grid;place-items:center;background:#5d6470;color:#fff;font-weight:700;font-size:13px;flex:none}
+.pq-r span,.pd-n span{display:flex;flex-direction:column;min-width:0}.pq-r small,.pd-n small{opacity:.7;font-size:13px}.pq-t{margin-left:auto;flex-direction:row!important;align-items:center;gap:6px;font-size:13px;opacity:.85}
+.pd-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.pd-c h3{margin:0 0 6px}.pd-r{display:flex;gap:6px;align-items:center;margin-bottom:6px}.pd-n{flex:1;min-width:0}.pd-m{color:var(--g)!important;opacity:1!important}.pd-o{min-height:36px;padding:0 10px}
+.eq{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.eq-av{display:flex}
+.eq-a{width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;background:#3a404a;color:#fff;font:800 13px 'Barlow Condensed',sans-serif;border:2px solid var(--card,#11151b);margin-left:-8px}.eq-a:first-child{margin-left:0}.eq-a.on{background:var(--g);color:var(--gi,#fff)}
+.eq-d summary{cursor:pointer;font-weight:700;margin-top:6px}.eq-r{border-top:1px solid var(--line);padding:8px 0}
+.prontas{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pr{min-height:32px;padding:0 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:inherit;font:600 13px Barlow,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}.pr:hover{border-color:var(--g)}.pr.mic{display:inline-flex;align-items:center;gap:6px;border-color:var(--g)}
+.mundo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}.mundo-i span{display:flex;flex-direction:column}.mundo-i small{opacity:.7}
+@media(max-width:700px){.cal-r{grid-template-columns:56px 1fr 90px}.cal-c{display:none}}
 </style>
 </head>
 <body>
@@ -696,6 +723,8 @@ body[data-view=inicio] #fab{display:none}
   <div class="stack"><div class="card stack"><h2>Curto prazo</h2><p class="lbl">Objetivos desta temporada, do próprio jogo</p><div id="ob-cl"></div>
     <form id="ob-add" class="row" style="gap:6px;flex-wrap:nowrap"><input id="ob-novo" placeholder="Ex.: Terminar entre os 4 primeiros" aria-label="Novo objetivo"><button class="ghost">Adicionar</button></form></div></div>
 </div></section>
+<section class="view" id="v-calendario"><div class="card stack" id="cal-box"></div></section>
+<section class="view" id="v-pesquisa"><div class="card stack" id="pq-box"></div></section>
 <section class="view" id="v-recordes"><div class="pgrid"><div class="card stack span2" id="rc-rec"></div><div class="card stack" id="rc-era"></div><div class="card stack" id="rc-conq" style="grid-column:1/-1"></div></div></section>
 <section class="view" id="v-funcionarios"><div class="fc-g"><div class="card fc-l" id="fc-lista"></div><div class="card stack"><div id="fc-head"></div><div id="fc-chat" class="stack fc-chat"></div>
   <form id="fc-form" class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-end"><textarea id="fc-txt" rows="2" placeholder="Escreva a mensagem (Enter envia)" aria-label="Mensagem"></textarea><button class="pri" id="fc-send">Enviar</button></form></div></div></section>
@@ -775,6 +804,7 @@ body[data-view=inicio] #fab{display:none}
       <div class="card stack" id="tf-tec"></div>
       <div class="card stack" id="tf-linha"></div><div class="card stack" id="tf-prem"></div>
       <div class="card stack" id="tf-hist"></div>
+      <div class="card stack" id="tf-mundo"></div>
       <details class="card"><summary>Registrar um título na mão</summary>
         <form id="tf-form" class="stack" style="margin-top:10px">
           <p class="note">Use para um título que o app não pegou pelos prints, ou para títulos que você ganhou como técnico em outro clube ou em outra carreira.</p>
@@ -1010,7 +1040,7 @@ body[data-view=inicio] #fab{display:none}
     </div>
   </section>
 </main>
-<div class="keys" aria-label="Atalhos"><span><kbd>Ctrl+Shift+F</kbd>Print automático no app do PC</span><span><kbd>Win+Alt+PrtScn</kbd>Print do Windows</span><span class="r">App de fã, sem ligação com a EA. Clubes, dirigentes, jornalistas e veículos reais; falas fictícias.</span></div>
+<div class="keys" aria-label="Atalhos" hidden><span><kbd>Ctrl+Shift+F</kbd>Print automático no app do PC</span><span><kbd>Win+Alt+PrtScn</kbd>Print do Windows</span><span class="r">App de fã, sem ligação com a EA. Clubes, dirigentes, jornalistas e veículos reais; falas fictícias.</span></div>
 </div>
 </div>
 
@@ -1327,6 +1357,7 @@ async function importSave(buf,auto){
   const prevDate=prev?.clube?.id===r.clube.id?prev.gameDate:'';
   S.game={label:r.label,gameDate:r.gameDate,temporada:r.temporada,tecnico:r.tecnico,clube:r.clube,liga:r.liga||[],squad:r.squad,news,transfers:tr,editados:r.editados||{},importedAt:Date.now()};applyPatchNames(true);ensureNames().catch(console.error);
   await saveDoc('game');
+  try{await aplicaComps(r.comps,r,prevDate)}catch(e){console.error(e)}
   const nNew=r.news.filter(n=>!(oldNews||[]).some(o=>o.data+o.titulo===n.data+n.titulo)).length;
   render();
   checkMissions().then(()=>rScout());
@@ -1383,6 +1414,7 @@ async function applyShot(r){
     const x=r.resultado,casa=isMe(x.casa),fora=isMe(x.fora);
     if(!casa&&!fora){await shotNews(r);return `resultado ${x.casa} ${x.golsCasa}x${x.golsFora} ${x.fora} não envolve o ${club()}, virou notícia.`}
     const m={id:uid(),t:Date.now(),temporada:season(),data:S.game?.gameDate||'',comp:str(x.competicao),adv:str(casa?x.fora:x.casa),mando:casa?'Casa':'Fora',gp:+(casa?x.golsCasa:x.golsFora)||0,gc:+(casa?x.golsFora:x.golsCasa)||0,aut:str(x.autores)+(x.melhor?` · Melhor em campo: ${x.melhor}`:''),notas:(x.notas||[]).filter(n=>n?.nome&&+n.nota).slice(0,18).map(n=>({nome:str(n.nome),nota:+n.nota})),fonte:'print'};
+    {const sv=S.matches.find(o=>o.fonte==='save'&&mesmoTime(o.adv,m.adv)&&o.gp===m.gp&&o.gc===m.gc&&(!o.data||!m.data||Math.abs(dBetween(o.data,m.data))<=6));if(sv){const novo=!sv.det;Object.assign(sv,{aut:m.aut,notas:m.notas,det:true});await putItem('matches',sv);if(novo)afterMatch(sv).catch(console.error);return `jogo completado com o print: ${club()} ${m.gp}x${m.gc} ${m.adv}.`}}
     const dup=S.matches.find(o=>norm(o.adv)===norm(m.adv)&&o.gp===m.gp&&o.gc===m.gc&&(o.data||'')===(m.data||'')&&Date.now()-(o.t||0)<6*36e5);
     if(dup)return `jogo já registrado (${club()} ${m.gp}x${m.gc} ${m.adv}).`;
     await putItem('matches',m);
@@ -1959,16 +1991,17 @@ const HON={liverpool:[
  {comp:'Segunda Divisão Inglesa',anos:[1894,1896,1905,1962]}]};
 function trType(c){const t=norm(c);return /super|shield|community|recopa/.test(t)?'escudo':/champions|campeoes|libertadores|orelhuda/.test(t)?'orelhuda':/uefa cup|copa da uefa|europa league|liga europa|conference/.test(t)?'europa':/super|shield|community|supercopa|recopa/.test(t)?'escudo':/mundial|world|intercontinental/.test(t)?'mundo':/liga|league|premier|campeonato|division|divisao|serie|bundesliga|ligue|eredivisie|brasileir/.test(t)&&!/copa da liga|league cup|carabao|efl cup/.test(t)?'liga':'copa'}
 function trIcon(tp,silver){
-  const g=silver?['#f4f6f8','#aab3bd','#6b7480']:['#ffe69a','#f0b93a','#9a6a12'],id='tg'+Math.random().toString(36).slice(2,7);
-  const d=`<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${g[2]}"/><stop offset=".45" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient></defs>`,f=`url(#${id})`;
-  const base=`<rect x="22" y="96" width="36" height="10" rx="2" fill="#2a1d10"/><rect x="18" y="104" width="44" height="8" rx="2" fill="#1d140b"/>`;
+  const g=silver?['#ffffff','#c9d0d8','#7d8692','#4b525c']:['#fff4c2','#f6cf55','#c8901c','#7a5208'],id='tg'+Math.random().toString(36).slice(2,7);
+  const d=`<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${g[3]}"/><stop offset=".28" stop-color="${g[1]}"/><stop offset=".5" stop-color="${g[0]}"/><stop offset=".72" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a1c"/><stop offset="1" stop-color="#22160b"/></linearGradient></defs>`,f=`url(#${id})`,sh='stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none" stroke-linecap="round"',ln=`stroke="${g[3]}" stroke-opacity=".55" stroke-width="1"`;
+  const pe=(y)=>`<path d="M36 ${y}h8l1 6h-10z" fill="${f}"/><ellipse cx="40" cy="${y+7}" rx="8" ry="2.6" fill="${f}" ${ln}/><path d="M35 ${y+8}h10l3 ${86-y-8}H32z" fill="${f}"/><path d="M27 86h26l3 6H24z" fill="${f}" ${ln}/>`;
+  const base=`<rect x="20" y="92" width="40" height="9" rx="1.5" fill="url(#${id}w)"/><rect x="16" y="100" width="48" height="12" rx="2" fill="url(#${id}w)"/><rect x="28" y="103.5" width="24" height="5" rx="1" fill="${f}" opacity=".9"/>`;
   const body={
-   copa:`<path d="M24 14h32v18c0 13-7 22-16 22s-16-9-16-22z" fill="${f}"/><path d="M24 20c-10 0-12 16 2 20M56 20c10 0 12 16-2 20" stroke="${f}" stroke-width="4" fill="none"/><rect x="36" y="54" width="8" height="26" fill="${f}"/><path d="M28 96l4-16h16l4 16z" fill="${f}"/>`,
-   liga:`<path d="M30 6l4 6 6-6 6 6 4-6v12H30z" fill="${f}"/><path d="M28 18h24v26c0 10-5 16-12 16s-12-6-12-16z" fill="${f}"/><rect x="37" y="60" width="6" height="22" fill="${f}"/><path d="M26 96l6-14h16l6 14z" fill="${f}"/>`,
-   orelhuda:`<path d="M26 10h28v24c0 14-6 22-14 22s-14-8-14-22z" fill="${f}"/><path d="M26 14C6 10 6 44 28 46M54 14c20-4 20 30-2 32" stroke="${f}" stroke-width="5" fill="none"/><rect x="36" y="56" width="8" height="24" fill="${f}"/><path d="M28 96l4-16h16l4 16z" fill="${f}"/>`,
-   europa:`<path d="M32 6h16l-2 40c0 8-2 12-6 12s-6-4-6-12z" fill="${f}"/><path d="M30 20h20" stroke="#fff" stroke-width="1" opacity=".4"/><rect x="37" y="58" width="6" height="24" fill="${f}"/><path d="M28 96l4-14h16l4 14z" fill="${f}"/>`,
-   escudo:`<path d="M40 10l24 8v22c0 22-12 34-24 40C28 74 16 62 16 40V18z" fill="${f}"/><path d="M40 20l14 5v15c0 14-7 22-14 26-7-4-14-12-14-26V25z" fill="none" stroke="#fff" stroke-width="1.5" opacity=".45"/>`,
-   mundo:`<circle cx="40" cy="34" r="22" fill="${f}"/><path d="M18 34h44M40 12c-10 12-10 32 0 44M40 12c10 12 10 32 0 44" stroke="#fff" stroke-width="1.4" fill="none" opacity=".45"/><path d="M30 56h20l-4 26H34z" fill="${f}"/>`}[tp];
+   copa:`<circle cx="40" cy="5" r="3" fill="${f}"/><path d="M30 11c2-3 18-3 20 0l-1 3H31z" fill="${f}" ${ln}/><path d="M21 14h38v5c0 17-8 29-19 29S21 36 21 19z" fill="${f}" ${ln}/><path d="M22 18C9 17 8 37 25 40M58 18c13-1 14 19-3 22" stroke="${f}" stroke-width="4" fill="none"/><path d="M21 19h38" ${ln}/><path d="M27 22c0 10 3 18 8 22" ${sh}/>${pe(48)}`,
+   liga:`<path d="M27 3l4 7 4-7 5 7 5-7 4 7 4-7v12H27z" fill="${f}" ${ln}/><circle cx="40" cy="7" r="1.8" fill="#fff" opacity=".7"/><path d="M23 15h34v7c0 15-7 26-17 26S23 37 23 22z" fill="${f}" ${ln}/><path d="M24 20c-8 0-9 12 1 15M56 20c8 0 9 12-1 15" stroke="${f}" stroke-width="3" fill="none"/><path d="M28 21c0 9 3 17 7 21" ${sh}/>${pe(48)}`,
+   orelhuda:`<path d="M27 8h26v22c0 15-6 24-13 24s-13-9-13-24z" fill="${f}" ${ln}/><path d="M27 11C4 3 2 46 29 47M53 11c23-8 25 35-2 36" stroke="${f}" stroke-width="6" fill="none"/><path d="M27 11C10 7 8 40 29 43" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" fill="none"/><path d="M31 13c0 12 2 24 6 32" ${sh}/>${pe(54)}`,
+   europa:`<path d="M33 2h14l4 10-3 30c-1 9-4 14-8 14s-7-5-8-14l-3-30z" fill="${f}" ${ln}/><path d="M30 12h20M31 24h18M32 36h16" ${ln}/><path d="M36 6l-2 34" ${sh}/><path d="M29 14c-6 2-6 10 1 12M51 14c6 2 6 10-1 12" stroke="${f}" stroke-width="2.5" fill="none"/>${pe(56)}`,
+   escudo:`<path d="M40 6l26 9v24c0 25-13 38-26 45C27 77 14 64 14 39V15z" fill="${f}" ${ln}/><path d="M40 16l16 6v16c0 16-8 25-16 30-8-5-16-14-16-30V22z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/><path d="M40 30l3.5 7 7.5 1-5.5 5 1.5 7.5L40 47l-7 3.5 1.5-7.5-5.5-5 7.5-1z" fill="#fff" opacity=".55"/><path d="M20 20c0 20 4 34 12 44" ${sh}/><rect x="30" y="92" width="20" height="6" rx="1" fill="url(#${id}w)"/>`,
+   mundo:`<path d="M28 60c-6-6-9-14-8-24M52 60c6-6 9-14 8-24" stroke="${f}" stroke-width="4" fill="none"/><circle cx="40" cy="30" r="20" fill="${f}" ${ln}/><path d="M20 30h40M40 10c-9 11-9 29 0 40M40 10c9 11 9 29 0 40M23 20h34M23 40h34" stroke="${g[3]}" stroke-opacity=".5" stroke-width="1.2" fill="none"/><path d="M28 18c-3 5-4 12-2 18" ${sh}/><path d="M30 52h20l-3 34H33z" fill="${f}" ${ln}/><path d="M27 86h26l3 6H24z" fill="${f}"/>`}[tp];
   return `<svg viewBox="0 0 80 114" aria-hidden="true">${d}${body}${tp==='escudo'?'':base}</svg>`;
 }
 const trofeus=()=>S.career.trofeus||[];
@@ -1991,7 +2024,7 @@ async function loadHonra(btn){
   S.career.honra={clube:k,lista:L,ia:true};await saveDoc('career');rTrof();
 }
 function honList(){const k=norm(club()),ano=anoReal();if(HON[k])return HON[k].map(x=>({...x,anos:x.anos.filter(a=>a<=ano)})).filter(x=>x.anos.length);return S.career.honra?.clube===k?S.career.honra.lista:null}
-const trCard=(comp,n,linha,silver,novo)=>`<div class="tro${novo?' novo':''}">${n>1?`<span class="x">×${n}</span>`:''}${trIcon(trType(comp),silver)}<b>${esc(comp)}</b><small>${esc(linha)}</small></div>`;
+const trCard=(comp,n,linha,silver,novo,tip)=>`<div class="tro${novo?' novo':''}"${tip?` data-tip="${esc(tip)}" tabindex="0"`:''}>${n>1?`<span class="x">×${n}</span>`:''}${trIcon(trType(comp),silver)}<b>${esc(comp)}</b><small>${esc(linha)}</small></div>`;
 function group(list){const m=new Map();for(const t of list){const k=norm(t.comp);if(!m.has(k))m.set(k,{comp:t.comp,items:[]});m.get(k).items.push(t)}return[...m.values()]}
 function rTrof(){
   if(!S.game){$('tf-car').innerHTML='<div class="empty">Carregue o save ou comece a carreira para abrir a sala de troféus.</div>';$('tf-tec').innerHTML='';$('tf-hist').innerHTML='';return}
@@ -2001,7 +2034,7 @@ function rTrof(){
   const porClube=new Map();for(const t of tec){if(!porClube.has(t.clube))porClube.set(t.clube,[]);porClube.get(t.clube).push(t)}
   $('tf-tec').innerHTML=`<div class="row sp"><h3>Como técnico: ${esc(nome)}</h3><span class="lbl">${tec.length} título${tec.length===1?'':'s'} na carreira de treinador</span></div>${tec.length?[...porClube].map(([c,l])=>`<p class="lbl" style="margin-top:6px">${esc(c)}</p><div class="shelf">${group(l).map(g=>trCard(g.comp,g.items.length,g.items.map(i=>i.temporada).join(' · '),true)).join('')}</div>`).join('')+'<div class="plank"></div>':'<p class="note">Todos os títulos que você ganhar com qualquer clube entram aqui. Já ganhou algum antes desta carreira? Registre em <b>Registrar um título na mão</b>.</p>'}`;
   const H=honList();const tot=H?H.reduce((a,x)=>a+x.anos.length,0):0;
-  $('tf-hist').innerHTML=`<div class="row sp"><h3>História do ${esc(club())}</h3><span class="lbl">${H?tot+' títulos até '+esc(seasonReal()):''}</span></div>${H?`<div class="shelf">${H.map(x=>trCard(x.comp,x.anos.length,x.anos.length>6?`${x.anos.slice(0,3).join(', ')} … ${x.anos.slice(-2).join(', ')}`:x.anos.join(', '),false)).join('')}</div><div class="plank"></div><p class="note">${S.career.honra?.ia&&!HON[norm(club())]?'Lista montada pela IA com os títulos reais do clube; pode ter erro, confira.':'Títulos reais do clube até o começo da carreira.'} Os títulos ganhos no jogo não entram aqui, ficam na estante da carreira.</p>`:ai?'<p class="note">Buscando os títulos reais do clube…</p>':'<p class="note">Abra o app pelo Claude para a IA montar a história de títulos do clube.</p>'}`;
+  $('tf-hist').innerHTML=`<div class="row sp"><h3>História do ${esc(club())}</h3><span class="lbl">${H?tot+' títulos até '+esc(seasonReal()):''}</span></div>${H?`<div class="shelf">${histCards(H)}</div><div class="plank"></div><p class="note">${S.career.honra?.ia&&!HON[norm(club())]?'Lista montada pela IA com os títulos reais do clube; pode ter erro, confira.':'Títulos reais do clube até o começo da carreira.'} Os títulos ganhos nesta carreira entram com ★. Passe o mouse num troféu para ver todos os anos.</p>`:ai?'<p class="note">Buscando os títulos reais do clube…</p>':'<p class="note">Abra o app pelo Claude para a IA montar a história de títulos do clube.</p>'}`;
   $('tr-tot').textContent=`${car.length} na carreira · ${tot} na história`;
   if(!H&&ai&&!rTrof.busy){rTrof.busy=true;loadHonra().catch(()=>{}).finally(()=>{rTrof.busy=false})}
 }
@@ -2040,7 +2073,7 @@ function rClube(){
   $('cl-rivais').hidden=!R.length;
   $('cl-rivais').innerHTML=R.length?`<h3>Rivalidades</h3>${R.map(r=>{const c=crestByName(r.nome),h=h2hOf(r.nome);return `<div style="border-top:1px solid var(--line);padding:10px 0"><div class="row" style="gap:10px;align-items:center">${c?`<img src="${c}" alt="" style="width:40px;height:40px;object-fit:contain;flex:none">`:''}<div style="flex:1 1 160px"><b>${esc(r.nome)}</b>${r.classico?` · <span class="lbl">${esc(r.classico)}</span>`:''}<br><span class="lbl">Rivalidade ${esc(r.intensidade||'')}</span></div><button class="ghost" data-previa="${esc(r.nome)}" style="min-height:36px" ${ai?'':'disabled'}>Prévia do clássico</button></div><p style="margin-top:6px">${esc(r.origem)}</p>${r.jogos?`<p class="lbl">História real (aproximada): ${esc(r.jogos)} jogos · ${esc(r.vitorias||'?')} vitórias, ${esc(r.empates||'?')} empates, ${esc(r.derrotas||'?')} derrotas</p>`:''}${r.marcante?`<p class="lbl">Jogo marcante: ${esc(r.marcante)}</p>`:''}<p class="lbl"><b>Nesta carreira:</b> ${h?`${h.j} jogo${h.j>1?'s':''} · ${h.v}V ${h.e}E ${h.d}D · gols ${h.gp}x${h.gc}`:'ainda não se enfrentaram'}</p></div>`}).join('')}`:'';
   const C0=confrontos(),C=[...C0,...(X?.confrontos||[]).filter(x=>x?.time&&!C0.some(c=>mesmoTime(c.adv,x.time))).map(x=>({adv:x.time,j:0,v:0,e:0,d:0,gp:0,gc:0,ult:null}))];
-  $('cl-h2h').innerHTML=`<div class="row sp"><h3>Confrontos na carreira</h3><span class="lbl">${C0.length} enfrentado${C0.length===1?'':'s'} na carreira</span></div>${C.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:520px"><thead><tr class="lbl"><th style="text-align:left;padding:4px">Adversário</th><th>História real</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Gols</th><th style="text-align:left">Último na carreira</th></tr></thead><tbody>${C.map(x=>{const u=x.ult,rv=R.some(r=>mesmoTime(r.nome,x.adv));return `<tr style="border-top:1px solid var(--line)"><td style="padding:6px 4px"><span class="row" style="gap:8px;align-items:center;flex-wrap:nowrap">${crestImg(crestByName(x.adv),22)}<span>${esc(x.adv)}${classicoDe(x.adv)?` <b style="color:var(--red);font-size:12px;text-transform:uppercase">${esc(classicoDe(x.adv))}</b>`:''}</span></span></td><td style="text-align:center;white-space:nowrap">${(h=>h&&h.jogos?`${h.jogos}J · ${h.vitorias}V ${h.empates}E ${h.derrotas}D`:'—')(h2hReal(x.adv))}</td><td style="text-align:center">${x.j}</td><td style="text-align:center">${x.v}</td><td style="text-align:center">${x.e}</td><td style="text-align:center">${x.d}</td><td style="text-align:center">${x.gp}x${x.gc}</td><td>${u?`${esc(u.comp||'Jogo')} · ${u.gp}x${u.gc} (${esc(u.mando)})`:'<span class="lbl">ainda não jogaram</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">Cada jogo que o app registrar (pelo print do resultado ou à mão) entra aqui, adversário por adversário.</p>'}<p class="note">História real: confrontos oficiais antes desta temporada, levantados pela IA (aproximados).</p>`;
+  $('cl-h2h').innerHTML=`<form id="cl-busca" class="row" style="gap:8px;margin-bottom:8px"><input id="cl-busca-t" list="pq-tl2" placeholder="Pesquisar o confronto com qualquer time" style="flex:1 1 240px" autocomplete="off"><datalist id="pq-tl2">${(typeof todosTimes==='function'?todosTimes():[]).map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="ghost">Ver confronto</button></form><div class="row sp"><h3>Confrontos na carreira</h3><span class="lbl">${C0.length} enfrentado${C0.length===1?'':'s'} na carreira</span></div>${C.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:520px"><thead><tr class="lbl"><th style="text-align:left;padding:4px">Adversário</th><th>História real</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Gols</th><th style="text-align:left">Último na carreira</th></tr></thead><tbody>${C.map(x=>{const u=x.ult,rv=R.some(r=>mesmoTime(r.nome,x.adv));return `<tr style="border-top:1px solid var(--line)"><td style="padding:6px 4px"><span class="row" style="gap:8px;align-items:center;flex-wrap:nowrap">${crestImg(crestByName(x.adv),22)}<span>${esc(x.adv)}${classicoDe(x.adv)?` <b style="color:var(--red);font-size:12px;text-transform:uppercase">${esc(classicoDe(x.adv))}</b>`:''}</span></span></td><td style="text-align:center;white-space:nowrap">${(h=>h&&h.jogos?`${h.jogos}J · ${h.vitorias}V ${h.empates}E ${h.derrotas}D`:'—')(h2hReal(x.adv))}</td><td style="text-align:center">${x.j}</td><td style="text-align:center">${x.v}</td><td style="text-align:center">${x.e}</td><td style="text-align:center">${x.d}</td><td style="text-align:center">${x.gp}x${x.gc}</td><td>${u?`${esc(u.comp||'Jogo')} · ${u.gp}x${u.gc} (${esc(u.mando)})`:'<span class="lbl">ainda não jogaram</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">Cada jogo que o app registrar (pelo print do resultado ou à mão) entra aqui, adversário por adversário.</p>'}<p class="note">História real: confrontos oficiais antes desta temporada, levantados pela IA (aproximados).</p>`;
   const pv=sorted('news').find(n=>n.tipo==='previa');
   const op=[...new Set([...R.map(r=>r.nome),...C.map(x=>x.adv),...(g.liga||[]).map(t=>t.nome).filter(Boolean)])];
   $('cl-previa').innerHTML=`<h3>Dia de jogo</h3><form id="cl-pv-form" class="row" style="gap:8px"><label for="cl-pv-adv" class="lbl" style="flex-basis:100%">Próximo adversário</label><input id="cl-pv-adv" placeholder="Everton" style="flex:1 1 200px" list="cl-pv-list"><datalist id="cl-pv-list">${op.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="pri" ${ai?'':'disabled'}>Gerar prévia</button></form>${pv?`<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><span class="lbl">${esc(pv.veiculo)}</span><h3>${esc(pv.titulo)}</h3>${pv.sub?`<p class="lbl">${esc(pv.sub)}</p>`:''}${paras(pv.texto)}</div>`:'<p class="note">Antes de um clássico ou jogo grande, a IA monta a página do dia de jogo: o histórico do confronto, a provocação do técnico rival e o clima da torcida.</p>'}`;
@@ -2535,7 +2568,7 @@ $('t-reset').onclick=async()=>{if(!(await dialog('Apagar a carreira do app?','Ap
 
 /* ---------- nova UI: início, áreas, central de mensagens ---------- */
 const AREAS=[
- {k:'central',n:'Central',foto:'coletiva2',tabs:[['mensagens','Mensagens'],['painel','Resumo'],['funcionarios','Funcionários']]},
+ {k:'central',n:'Central',foto:'coletiva2',tabs:[['mensagens','Mensagens'],['calendario','Calendário'],['painel','Resumo'],['funcionarios','Funcionários'],['pesquisa','Pesquisar']]},
  {k:'time',n:'Time',foto:'treino',tabs:[['elenco','Elenco'],['treino','Treino'],['medico','Médico'],['numeros','Números']]},
  {k:'midia',n:'Mídia',foto:'coletiva',tabs:[['noticias','Notícias'],['social','Redes e TV'],['coletiva','Coletiva']]},
  {k:'mercado',n:'Mercado',foto:'contrato',tabs:[['scouting','Scouting'],['transferencias','Transferências'],['contratos','Contratos']]},
@@ -3526,8 +3559,353 @@ function modeloMateria(P){
 }
 
 /* ---------- rotas ---------- */
-const VIEWS=['objetivos','recordes','funcionarios','medico','numeros','inicio','mensagens','contratos','financas','transferencias','painel','elenco','treino','noticias','social','clube','trofeus','diretoria','patch','coletiva','scouting','importar','carreira'];
+const VIEWS=['calendario','pesquisa','objetivos','recordes','funcionarios','medico','numeros','inicio','mensagens','contratos','financas','transferencias','painel','elenco','treino','noticias','social','clube','trofeus','diretoria','patch','coletiva','scouting','importar','carreira'];
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'inicio';VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.body.dataset.view=v;navFor(v);if(route.last&&route.last!==v)scrollTo(0,0);route.last=v;if(v==='financas'||v==='transferencias'){try{rFin();rTransf()}catch(e){}}document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
+/* v40 */
+/* ===== v40: calendário do save, pesquisa, pedidos, respostas prontas, modo sem IA ===== */
+// ---------- aviso do Windows: clicar abre a aba certa ----------
+function linkAviso(t){t=norm(t);return /proposta|diretoria|ultimato|reuniao/.test(t)?'#diretoria':/treino/.test(t)?'#treino':/coletiva|imprensa|fim de jogo/.test(t)?'#coletiva':/lista de observacao|olheiro|relatorio/.test(t)?'#scouting':/campeao|trofeu/.test(t)?'#trofeus':/tabela|calendario/.test(t)?'#calendario':/jogo registrado|placar|save/.test(t)?'#inicio':'#mensagens'}
+notify=function(t,link){toast(t,6000);if(DK?.notification)DK.notification.show({body:String(t).slice(0,300),link:link||linkAviso(t)}).catch(()=>{})};
+
+// ---------- modo sem IA: textos prontos no lugar da IA ----------
+let AI_REAL=null,AI_IMG=false;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const semIA=()=>!!S.career?.semIA||!AI_REAL;
+function aplicaIA(){ai=semIA()?AI_STUB:AI_REAL;aiImg=!semIA()&&AI_IMG}
+const VEIC=['Diário da Bola','Gazeta Esportiva da Cidade','Rádio Arquibancada','Portal Camisa 10','Folha do Torcedor','Jornal da Tribuna'];
+const JORN=['Carla Mendes','Rui Batista','Ana Siqueira','Marcos Teles','Júlia Prado','Paulo Viana','Helena Rocha'];
+function ctxPadrao(p){
+  const m=sorted('matches')[0],n=(typeof proximos==='function'?proximos(1)[0]:null),D=dirScore?.()?.total??60,T=S.career.nome||S.game?.tecnico||'o técnico',C=club();
+  const res=m?(m.gp>m.gc?'v':m.gp<m.gc?'d':'e'):'';
+  const tipo=/repercuss|partida:/i.test(p)?'partida':/"pergunta"/.test(p)?'pergunta':/Coletiva \(/.test(p)?'coletiva':/"exigencias"/.test(p)?'reuniao':/"ajuste"/.test(p)?'resposta':/Relat[óo]rio de treino/i.test(p)?'treino':/pr[ée]via/i.test(p)?'previa':/bastidores/i.test(p)?'bastidores':/redes sociais|rede social/i.test(p)?'redes':/conquistar o t[íi]tulo/i.test(p)?'titulo':'geral';
+  const resp=(/respondeu: "([^"]*)"/.exec(p)||[])[1]||'';
+  return{m,n,D,T,C,res,tipo,resp,adv:m?.adv||'',placar:m?`${C} ${m.gp}x${m.gc} ${m.adv}`:'',prox:n?.adv||''};
+}
+function txtPadrao(k,c){
+  const {C,T,m,res,adv,placar,prox,D}=c;
+  const lmRes=res==='v'?pick([`Vitória sobre o ${adv}`,`${C} vence o ${adv}`,`Três pontos contra o ${adv}`]):res==='d'?pick([`Derrota para o ${adv}`,`${C} tropeça diante do ${adv}`]):res==='e'?pick([`Empate com o ${adv}`,`${C} fica no empate com o ${adv}`]):`${C} segue a preparação`;
+  switch(k){
+    case'veiculo':return pick(VEIC);
+    case'jornalista':return pick(JORN);
+    case'usuario':return '@'+norm(C).replace(/ /g,'')+'_'+pick(['raiz','fiel','desde1990','arquibancada','sempre','oficialtorcida']);
+    case'titulo':return c.tipo==='partida'?`${lmRes}: ${placar}`:c.tipo==='previa'?`${C} encara o ${prox||'próximo adversário'}`:c.tipo==='treino'?'Semana de trabalho no CT':c.tipo==='titulo'?`${C} é campeão!`:c.tipo==='bastidores'?`Bastidores: semana movimentada no ${C}`:c.tipo==='coletiva'?`${T} fala após a coletiva`:lmRes;
+    case'subtitulo':return c.tipo==='partida'?pick(['Time mostrou personalidade e a torcida saiu falando do jogo','Resultado mexe com o ambiente para a sequência da temporada']):c.tipo==='previa'?'Comissão técnica fecha os detalhes para o duelo':'O dia a dia do clube na temporada';
+    case'texto':
+      if(c.tipo==='partida')return `O ${C} ${res==='v'?'venceu':res==='d'?'perdeu para':'empatou com'} o ${adv}${m?` por ${m.gp} a ${m.gc}`:''}${m?.comp?` pela ${m.comp}`:''}. ${res==='v'?'O time controlou os momentos importantes e a torcida aprovou a atuação.':res==='d'?'Faltou eficiência nos momentos decisivos, e a cobrança deve aumentar nos próximos dias.':'Foi um jogo equilibrado, com chances para os dois lados.'}\n\n${T} ${res==='d'?'terá trabalho para corrigir os erros':'quer manter o ritmo'} antes do próximo compromisso${prox?`, contra o ${prox}`:''}.`;
+      if(c.tipo==='previa')return `O ${C} se prepara para enfrentar o ${prox||'próximo adversário'}. ${T} conta com o grupo e pede concentração.\n\nA torcida promete casa cheia e apoio do começo ao fim.`;
+      if(c.tipo==='treino')return 'A semana foi de trabalho forte no CT. O grupo treinou intensidade, bola parada e o posicionamento sem a bola. A comissão gostou da resposta física e segue monitorando a carga dos titulares.';
+      if(c.tipo==='titulo')return `O ${C} soltou o grito de campeão. ${T} levantou a taça com o grupo, e a festa tomou conta da cidade.`;
+      if(c.tipo==='bastidores')return `Nos bastidores do ${C}, a semana teve conversas sobre a próxima janela e o momento do elenco. A diretoria acompanha de perto, e o ambiente no vestiário ${D>=55?'é tranquilo':'pede atenção'}.`;
+      return `O ${C} segue a temporada sob o comando de ${T}. ${D>=60?'O ambiente é positivo.':'A pressão por resultados cresce.'}`;
+    case'mensagem':return D>=70?`${T}, a diretoria está satisfeita com o trabalho. Mantenha o padrão e siga cumprindo os objetivos da temporada.`:D>=50?`${T}, o trabalho está dentro do esperado, mas queremos ver evolução nos próximos jogos e responsabilidade com as finanças.`:D>=35?`${T}, estamos preocupados com os resultados. Precisamos de uma reação rápida para cumprir as metas da temporada.`:`${T}, a situação é delicada. Sem melhora imediata, a diretoria vai rever o projeto.`;
+    case'tom':return D>=70?'satisfeito':D>=50?'neutro':D>=35?'preocupado':'irritado';
+    case'pergunta':return /Pós-jogo/.test(c.p)&&m?pick([`${T}, como você avalia o ${placar}?`,`O que faltou ou o que funcionou hoje contra o ${adv}?`,`Qual jogador mais te agradou nessa partida?`]):pick([`Como está o grupo para o jogo contra o ${prox||'próximo adversário'}?`,'A torcida pede reforços. O clube vai contratar?',`Qual o objetivo do ${C} nesta temporada?`,'Como está a relação com a diretoria?']);
+    case'reacao':{const s=sentimento(c.resp);return s>=3?'Gostei da firmeza. Vamos cobrar isso nos próximos jogos.':s>=0?'Entendido. Vamos acompanhar de perto.':'Não era isso que esperávamos ouvir. A cobrança continua.'}
+    case'torcida':return res==='d'?'A torcida cobra mais intensidade.':'A torcida aprovou o discurso.';
+    case'vestiario':return 'O grupo recebeu bem as palavras do técnico.';
+    case'diretoria':return D>=50?'A diretoria segue confiante no trabalho.':'A diretoria espera respostas em campo.';
+    case'fala':case'resposta':case'conselho':return pick([`Professor, estou à disposição. Vamos ajustar isso no dia a dia.`,`Pode contar comigo. Vou passar um relatório completo depois do treino.`,`Concordo. O grupo está focado e vamos trabalhar nisso.`]);
+    case'diagnostico':return 'Nada grave por enquanto. A comissão acompanha de perto.';
+    case'risco':return 'baixo';
+    case'humor':case'humor_frase':case'frase':return D>=55?'Torcida animada com o momento.':'Torcida desconfiada e cobrando.';
+    case'situacao':return 'Treinando normalmente.';
+    case'enredo':case'promessa':case'foto':case'pid':case'nome':return '';
+  }
+  return '';
+}
+function sentimento(t){t=norm(t);let s=0;for(const w of['confi','vamos','garant','prometo','trabalh','entendo','compromet','respeito','juntos','evolu'])if(t.includes(w))s+=1.5;for(const w of['nao aceito','absurdo','culpa','impossivel','nao concordo','problema de voces'])if(t.includes(w))s-=3;if(t.length>80)s+=1;return Math.round(s)}
+function schemaDe(p){
+  // pega o último JSON de exemplo que aparece no pedido
+  for(let i=p.lastIndexOf('{"');i>=0;i=p.lastIndexOf('{"',i-1)){
+    let d=0,q=false,e=false,j=i;for(;j<p.length;j++){const ch=p[j];if(q){if(e)e=false;else if(ch==='\\')e=true;else if(ch==='"')q=false;continue}if(ch==='"')q=true;else if(ch==='{'||ch==='[')d++;else if(ch==='}'||ch===']'){d--;if(!d)break}}
+    try{return JSON.parse(p.slice(i,j+1))}catch(x){}
+    if(i===0)break;
+  }
+  return {};
+}
+function encheJson(v,k,c){
+  if(Array.isArray(v)){const it=v[0];if(it&&typeof it==='object'&&('id' in it||'pid' in it))return [];
+    const n=k==='noticias'?1:k==='redes'?3:k==='exigencias'?2:it===undefined?0:typeof it==='string'?2:1;const out=Array.from({length:n},()=>encheJson(it,k==='noticias'||k==='redes'?k.slice(0,-1):k,c));return typeof it==='string'?[...new Set(out.filter(Boolean))]:out}
+  if(v&&typeof v==='object'){const o={};for(const[x,y]of Object.entries(v))o[x]=encheJson(y,x,c);return o}
+  if(typeof v==='number')return k==='ajuste'?clamp(sentimento(c.resp),-4,6):/humor/.test(k)?clamp(Math.round(c.D),10,95):/curtidas|likes/.test(k)?200+Math.floor(Math.random()*4000):0;
+  if(typeof v==='boolean')return false;
+  if(typeof v==='string'){
+    if(k==='exigencias')return (encheJson.ex=(encheJson.ex&&encheJson.ex.length?encheJson.ex:['Brigar pelas primeiras posições','Manter as contas em dia','Dar minutos aos jovens da base','Chegar longe nas copas'].sort(()=>Math.random()-.5))).pop();if(0)return pick(['Brigar pelas primeiras posições','Manter as contas em dia','Dar minutos aos jovens da base','Chegar longe nas copas']);
+    if(k==='texto'&&c.tipo==='redes'||k==='rede')return pick([`Que fase do ${c.C}! Vamos com tudo 🔥`,`${c.placar||c.C}... seguimos juntos`,`Quero ver o time assim no próximo jogo`,`${c.T} sabe o que faz, confia`]);
+    if(k==='texto'&&c.p.includes('"usuario"')&&c.inRedes)return pick([`Bora ${c.C}!`,'Seguimos juntos']);
+    if(/\|/.test(v)&&!/\s/.test(v.replace(/\|/g,'')))return v.split('|')[0];
+    return txtPadrao(k,c)||'';
+  }
+  return v;
+}
+const AI_STUB={stub:true,limits:async()=>({images:false}),
+  json:async(p,o)=>{
+    // dados reais (diretoria, títulos, calendário, históricos) não dá para inventar: fica sem
+    if(/\b(REAL|REAIS)\b|DE FATO|Os ids abaixo|imagens? (são|é) captura/.test(p)||o?.images){const e=new Error('semia');e.code='semia';e.pt='';throw e}
+    const c=ctxPadrao(p);c.p=p;const sc=schemaDe(p);return encheJson(sc,'',c);
+  }};
+{const _ask=ask;ask=async function(prompt,btn,opts){if(ai===AI_STUB){try{return await AI_STUB.json(prompt)}catch(e){if(e.code==='semia'&&!semIA.avisou){semIA.avisou=1;toast('Esta parte precisa da IA (dados reais). Com os textos prontos ela fica de fora.',5000)}throw e}}return _ask(prompt,btn,opts)}}
+// liga a IA real quando ela chega (o boot chama use('sample'))
+{const t=setInterval(()=>{if(ai&&ai!==AI_STUB&&ai!==AI_REAL){AI_REAL=ai;AI_IMG=aiImg;aplicaIA();render()}},700);setTimeout(()=>{aplicaIA()},4000)}
+
+// ---------- respostas prontas e áudio ----------
+const PRONTAS={
+  'd-resp':[['Confiante','Pode confiar: o time vai brigar pelo que a diretoria pediu. Assumo a responsabilidade.'],['Realista','Entendo a cobrança. O elenco tem limites, mas vamos evoluir jogo a jogo e cumprir as metas possíveis.'],['Pedir reforços','Para chegar lá eu preciso de reforços na próxima janela, principalmente nas posições mais fracas do elenco.'],['Pedir paciência','O trabalho está no começo. Peço paciência: os resultados vão aparecer.'],['Firme','Respeito a diretoria, mas as decisões de campo são minhas e vou mantê-las.']],
+  'c-resp':[['Humilde','Foi um jogo difícil. O grupo se dedicou e vamos seguir trabalhando.'],['Elogiar o grupo','Os jogadores estão de parabéns. Fizeram exatamente o que treinamos durante a semana.'],['Cobrar o time','Não gostei da atuação. Temos que melhorar muito e vou cobrar isso no treino.'],['Foco no próximo','Já viramos a página. Agora a cabeça está no próximo jogo.'],['Sem polêmica','Prefiro não comentar arbitragem. Vamos falar de futebol.']],
+  'fc-txt':[['Como está o grupo?','Como está o clima no grupo esta semana?'],['Relatório','Me passa um relatório rápido do que você tem visto.'],['Cobrar','Precisamos melhorar nisso. O que você sugere?'],['Elogiar','Bom trabalho. Continue assim.']]};
+function ditar(ta){
+  ta.focus();
+  if(DK?.ditado){DK.ditado().catch(()=>{});toast('Pode falar: o ditado do Windows escreve no campo. Clique fora ou aperte Win+H para parar.',5000);return}
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(R){try{const r=new R();r.lang='pt-BR';r.interimResults=false;r.onresult=e=>{ta.value=(ta.value?ta.value+' ':'')+e.results[0][0].transcript};r.start();toast('Ouvindo…',3000);return}catch(e){}}
+  toast('Aperte Win+H para ditar a resposta com a voz (ditado do Windows).',6000);
+}
+function prontasUI(){
+  for(const[id,L]of Object.entries(PRONTAS)){const ta=$(id);if(!ta||ta.dataset.pr)continue;ta.dataset.pr=1;
+    const d=document.createElement('div');d.className='prontas';d.innerHTML=`${L.map(([n,t],i)=>`<button type="button" class="pr" data-pr="${id}|${i}" title="${esc(t)}">${esc(n)}</button>`).join('')}<button type="button" class="pr mic" data-mic="${id}" title="Responder falando"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Falar</button>`;
+    ta.insertAdjacentElement('afterend',d)}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pr]');if(b){const[id,i]=b.dataset.pr.split('|');const ta=$(id);if(ta){ta.value=PRONTAS[id][+i][1];ta.focus()}return}
+  const mc=e.target.closest('[data-mic]');if(mc){const ta=$(mc.dataset.mic);if(ta)ditar(ta)}
+});
+
+// ---------- save: calendário, tabela e campeões ----------
+const temporadaDe=d=>{const y=+String(d).slice(0,4),mo=+String(d).slice(5,7),y0=mo>=7?y:y-1;return `${y0}/${String(y0+1).slice(2)}`};
+async function aplicaComps(c,r,prevDate){
+  if(!c||!c.jogos)return [];
+  const me=r.clube.id,gdS=r.gameDate;
+  const J=c.jogos.map(j=>{const casa=j.casaId===me;return{data:j.data,hora:j.hora,adv:casa?j.fora:j.casa,advId:casa?j.foraId:j.casaId,mando:casa?'Casa':'Fora',comp:j.comp,gp:j.gc==null?null:(casa?j.gc:j.gf),gc:j.gc==null?null:(casa?j.gf:j.gc)}});
+  S.career.cal={temporada:r.temporada,fonte:'save',jogos:J.map(({gp,gc,...x})=>x)};
+  const novos=[];
+  for(const j of J){if(j.gp==null)continue;
+    if(S.matches.some(m=>mesmoTime(m.adv,j.adv)&&m.gp===j.gp&&m.gc===j.gc&&(!m.data||Math.abs(dBetween(m.data,j.data))<=6)))continue;
+    const m={id:uid(),t:Date.now()-Math.max(0,dBetween(j.data,gdS||j.data))*60000,temporada:temporadaDe(j.data),data:j.data,comp:j.comp,adv:j.adv,mando:j.mando,gp:j.gp,gc:j.gc,aut:'',notas:[],fonte:'save',jogo:jogo(),clube:club()};
+    await putItem('matches',m);novos.push(m)}
+  if(c.tabela?.linhas?.length){S.tabela={comp:c.tabela.comp,data:gdS,fonte:'save',linhas:c.tabela.linhas.map((l,i)=>({pos:i+1,time:l.nome,j:l.j,v:l.v,e:l.e,d:l.d,sg:l.gp-l.gc,pts:l.pts}))};await saveDoc('tabela')}
+  const CP=S.career.campeoes||[];
+  for(const x of c.campeoes||[]){if(/Amistoso|pré-temporada/i.test(x.comp))continue;const tp=temporadaDe(x.data);if(CP.some(y=>y.compId===x.compId&&y.temporada===tp))continue;
+    CP.push({comp:x.comp,compId:x.compId,temporada:tp,timeId:x.timeId,time:x.time,data:x.data});
+    if(x.timeId===me)await addTrophy(x.comp,tp,club(),'save');else if(prevDate)notify(`${x.time} é campeão: ${x.comp} ${tp}.`,'#trofeus')}
+  S.career.campeoes=CP.slice(-500);
+  await saveDoc('career');
+  // o jogo mais novo desde o último save gera a repercussão (se o print não chegar)
+  const ult=novos.filter(m=>prevDate&&m.data>=prevDate).sort((a,b)=>b.data.localeCompare(a.data))[0];
+  if(ult){ult.det=false;setTimeout(()=>{const x=S.matches.find(o=>o.id===ult.id);if(x&&!x.det){x.det=true;putItem('matches',x).catch(()=>{});afterMatch(x).catch(console.error)}},90000)}
+  return novos;
+}
+
+// ---------- início: último jogo ----------
+function ultimoJogoPn(){
+  const m=sorted('matches').find(x=>!x.temporada||x.temporada===season());if(!m)return '';
+  const r=resOf(m),cor=r==='V'?'var(--ok)':r==='D'?'var(--red)':'#c98a00';
+  return `<div class="pn"><div class="pn-h"><h3>Último jogo</h3><a href="#calendario">Calendário</a></div><a class="uj" href="#calendario"><span class="uj-r" style="background:${cor}">${esc(r||'')}</span>${crestImg(crestByName(m.adv),30)}<span><b>${esc(club())} ${m.gp} x ${m.gc} ${esc(m.adv)}</b><small>${esc(m.comp||'Jogo')} · ${m.mando==='Fora'?'fora':'em casa'}${m.data?' · '+fdate(m.data):''}</small></span></a></div>`;
+}
+{const _cd=colDir;colDir=function(){return ultimoJogoPn()+_cd()}}
+
+// ---------- calendário ----------
+let calF='';
+function rCalendario(){
+  const box=$('cal-box');if(!box)return;
+  if(!S.game){box.innerHTML='<div class="empty">Carregue o save para ver o calendário.</div>';return}
+  const J=calJogos(),comps=[...new Set(J.map(j=>j.comp).filter(Boolean))],fonte=S.career.cal?.fonte;
+  const L=J.filter(j=>!calF||j.comp===calF),prox=J.find(j=>!j.feito);
+  const meses={};for(const j of L){const k=str(j.data).slice(0,7)||'sem data';(meses[k]=meses[k]||[]).push(j)}
+  const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DS=['dom','seg','ter','qua','qui','sex','sáb'];
+  box.innerHTML=`<div class="row sp"><h2>Calendário ${esc(season())}</h2><span class="lbl">${J.length} jogos · ${J.filter(j=>j.feito).length} feitos · ${fonte==='save'?'lido do save do jogo':fonte==='print'?'dos prints':fonte==='ia'?'montado pela IA':'—'}</span></div>
+  <div class="chips" style="padding:0">${['',...comps].map(c=>`<button aria-pressed="${c===calF}" data-calf="${esc(c)}">${esc(c||'Todas')}</button>`).join('')}</div>
+  ${L.length?Object.entries(meses).map(([k,js])=>`<h3 class="cal-m">${k.length===7?MES[+k.slice(5)-1]+' de '+k.slice(0,4):k}</h3><div class="cal-l">${js.map(j=>{const m=j.m,r=m?resOf(m):'',d=j.data?new Date(j.data+'T12:00:00Z'):null;
+    return `<div class="cal-r ${j===prox?'prox':''} ${j.feito?'feito':''}"><span class="cal-d"><b>${d?d.getUTCDate():'–'}</b><small>${d?DS[d.getUTCDay()]:''}${j.hora?' · '+esc(j.hora):''}</small></span><span class="cal-c">${esc(j.comp||'')}</span><span class="cal-a">${crestImg(crestByName(j.adv),24)}<b>${esc(j.adv)}</b><small>${j.mando==='Fora'?'fora':'em casa'}</small></span><span class="cal-x">${m?`<span class="uj-r" style="background:${r==='V'?'var(--ok)':r==='D'?'var(--red)':'#c98a00'}">${r}</span> ${m.gp} x ${m.gc}`:j===prox?'<span class="tag">Próximo</span>':j.feito?'<span class="lbl">sem resultado</span>':''}</span></div>`}).join('')}</div>`).join(''):`<div class="empty">${fonte?'Nenhum jogo nessa competição.':'O calendário vem do save do jogo (FIFA 17 e parecidos). Nos outros jogos, mande o print da tela de calendário.'}</div>`}
+  ${S.tabela?.linhas?.length?`<h3 style="margin-top:14px">${esc(S.tabela.comp||'Tabela')}</h3><div style="overflow-x:auto"><table class="tb tbf"><thead><tr><th>#</th><th style="text-align:left">Time</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>Pts</th></tr></thead><tbody>${S.tabela.linhas.map(l=>`<tr class="${isMe(l.time)?'me':''}"><td class="p">${l.pos}</td><td><span class="t">${crestImg(crestByName(l.time),20)}${esc(l.time)}</span></td><td>${l.j}</td><td>${l.v??''}</td><td>${l.e??''}</td><td>${l.d??''}</td><td>${l.sg??''}</td><td class="pt">${l.pts}</td></tr>`).join('')}</tbody></table></div><p class="note">${S.tabela.fonte==='save'?'Tabela lida do save.':'Tabela do último print.'}</p>`:''}`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-calf]');if(b){calF=b.dataset.calf;rCalendario()}});
+
+// ---------- pesquisa de jogadores e times ----------
+let PQ={aba:'jog',q:'',time:''},IDX=null;
+function idxJog(){
+  if(IDX&&IDX.n===pool.length+(S.game?.squad?.length||0))return IDX.l;
+  const seen=new Set(),l=[];
+  for(const p of [...(S.game?.squad||[]).map(p=>({...p,time:club()})),...pool]){if(seen.has(p.id))continue;seen.add(p.id);const n=nameOf(p)||nameById(p.id)||p.nome||'';l.push({p,n,k:norm(n)})}
+  IDX={n:pool.length+(S.game?.squad?.length||0),l};return l;
+}
+async function garantePool(btn){
+  if(pool.length)return true;
+  try{if(btn){btn.disabled=true;btn.textContent='Lendo o save…'}const {best}=await achaSave();if(!best)throw new Error('Nenhum save encontrado.');const u8=await DK.fs.readFile(best.path);const r=FifaSave.parseSave(u8.buffer.slice(u8.byteOffset,u8.byteOffset+u8.byteLength));pool=r.pool;IDX=null;return true}
+  catch(e){toast('Não consegui ler o banco de jogadores: '+e.message);return false}finally{if(btn){btn.disabled=false;btn.textContent='Ler o banco do save'}}
+}
+function todosTimes(){const s=new Map();const add=n=>{n=str(n).trim();if(n&&!s.has(norm(n)))s.set(norm(n),n)};for(const p of pool)add(p.time);for(const t of S.game?.liga||[])add(t.nome);for(const j of S.career.cal?.jogos||[])add(j.adv);for(const c of S.career.campeoes||[])add(c.time);for(const m of S.matches)add(m.adv);return [...s.values()].sort((a,b)=>a.localeCompare(b))}
+function rPesquisa(){
+  const box=$('pq-box');if(!box)return;
+  const ab=PQ.aba;
+  box.innerHTML=`<div class="row sp"><h2>Pesquisar</h2><div class="chips" style="padding:0"><button aria-pressed="${ab==='jog'}" data-pqa="jog">Jogadores</button><button aria-pressed="${ab==='time'}" data-pqa="time">Times e confrontos</button></div></div>
+  ${ab==='jog'?`<input id="pq-q" placeholder="Nome do jogador (ex.: Coutinho)" value="${esc(PQ.q)}" autocomplete="off">${pool.length?'':`<p class="note">O banco com todos os jogadores vem do save. ${S.game&&window.NATIVO?'<button class="ghost" id="pq-load">Ler o banco do save</button>':'Por enquanto a busca vê só o seu elenco.'}</p>`}<div id="pq-res" class="pq-l"></div>`
+  :`<form id="pq-tf" class="row" style="gap:8px"><input id="pq-t" list="pq-tl" placeholder="Nome do time (ex.: Arsenal)" value="${esc(PQ.time)}" style="flex:1 1 240px" autocomplete="off"><datalist id="pq-tl">${todosTimes().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="pri">Ver</button></form><div id="pq-tres" class="stack"></div>`}`;
+  if(ab==='jog')pqJog();else pqTime();
+}
+function pqJog(){
+  const out=$('pq-res');if(!out)return;const q=norm(PQ.q);
+  if(q.length<2){out.innerHTML='<p class="note">Digite pelo menos 2 letras.</p>';return}
+  const L=idxJog().filter(x=>x.k.includes(q)).sort((a,b)=>(b.k.startsWith(q)-a.k.startsWith(q))||((b.p.ovr||0)-(a.p.ovr||0))).slice(0,40);
+  out.innerHTML=L.length?L.map(({p,n})=>{const f=fotoOf(p.id);return `<button class="pq-r" data-ficha="${p.id}">${f?`<img src="${esc(f)}" alt="">`:`<span class="mav">${esc(iniT(n||'?'))}</span>`}<span><b>${esc(n||'Jogador #'+p.id)}</b><small>${esc(p.pos||'')}${p.idade?' · '+p.idade+' anos':''}${p.nac?' · '+esc(p.nac):''}</small></span><span class="pq-t">${crestImg(crestByName(p.time),20)}${esc(p.time||'')}</span></button>`}).join(''):'<p class="note">Ninguém com esse nome.</p>';
+}
+async function h2hBusca(t,btn){
+  const r=await ask(`Retrospecto REAL de confrontos oficiais entre ${club()} e ${t} até o início de ${seasonReal()}. JSON: {"jogos":0,"vitorias":0,"empates":0,"derrotas":0,"maior_vitoria":"","resumo":"1 ou 2 frases"} (vitórias do ${club()}). Use números aproximados quando não tiver certeza.`,btn);
+  S.career.h2hX={...(S.career.h2hX||{}),[norm(t)]:{jogos:+r?.jogos||0,vitorias:+r?.vitorias||0,empates:+r?.empates||0,derrotas:+r?.derrotas||0,maior:str(r?.maior_vitoria),resumo:str(r?.resumo)}};await saveDoc('career');pqTime();
+}
+function pqTime(){
+  const out=$('pq-tres');if(!out)return;const t=PQ.time.trim();if(!t){out.innerHTML='<p class="note">Escolha qualquer time para ver o retrospecto contra o seu, os títulos dele nesta carreira e os principais jogadores.</p>';return}
+  const cf=confrontos().find(c=>mesmoTime(c.adv,t)),hr=h2hReal(t)||S.career.h2hX?.[norm(t)],ms=sorted('matches').filter(m=>mesmoTime(m.adv,t));
+  const cal=(S.career.cal?.jogos||[]).filter(j=>mesmoTime(j.adv,t)),tit=(S.career.campeoes||[]).filter(c=>mesmoTime(c.time,t));
+  const jog=pool.filter(p=>mesmoTime(p.time,t)).sort((a,b)=>(b.ovr||0)-(a.ovr||0)).slice(0,8),liga=pool.find(p=>mesmoTime(p.time,t))?.liga||'';
+  const hj=hr&&(hr.jogos||hr.j);
+  out.innerHTML=`<div class="card stack"><div class="row" style="gap:12px;align-items:center">${crestImg(crestByName(t),56)}<div><h2 style="margin:0">${esc(t)}</h2><span class="lbl">${esc(liga)}</span></div></div>
+  <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="kpi"><span class="lbl">Na carreira</span><b>${cf?.j||0} J</b></div><div class="kpi"><span class="lbl">Vitórias</span><b>${cf?.v||0}</b></div><div class="kpi"><span class="lbl">Empates</span><b>${cf?.e||0}</b></div><div class="kpi"><span class="lbl">Derrotas</span><b>${cf?.d||0}</b></div></div>
+  <p>${hj?`<b>História real:</b> ${hr.jogos??hr.j} jogos · ${hr.vitorias??hr.v}V ${hr.empates??hr.e}E ${hr.derrotas??hr.d}D${hr.maior?` · maior vitória: ${esc(hr.maior)}`:''}${hr.resumo?`<br><span class="note">${esc(hr.resumo)}</span>`:''}`:`<span class="note">Retrospecto real ainda não buscado.</span> ${!semIA()&&ai?`<button class="ghost" id="pq-h2h" style="min-height:36px">Buscar retrospecto real</button>`:''}`}</p>
+  ${ms.length?`<h3>Jogos na carreira</h3>${ms.slice(0,10).map(m=>`<div class="lbl">${m.data?fdate(m.data):''} · ${esc(m.comp||'')} · ${m.mando==='Fora'?'fora':'casa'} · <b>${m.gp} x ${m.gc}</b></div>`).join('')}`:''}
+  ${cal.filter(j=>!j.m).length?`<h3>No calendário</h3>${cal.map(j=>`<div class="lbl">${j.data?fdate(j.data):''} · ${esc(j.comp||'')} · ${j.mando==='Fora'?'fora':'em casa'}</div>`).join('')}`:''}
+  ${tit.length?`<h3>Títulos nesta carreira</h3>${tit.map(x=>`<div>🏆 ${esc(x.comp)} <span class="lbl">${esc(x.temporada)}</span></div>`).join('')}`:''}
+  ${jog.length?`<h3>Principais jogadores</h3><div class="pq-l">${jog.map(p=>{const n=nameById(p.id)||p.nome||'';return `<button class="pq-r" data-ficha="${p.id}"><span class="mav">${esc(p.pos||'')}</span><span><b>${esc(n||'Jogador #'+p.id)}</b><small>${p.idade} anos${p.nac?' · '+esc(p.nac):''}</small></span></button>`}).join('')}</div>`:''}</div>`;
+}
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-pqa]');if(a){PQ.aba=a.dataset.pqa;rPesquisa();return}
+  if(e.target.id==='pq-load'){if(await garantePool(e.target))rPesquisa();return}
+  if(e.target.id==='pq-h2h'){h2hBusca(PQ.time,e.target).catch(()=>{});return}
+  const tv=e.target.closest('[data-vertime]');if(tv){PQ={aba:'time',q:'',time:tv.dataset.vertime};location.hash='pesquisa';rPesquisa()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='pq-q'){PQ.q=e.target.value;pqJog()}});
+document.addEventListener('submit',e=>{if(e.target.id==='pq-tf'){e.preventDefault();PQ.time=$('pq-t').value;pqTime()}if(e.target.id==='cl-busca'){e.preventDefault();const v=$('cl-busca-t').value.trim();if(v){PQ={aba:'time',q:'',time:v};location.hash='pesquisa';rPesquisa()}}});
+
+// ---------- troféus ----------
+const canonT=c=>{const n=norm(c);return /champions|campeoes da europa|copa dos campeoes/.test(n)?'ucl':/europa league|liga europa|copa da uefa|uefa cup/.test(n)?'uel':/supercopa da uefa|uefa super/.test(n)?'usc':/community|supercopa da inglaterra/.test(n)?'cs':/fa cup|copa da inglaterra/.test(n)?'fac':/league cup|copa da liga|efl cup|carabao/.test(n)?'lc':/mundial|club world/.test(n)?'mun':trType(c)==='liga'?(/segunda|second|championship|serie b|2 /.test(n)?'liga2':'liga1'):'x:'+n};
+function histCards(H){
+  const G=H.map(x=>({comp:x.comp,anos:x.anos.map(a=>({a:+a,c:false}))}));
+  for(const t of trofeus().filter(t=>t.carreira&&norm(t.clube)===norm(club()))){const y=+String(t.temporada).slice(0,4)+(String(t.temporada).includes('/')?1:0);let g=G.find(g=>canonT(g.comp)===canonT(t.comp));if(!g){g={comp:t.comp,anos:[]};G.push(g)}if(!g.anos.some(x=>x.a===y&&x.c))g.anos.push({a:y,c:true})}
+  return G.map(g=>{const A=g.anos.sort((a,b)=>a.a-b.a),s=A.map(x=>x.a+(x.c?'★':''));const linha=s.length>6?`${s.slice(0,3).join(', ')} … ${s.slice(-2).join(', ')}`:s.join(', ');
+    return trCard(g.comp,A.length,linha,false,A.some(x=>x.c),`${g.comp}: ${s.join(', ')}${A.some(x=>x.c)?' (★ = nesta carreira)':''}`)}).join('');
+}
+function rMundo(){
+  const el=$('tf-mundo');if(!el)return;const CP=(S.career.campeoes||[]).slice().sort((a,b)=>b.temporada.localeCompare(a.temporada)||a.comp.localeCompare(b.comp));
+  const por={};for(const c of CP)(por[c.temporada]=por[c.temporada]||[]).push(c);
+  el.innerHTML=`<div class="row sp"><h3>Campeões nesta carreira</h3><span class="lbl">Todos os clubes, lidos do save no fim de cada competição</span></div>${CP.length?Object.entries(por).map(([t,l])=>`<p class="lbl" style="margin-top:8px">${esc(t)}</p><div class="mundo">${l.map(c=>`<button class="mundo-i" data-vertime="${esc(c.time)}">${crestImg(crestByName(c.time),28)}<span><b>${esc(c.time)}</b><small>${esc(c.comp)}</small></span></button>`).join('')}</div>`).join(''):'<p class="note">Quando uma competição termina no jogo (liga, copa ou torneio europeu), o app lê o campeão no save e mostra aqui, mesmo que não seja o seu time. Funciona com saves do FIFA 17 e jogos com o mesmo formato.</p>'}`;
+}
+
+// ---------- scouting: equipe numa caixa, mais filtros, pedidos ----------
+function equipeBox(){
+  const ms=S.career.missoes||[],sc=scouts(),busy=o=>ms.find(m=>m.status==='ativa'&&m.olheiro===o);
+  const nb=sc.filter(o=>busy(o.id)).length,rede=busy('rede');
+  const vol=ms.filter(m=>m.status==='ativa').map(m=>addDays(m.ini,m.dias)).sort()[0];
+  const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+  return `<div class="eq"><div class="eq-av">${sc.map(o=>`<span class="eq-a ${busy(o.id)?'on':''}" title="${esc(o.nome)}${busy(o.id)?' · em missão':' · livre'}">${esc(o.nome.split(' ').map(w=>w[0]).join('').slice(0,2))}</span>`).join('')}</div>
+  <div><b>${sc.length} olheiros · ${nb} em missão · ${sc.length-nb} livre${sc.length-nb===1?'':'s'}</b><p class="note" style="margin:2px 0 0">${vol?`Próximo relatório em ${fdate(vol)} (data do jogo).`:'Nenhuma missão ativa.'}${rede?' A rede de observação está ativa.':''}</p></div></div>
+  <details class="eq-d"><summary>Ver a equipe e as missões</summary>${sc.map(o=>{const m=busy(o.id);return `<div class="eq-r"><b>${esc(o.nome)}</b> <span style="color:#c98a00">${stars(o.nivel)}</span><br><span class="note">${esc(o.esp)}</span><br><span style="font-size:14px">${m?'Em missão: '+esc(m.foco?'observação de perto':m.pids?'lista de observação':(PERF[m.perfil]||'')+' · '+posLabel(m.pos))+' · volta '+fdate(addDays(m.ini,m.dias)):'Livre'}</span></div>`}).join('')}${rede?`<div class="eq-r"><b>Rede de observação</b><br><span style="font-size:14px">${esc(PERF[rede.perfil]||'')} · ${esc(posLabel(rede.pos))} · volta ${fdate(addDays(rede.ini,rede.dias))}</span></div>`:''}</details>`;
+}
+{const _rs=rScout;rScout=function(){_rs();const t=$('sc-team');if(t)t.innerHTML=equipeBox();filtrosMissao();rPedidos()}}
+function filtrosMissao(){
+  const f=$('sc-form');if(!f||$('sc-idade'))return;
+  const perf=$('sc-perfil');perf.insertAdjacentHTML('beforeend','<option value="estilo">No estilo do técnico</option><option value="lider">Experiente e líder (30+)</option><option value="joia">Joia para o futuro (até 19)</option><option value="revenda">Para valorizar e revender</option>');
+  const nacs=[...new Set(pool.map(p=>p.nac).filter(Boolean))].sort();
+  f.querySelector('.note').insertAdjacentHTML('beforebegin',`<div class="row"><div style="flex:1 1 130px"><label for="sc-idade">Idade</label><select id="sc-idade"><option value="">Qualquer</option><option value="0-21">Até 21</option><option value="22-26">22 a 26</option><option value="27-30">27 a 30</option><option value="31-45">31 ou mais</option></select></div><div style="flex:1 1 130px"><label for="sc-valor">Valor estimado</label><select id="sc-valor"><option value="">Qualquer</option><option value="3e6">Até 3 milhões</option><option value="10e6">Até 10 milhões</option><option value="25e6">Até 25 milhões</option><option value="50e6">Até 50 milhões</option></select></div></div>
+  <div class="row"><div style="flex:1 1 130px"><label for="sc-nac">Nacionalidade</label><select id="sc-nac"><option value="">Qualquer</option>${nacs.map(n=>`<option>${esc(n)}</option>`).join('')}</select></div><div style="flex:1 1 130px"><label for="sc-contr">Contrato</label><select id="sc-contr"><option value="">Qualquer</option><option value="1">Acaba em até 1 ano</option><option value="2">Acaba em até 2 anos</option></select></div></div>`);
+}
+// filtros extras entram na missão e na escolha dos nomes
+{const sf=$('sc-form');sf&&sf.addEventListener('submit',()=>{setTimeout(()=>{const m=(S.career.missoes||[]).slice(-1)[0];if(m&&!m.idade&&$('sc-idade')){Object.assign(m,{idade:$('sc-idade').value,valor:+$('sc-valor').value||0,nac:$('sc-nac').value,contr:+$('sc-contr').value||0});saveDoc('career')}},0)},true)}
+{const _pc=pickCands;pickCands=function(m){
+  if(m.pids?.length||!(m.idade||m.valor||m.nac||m.contr||['estilo','lider','joia','revenda'].includes(m.perfil)))return _pc(m);
+  const A=top11(),yr=+gd().slice(0,4)||2016,pos=m.pos?m.pos.split(','):null,seen=new Set(S.scout.map(x=>+x.pid)),sq=new Set((S.game?.squad||[]).map(p=>p.id));
+  const[i0,i1]=(m.idade||'0-60').split('-').map(Number),T=tecPerfil();
+  let c=pool.filter(p=>!sq.has(p.id)&&!seen.has(p.id)&&(!pos||pos.includes(p.pos))&&(!m.liga||p.liga===m.liga)&&p.idade>=16&&p.idade>=i0&&p.idade<=i1&&(!m.nac||p.nac===m.nac)&&(!m.valor||valEst(p.ovr,p.idade)<=m.valor)&&(!m.contr||(+String(p.contrato).slice(0,4)||9999)<=yr+m.contr));
+  const sc={titular:p=>p.ovr>=A-3?p.ovr-Math.abs(p.idade-26)*.3:-1e9,promessa:p=>p.idade<=21?p.pot*1.2-p.ovr*.2:-1e9,barganha:p=>p.ovr,reserva:p=>p.ovr>=A-10&&p.ovr<=A-2?p.ovr:-1e9,
+    estilo:p=>(T?.posicoes?.length&&!T.posicoes.includes(p.pos))?-1e9:p.ovr-Math.abs(p.idade-((T?.idade?.[0]||21)+(T?.idade?.[1]||28))/2)*.5,lider:p=>p.idade>=30&&p.ovr>=A-6?p.ovr:-1e9,joia:p=>p.idade<=19?p.pot:-1e9,revenda:p=>p.idade<=23?(p.pot-p.ovr)*2+p.pot:-1e9}[m.perfil||'titular']||(p=>p.ovr);
+  c=c.map(p=>({p,s:sc(p)+gauss()*3})).filter(x=>x.s>-1e8).sort((a,b)=>b.s-a.s);
+  const n=m.dias>=90?5:m.dias>=60?4:m.dias>=30?3:2,top=c.slice(0,n*3),out=[];
+  while(out.length<n&&top.length)out.push(top.splice(Math.floor(Math.random()*Math.min(top.length,n+1)),1)[0].p);return out}}
+Object.assign(PERF,{estilo:'No estilo do técnico',lider:'Experiente e líder',joia:'Joia para o futuro',revenda:'Para valorizar e revender'});
+
+// técnico real do clube e o tipo de jogador que ele gosta
+const TEC_CLUBE={liverpool:[[2015,2023,'Jürgen Klopp'],[2024,2030,'Arne Slot']],'manchester city':[[2016,2030,'Pep Guardiola']],barcelona:[[2014,2016,'Luis Enrique'],[2024,2030,'Hansi Flick']],'real madrid':[[2016,2017,'Zinedine Zidane'],[2021,2024,'Carlo Ancelotti'],[2025,2030,'Xabi Alonso']],'atletico madrid':[[2011,2030,'Diego Simeone']],'atletico de madrid':[[2011,2030,'Diego Simeone']],chelsea:[[2016,2017,'Antonio Conte']],'manchester united':[[2016,2018,'José Mourinho'],[2022,2024,'Erik ten Hag']],'manchester utd':[[2016,2018,'José Mourinho'],[2022,2024,'Erik ten Hag']],tottenham:[[2014,2019,'Mauricio Pochettino']],'tottenham hotspur':[[2014,2019,'Mauricio Pochettino']],arsenal:[[1996,2017,'Arsène Wenger'],[2019,2030,'Mikel Arteta']],juventus:[[2014,2018,'Massimiliano Allegri']],'fc bayern munchen':[[2016,2016,'Carlo Ancelotti']],'bayern munchen':[[2016,2016,'Carlo Ancelotti']],'paris saint germain':[[2023,2030,'Luis Enrique']],'paris sg':[[2023,2030,'Luis Enrique']],'bayer 04 leverkusen':[[2022,2024,'Xabi Alonso']],'borussia dortmund':[[2008,2014,'Jürgen Klopp'],[2015,2016,'Thomas Tuchel']]};
+const TEC_PERFIL={'jurgen klopp':{estilo:'Pressão alta e transição rápida: pontas velozes, laterais que atacam e meias que correm o jogo todo.',posicoes:['PD','PE','ATA','LD','LE','MC','VOL'],idade:[20,27],confianca:['Roberto Firmino','Sadio Mané','Mohamed Salah','Jordan Henderson','James Milner','Mario Götze','Robert Lewandowski','Marco Reus','Pierre-Emerick Aubameyang','Shinji Kagawa','Virgil van Dijk']},
+ 'pep guardiola':{estilo:'Posse de bola: meias técnicos, laterais que constroem por dentro, pontas de um contra um e goleiro que joga com os pés.',posicoes:['MC','MEI','VOL','LD','LE','PD','PE','GOL'],idade:[21,28],confianca:['Kevin De Bruyne','Bernardo Silva','Kyle Walker','Rodri','Thiago','Joshua Kimmich','Sergio Busquets','İlkay Gündoğan','Ederson','Phil Foden']},
+ 'jose mourinho':{estilo:'Time compacto e forte no contra-ataque: volantes de marcação, zagueiros duros e centroavante físico.',posicoes:['VOL','ZAG','ATA','MC'],idade:[24,31],confianca:['Nemanja Matić','Zlatan Ibrahimović','Romelu Lukaku','Henrikh Mkhitaryan','Willian','Eric Bailly','Didier Drogba']},
+ 'antonio conte':{estilo:'Três zagueiros, alas incansáveis e um centroavante de referência; muita intensidade.',posicoes:['ZAG','LD','LE','ALD','ALE','ATA','MC'],idade:[22,29],confianca:['Romelu Lukaku','Victor Moses','Marcos Alonso','N\'Golo Kanté','Leonardo Bonucci','Arturo Vidal','Achraf Hakimi','Dejan Kulusevski']},
+ 'carlo ancelotti':{estilo:'Equilíbrio e liberdade para os craques: meias de passe e atacantes decisivos.',posicoes:['MC','MEI','ATA','PE','PD'],idade:[22,30],confianca:['Luka Modrić','Toni Kroos','Casemiro','Karim Benzema','Vinícius Júnior','Federico Valverde','Thomas Müller']},
+ 'diego simeone':{estilo:'Bloco defensivo, entrega total, zagueiros fortes no alto e atacantes que pressionam.',posicoes:['ZAG','VOL','MC','ATA'],idade:[22,29],confianca:['Antoine Griezmann','Koke','Diego Godín','José Giménez','Saúl Ñíguez','Jan Oblak','Rodrigo De Paul']},
+ 'zinedine zidane':{estilo:'Meio-campo técnico e laterais ofensivos, com estrelas decidindo na frente.',posicoes:['MC','LD','LE','ATA','MEI'],idade:[23,30],confianca:['Karim Benzema','Luka Modrić','Toni Kroos','Casemiro','Sergio Ramos','Marcelo','Isco']},
+ 'mauricio pochettino':{estilo:'Pressão e juventude: laterais que sobem e meias de chegada.',posicoes:['LD','LE','MC','MEI','ATA'],idade:[19,25],confianca:['Harry Kane','Dele Alli','Son Heung-min','Christian Eriksen','Kieran Trippier','Hugo Lloris','Victor Wanyama']},
+ 'arsene wenger':{estilo:'Técnica e passe curto, com espaço para jovens talentosos.',posicoes:['MC','MEI','PD','PE','ATA'],idade:[18,26],confianca:['Mesut Özil','Alexis Sánchez','Aaron Ramsey','Theo Walcott','Laurent Koscielny','Santi Cazorla']},
+ 'thomas tuchel':{estilo:'Flexível taticamente, alas fortes e meias que pressionam.',posicoes:['ALD','ALE','LD','LE','MC','ZAG'],idade:[21,28],confianca:['Ousmane Dembélé','Christian Pulisic','Reece James','Antonio Rüdiger','N\'Golo Kanté','Kai Havertz']},
+ 'mikel arteta':{estilo:'Posse e pressão: meias criativos, pontas agudos e defesa alta.',posicoes:['MC','MEI','PD','PE','ZAG','LE'],idade:[20,27],confianca:['Martin Ødegaard','Bukayo Saka','Gabriel Jesus','Oleksandr Zinchenko','Declan Rice','William Saliba']},
+ 'arne slot':{estilo:'Posse com pressão alta e meias que chegam na área.',posicoes:['MC','MEI','PD','ATA','ZAG'],idade:[21,28],confianca:['Mohamed Salah','Ryan Gravenberch','Virgil van Dijk','Alexis Mac Allister','Orkun Kökçü','Santiago Giménez']},
+ 'xabi alonso':{estilo:'Três zagueiros, alas ofensivos e um meia criativo entre as linhas.',posicoes:['ALD','ALE','MEI','ZAG','VOL'],idade:[20,27],confianca:['Florian Wirtz','Granit Xhaka','Jeremie Frimpong','Alejandro Grimaldo','Victor Boniface']},
+ 'luis enrique':{estilo:'Pressão alta e ataque veloz, com pontas e laterais muito ofensivos.',posicoes:['PD','PE','ATA','LD','LE','MC'],idade:[20,27],confianca:['Lionel Messi','Luis Suárez','Neymar','Ivan Rakitić','Ousmane Dembélé','Vitinha','Achraf Hakimi']},
+ 'hansi flick':{estilo:'Linha alta, pressão forte e centroavante finalizador.',posicoes:['ATA','PD','PE','MC','LE'],idade:[19,27],confianca:['Robert Lewandowski','Thomas Müller','Joshua Kimmich','Alphonso Davies','Lamine Yamal','Pedri','Raphinha']},
+ 'erik ten hag':{estilo:'Posse e construção desde a defesa, com zagueiros técnicos.',posicoes:['ZAG','MC','PD','GOL'],idade:[21,28],confianca:['Lisandro Martínez','Antony','Christian Eriksen','André Onana','Frenkie de Jong']},
+ 'massimiliano allegri':{estilo:'Pragmático: defesa sólida e talento livre no ataque.',posicoes:['ZAG','MC','ATA','PD'],idade:[23,30],confianca:['Paulo Dybala','Gonzalo Higuaín','Leonardo Bonucci','Juan Cuadrado','Federico Chiesa']}};
+function tecRealNome(){
+  if(S.career.tecRealNome)return S.career.tecRealNome;
+  const x=S.career.tecReal;if(x?.temporada===season()&&x.tecnico)return x.tecnico;
+  const L=TEC_CLUBE[norm(club())],y=anoReal?.()||+String(gd()).slice(0,4);return L?.find(([a,b])=>y>=a&&y<=b)?.[2]||'';
+}
+function tecPerfil(){const n=tecRealNome();if(!n)return null;const x=S.career.tecReal;if(x?.tecnico&&norm(x.tecnico)===norm(n)&&x.estilo)return x;return TEC_PERFIL[norm(n)]?{tecnico:n,...TEC_PERFIL[norm(n)]}:{tecnico:n}}
+async function buscaTecReal(btn){
+  const r=await ask(`Quem era o técnico REAL do ${club()} na temporada ${seasonReal()}? Diga também o tipo de jogador que ele costuma pedir e os jogadores de confiança dele (que ele já treinou e costuma levar ou pedir), que existiam nessa época. JSON: {"tecnico":"","estilo":"2 frases","posicoes":["siglas em português: GOL ZAG LD LE VOL MC MEI PD PE ATA"],"idade":[20,28],"confianca":["nome completo"]}`,btn);
+  S.career.tecReal={temporada:season(),tecnico:str(r?.tecnico),estilo:str(r?.estilo),posicoes:(r?.posicoes||[]).map(str),idade:Array.isArray(r?.idade)?r.idade.map(Number):null,confianca:(r?.confianca||[]).map(str).filter(Boolean).slice(0,12)};
+  await saveDoc('career');rPedidos();
+}
+function achaNome(n){const k=norm(n);if(!k)return null;const L=idxJog();let h=L.find(x=>x.k===k);if(h)return h.p;const ps=k.split(' '),last=ps.slice(-1)[0];h=L.filter(x=>x.k.endsWith(' '+last)||x.k===last).sort((a,b)=>(b.p.ovr||0)-(a.p.ovr||0));return (h.find(x=>x.k.startsWith(ps[0]))||(ps.length===1?h[0]:null))?.p||null}
+function paisDoClube(){const c={};for(const p of S.game?.squad||[])if(p.nac)c[p.nac]=(c[p.nac]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||''}
+function pedidos(){
+  const sq=S.game?.squad||[],A=top11(),sqIds=new Set(sq.map(p=>p.id)),pais=paisDoClube();
+  const nm=p=>nameOf(p)||nameById(p.id)||p.nome||'';
+  const manter=[...sq].sort((a,b)=>valEst(b.ovr,b.idade)-valEst(a.ovr,a.idade)).slice(0,3).map(p=>({p,motivo:'Peça-chave: a diretoria não quer vender'}));
+  const jov=[...sq].filter(p=>p.idade<=21&&!manter.some(x=>x.p.id===p.id)).sort((a,b)=>b.pot-a.pot)[0];if(jov)manter.push({p:jov,motivo:'Joia do elenco: é para segurar e dar minutos'});
+  const loc=pool.filter(p=>!sqIds.has(p.id)&&p.nac===pais&&p.idade<=23&&p.pot>=A-1).sort((a,b)=>b.pot-a.pot).slice(0,3).map(p=>({p,motivo:`Jovem de ${pais}: a diretoria quer formar a base do país`}));
+  const imp=pool.filter(p=>!sqIds.has(p.id)&&p.idade>=22&&p.idade<=27&&p.ovr>=A+2).sort((a,b)=>b.ovr-a.ovr).slice(0,12);const im=imp.length?imp[Math.floor(Math.random()*Math.min(4,imp.length))]:null;
+  const contratar=[...loc,...(im?[{p:im,motivo:'Nome de impacto: vende camisa e enche o estádio'}]:[])];
+  const T=tecPerfil();let conf=[],par=[];
+  if(T){conf=(T.confianca||[]).map(n=>({n,p:achaNome(n)})).filter(x=>x.p&&!sqIds.has(x.p.id)).slice(0,5).map(x=>({p:x.p,motivo:`Já trabalhou ou é muito admirado por ${T.tecnico}`}));
+    const[i0,i1]=T.idade||[20,28];par=pool.filter(p=>!sqIds.has(p.id)&&(!T.posicoes?.length||T.posicoes.includes(p.pos))&&p.idade>=i0&&p.idade<=i1&&p.ovr>=A-4&&!conf.some(c=>c.p.id===p.id)).sort((a,b)=>b.ovr-a.ovr).slice(0,15).sort(()=>Math.random()-.5).slice(0,4).map(p=>({p,motivo:`Perfil que ${T.tecnico} gosta`}))}
+  return{manter,contratar,conf,par,T,nm};
+}
+let PED=null;
+function rPedidos(){
+  const host=$('sc-list');if(!host||!S.game)return;let el=$('sc-ped');
+  if(!el){el=document.createElement('div');el.id='sc-ped';el.className='card stack';host.parentElement.insertBefore(el,host.previousElementSibling.previousElementSibling)}
+  if(!PED||PED.k!==season()+'|'+pool.length+'|'+tecRealNome())PED={k:season()+'|'+pool.length+'|'+tecRealNome(),...pedidos()};
+  const{manter,contratar,conf,par,T,nm}=PED;
+  const row=x=>{const f=fotoOf(x.p.id),n=nm(x.p);return `<div class="pd-r"><button class="pd-n" data-ficha="${x.p.id}">${f?`<img src="${esc(f)}" alt="">`:`<span class="mav">${esc(x.p.pos||'')}</span>`}<span><b>${esc(n||'Jogador #'+x.p.id)}</b><small>${esc(x.p.pos||'')} · ${x.p.idade} anos${x.p.time&&!isMe(x.p.time)?' · '+esc(x.p.time):''}</small><small class="pd-m">${esc(x.motivo)}</small></span></button>${sqHas(x.p.id)?'':`<button class="ghost pd-o" data-obs="${x.p.id}" title="Pôr na lista de observação e mandar um olheiro">Observar</button>`}</div>`};
+  const col=(t,L,vazio)=>`<div class="pd-c"><h3>${t}</h3>${L.length?L.map(row).join(''):`<p class="note">${vazio}</p>`}</div>`;
+  el.innerHTML=`<div class="row sp"><h2>Pedidos da diretoria e do técnico</h2><span class="lbl">${esc(season())}</span></div>
+  <div class="pd-g">${col('Diretoria: contratar',contratar,pool.length?'Nada por agora.':'Aparece quando o banco de jogadores do save estiver carregado.')}${col('Diretoria: manter no elenco',manter,'—')}
+  ${col(T?`${esc(T.tecnico)} confia em`:'Técnico real',conf,T?(T.confianca?.length?(pool.length?'Nenhum desses jogadores está disponível no jogo.':'Carregue o banco de jogadores do save.'):'Sem lista de confiança para esse técnico.'):'Escreva abaixo quem era o técnico real do clube.')}${col(T?`Parecidos com o que ${esc(T.tecnico)} gosta`:'Perfil do técnico',par,T?.estilo?'Nada no perfil por agora.':'—')}</div>
+  ${T?.estilo?`<p class="note"><b>${esc(T.tecnico)}:</b> ${esc(T.estilo)}</p>`:''}
+  <form id="pd-tf" class="row" style="gap:8px"><input id="pd-t" placeholder="Técnico real do clube (ex.: Jürgen Klopp)" value="${esc(S.career.tecRealNome||tecRealNome())}" style="flex:1 1 220px"><button class="ghost">Usar este técnico</button>${!semIA()&&ai?'<button type="button" class="ghost" id="pd-ia">Perguntar à IA</button>':''}</form>`;
+}
+const sqHas=id=>(S.game?.squad||[]).some(p=>p.id===+id);
+document.addEventListener('submit',async e=>{if(e.target.id!=='pd-tf')return;e.preventDefault();S.career.tecRealNome=$('pd-t').value.trim();await saveDoc('career');PED=null;rPedidos()});
+document.addEventListener('click',async e=>{
+  if(e.target.id==='pd-ia'){buscaTecReal(e.target).then(()=>{PED=null;rPedidos()}).catch(()=>{});return}
+  const o=e.target.closest('[data-obs]');if(!o)return;const p=pool.find(x=>x.id===+o.dataset.obs);if(!p)return;
+  if(!S.scout.some(x=>+x.pid===p.id))await putItem('scout',{id:uid(),t:Date.now(),pid:p.id,nome:nameById(p.id)||p.nome||'',pos:p.pos,idade:p.idade,nac:p.nac||'',time:p.time,liga:p.liga,contrato:p.contrato,status:'Na mira',olheiro:'Pedido da diretoria/técnico',data:gd(),conf:20,rec:'Aguardando relatório'});
+  const free=scouts().find(x=>!(S.career.missoes||[]).some(m=>m.status==='ativa'&&m.olheiro===x.id));
+  if(free){S.career.missoes=[...(S.career.missoes||[]),{id:uid(),olheiro:free.id,pids:[p.id],pos:'',perfil:'titular',dias:14,ini:gd(),status:'ativa'}];await saveDoc('career');toast(`${free.nome} vai observar o jogador por 2 semanas.`)}else toast('Na lista de observação. Todos os olheiros estão em missão agora.');
+  rScout();
+});
+
+// ---------- views novas e render ----------
+{const _r=render;render=function(){_r();try{rCalendario();rPesquisa.ok||rPesquisa();rPesquisa.ok=1;rMundo();prontasUI();iaCard()}catch(e){console.error(e)}}}
+{const _nf=navFor;navFor=function(v){_nf(v);if(v==='pesquisa')rPesquisa();if(v==='calendario')rCalendario()}}
+function iaCard(){
+  const v=$('v-carreira');if(!v||$('ia-card'))return;
+  const c=document.createElement('div');c.className='card stack';c.id='ia-card';
+  c.innerHTML=`<h2>Textos e IA</h2><label style="display:flex;gap:10px;align-items:flex-start;margin:0"><input type="checkbox" id="ia-sem" style="width:22px;min-height:22px;flex:none;margin-top:2px"><span><b>Usar textos prontos, sem IA</b><br><span class="note">Notícias, coletivas, reuniões e conversas saem na hora com textos padrão montados com os dados da carreira. Partes que dependem de dados reais (história do clube, diretoria real, histórico dos jogadores) e a leitura de prints ficam de fora.</span></span></label><div><label for="ui-era2">Visual do app</label><select id="ui-era2"></select></div>`;
+  v.querySelector('.grid')?.prepend(c);
+}
+document.addEventListener('change',async e=>{
+  if(e.target.id==='ia-sem'){S.career.semIA=e.target.checked;await saveDoc('career');aplicaIA();render();toast(e.target.checked?'Textos prontos ligados: tudo sai na hora, sem IA.':'IA ligada de novo.')}
+  if(e.target.id==='ui-era2'){S.career.uiEra=+e.target.value||0;saveLater();render()}
+});
+{const _rk=rKeys;rKeys=function(){_rk();const s=$('ia-sem');if(s)s.checked=!!S.career.semIA;const u=$('ui-era2');if(u&&S.game&&typeof ERA_NOME!=='undefined'){u.innerHTML=[['0','Automático · '+ERA_NOME[eraAuto()]],...Object.entries(ERA_NOME)].map(([v,n])=>`<option value="${v}" ${String(+S.career.uiEra||0)===v?'selected':''}>${n}</option>`).join('')}}}
+
 addEventListener('hashchange',route);route();
 window.__app={S,applyShot,fillById,ensureNames,render:()=>render(),saveDoc};
 boot();

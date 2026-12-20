@@ -234,7 +234,8 @@ static class Servidor
                         var l = d.ContainsKey("menu") && d["menu"] != null ? ((ArrayList)d["menu"]).Cast<object>().Select(x => x.ToString()).ToList() : null;
                         Programa.UI.BeginInvoke(new Action(() => Programa.UI.MenuBase(l))); Json(s, Programa.D("ok", true)); return;
                     }
-                case "aviso": { var t = Str(d, "title"); var b = Str(d, "body"); Programa.UI.BeginInvoke(new Action(() => Programa.UI.Aviso(t, b))); Json(s, Programa.D("ok", true)); return; }
+                case "aviso": { var t = Str(d, "title"); var b = Str(d, "body"); var lk = Str(d, "link"); Programa.UI.BeginInvoke(new Action(() => Programa.UI.Aviso(t, b, lk))); Json(s, Programa.D("ok", true)); return; }
+                case "ditado": Programa.UI.BeginInvoke(new Action(() => Programa.UI.Ditado())); Json(s, Programa.D("ok", true)); return;
                 case "focar": Janela.Focar(); Json(s, Programa.D("ok", true)); return;
                 case "voz/iniciar": System.Threading.ThreadPool.QueueUserWorkItem(_ => Voz.Iniciar()); Json(s, Programa.D("ok", true)); return;
                 case "voz/lista": Voz.Lista = Encoding.UTF8.GetString(r.Corpo); Eventos.Pub(Programa.D("tipo", "vozes")); Json(s, Programa.D("ok", true)); return;

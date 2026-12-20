@@ -19,11 +19,11 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Carreira FIFA")]
 [assembly: System.Reflection.AssemblyProduct("Carreira FIFA")]
-[assembly: System.Reflection.AssemblyVersion("5.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("6.0.0.0")]
 
 static class Programa
 {
-    public const int VERSAO_EXE = 5;
+    public const int VERSAO_EXE = 6;
     // Endereço da pasta pública com versao.json e os arquivos do app. Vazio = sem atualização.
     public static string UPDATE_URL = "https://raw.githubusercontent.com/arturdesouza27-dot/carreiras/main/app";
 
@@ -250,6 +250,8 @@ class Ui : Form
         Tray.Text = "Carreira FIFA";
         Tray.Visible = true;
         Tray.DoubleClick += (s, e) => Janela.Focar();
+        // clicar no aviso abre o app na aba certa
+        Tray.BalloonTipClicked += (s, e) => { Janela.Focar(); if (!string.IsNullOrEmpty(linkAviso)) Eventos.Pub(Programa.D("tipo", "aviso", "link", linkAviso)); };
         MenuBase(null);
     }
     protected override void SetVisibleCore(bool v) { if (!IsHandleCreated) CreateHandle(); base.SetVisibleCore(false); }
@@ -303,8 +305,18 @@ class Ui : Form
     }
     protected override void OnFormClosed(FormClosedEventArgs e) { LimparAtalhos(); Tray.Visible = false; base.OnFormClosed(e); }
 
-    public void Aviso(string titulo, string texto)
+    string linkAviso = "";
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+    // ditado do Windows (Win+H) no campo que estiver com o foco
+    public void Ditado()
     {
+        Janela.Focar();
+        keybd_event(0x5B, 0, 0, UIntPtr.Zero); keybd_event(0x48, 0, 0, UIntPtr.Zero);
+        keybd_event(0x48, 0, 2, UIntPtr.Zero); keybd_event(0x5B, 0, 2, UIntPtr.Zero);
+    }
+    public void Aviso(string titulo, string texto, string link)
+    {
+        linkAviso = link ?? "";
         Tray.BalloonTipTitle = string.IsNullOrEmpty(titulo) ? "Carreira FIFA" : titulo;
         Tray.BalloonTipText = string.IsNullOrEmpty(texto) ? " " : (texto.Length > 250 ? texto.Substring(0, 250) : texto);
         Tray.ShowBalloonTip(6000);

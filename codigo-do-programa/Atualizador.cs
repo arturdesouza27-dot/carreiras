@@ -82,7 +82,7 @@ static class Atualizador
         lock (trava) { if (ocupado) return; ocupado = true; }
         try
         {
-            if (Programa.UPDATE_URL == "") { estado = "canal de atualização ainda não configurado"; if (manual) Programa.UI.BeginInvoke(new Action(() => Programa.UI.Aviso("Atualização", estado))); return; }
+            if (Programa.UPDATE_URL == "") { estado = "canal de atualização ainda não configurado"; if (manual) Programa.UI.BeginInvoke(new Action(() => Programa.UI.Aviso("Atualização", estado, ""))); return; }
             if (!Programa.UPDATE_URL.StartsWith("https://")) { estado = "canal inválido (precisa ser https)"; return; }
             estado = "procurando atualização…";
             DescobrirBase();
@@ -135,12 +135,12 @@ static class Atualizador
                 }
             }
             estado = v > local || mudouExe ? "atualizado para a versão " + v + (mudouExe ? " (feche e abra o programa para terminar)" : "") : "você já está na versão mais nova (" + local + ")";
-            if (manual) Programa.UI.BeginInvoke(new Action(() => Programa.UI.Aviso("Atualização", estado)));
+            if (manual) Programa.UI.BeginInvoke(new Action(() => Programa.UI.Aviso("Atualização", estado, "")));
         }
         catch (Exception e)
         {
             estado = "não consegui atualizar agora: " + e.Message;
-            if (manual) Programa.UI.BeginInvoke(new Action(() => Programa.UI.Aviso("Atualização", estado)));
+            if (manual) Programa.UI.BeginInvoke(new Action(() => Programa.UI.Aviso("Atualização", estado, "")));
         }
         finally { lock (trava) ocupado = false; }
     }
