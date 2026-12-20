@@ -690,6 +690,25 @@ body[data-view=inicio] #fab{display:none}
 .cm-e{width:40px;height:40px;flex:none;display:grid;place-items:center}.cm-e img{max-width:40px;max-height:40px}.cm-e .mav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#3a404a;font-weight:700;font-size:13px}.cm-tx{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.3}.cm-tx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cm-c small{opacity:.75;font-size:13px}.cm-on{color:var(--g)}
 .cm-c button{min-height:36px;padding:0 14px}.cm-del{padding:0 10px!important}
 .cm-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+
+/* ===== v43: cores de cada FIFA ===== */
+:root[data-corfifa] body{background:var(--bg)!important}
+:root[data-corfifa] body:before{background:var(--bg)!important}
+:root[data-corfifa][data-era] .card,:root[data-corfifa][data-era] .pc,:root[data-corfifa][data-era] .kpi,:root[data-corfifa][data-era] .q{background:var(--fx-panel)!important;color:var(--ink)}
+:root[data-corfifa][data-era] .side,:root[data-corfifa][data-era] .side nav{background:var(--fx-nav)!important}
+:root[data-corfifa][data-era] .side nav a{color:color-mix(in srgb,#fff 70%,var(--fx-nav))}
+:root[data-corfifa][data-era] .side nav a[aria-current=page]{background:var(--g)!important;color:var(--on)!important}
+:root[data-corfifa][data-era] .brand{background:var(--time)!important}
+:root[data-corfifa][data-era] .brand,:root[data-corfifa][data-era] .brand *{color:#fff}
+:root[data-corfifa][data-era] .pri,:root[data-corfifa][data-era] button.pri{background:var(--g)!important;border-color:var(--g)!important;color:var(--on)!important}
+:root[data-corfifa][data-era] .tag,:root[data-corfifa][data-era] .badge{color:var(--on)}
+:root[data-corfifa="claro"][data-era] .side nav a{color:#c9ced6}
+:root[data-corfifa] .ph{background:linear-gradient(160deg,var(--time),#05070a)!important}
+:root[data-corfifa][data-era] #areas{background:var(--fx-nav)!important}
+:root[data-corfifa][data-era] #areas a{color:#e8ebef}
+:root[data-corfifa][data-era] #areas a.on,:root[data-corfifa][data-era] #areas a[aria-current]{background:var(--g)!important;color:var(--on)!important}
+:root[data-corfifa][data-era] #areas a.on *,:root[data-corfifa][data-era] #areas a[aria-current] *{color:var(--on)!important}
+:root[data-corfifa="claro"][data-era] main button:not(.pri),:root[data-corfifa="claro"][data-era] .cm button:not(.pri){color:var(--ink)!important;border-color:var(--line)!important;background:var(--paper)!important}
 </style>
 </head>
 <body>
@@ -2785,7 +2804,7 @@ function corMediaImg(img){try{const c=document.createElement('canvas');c.width=c
 function corCss(v){const e=document.createElement('i');e.style.color=v;document.body.appendChild(e);const m=getComputedStyle(e).color.match(/\d+(\.\d+)?/g);e.remove();return m?m.slice(0,3).map(Number):null}
 function contornoTopo(){
   const img=$('b-crest');if(!img||img.hidden||!img.src)return;
-  const go=()=>{const m=corMediaImg(img),f=corCss(getComputedStyle(document.documentElement).getPropertyValue('--g').trim()||'#000');if(!m||!f)return;img.classList.toggle('contorno',Math.hypot(m[0]-f[0],m[1]-f[1],m[2]-f[2])<140)};
+  const go=()=>{const m=corMediaImg(img),f=corCss(getComputedStyle(document.documentElement).getPropertyValue('--time').trim()||getComputedStyle(document.documentElement).getPropertyValue('--g').trim()||'#000');if(!m||!f)return;img.classList.toggle('contorno',Math.hypot(m[0]-f[0],m[1]-f[1],m[2]-f[2])<140)};
   if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true});
 }
 
@@ -4243,6 +4262,45 @@ async function vigiaJogo(){
 setInterval(vigiaJogo,15000);setTimeout(vigiaJogo,5000);
 
 {const _r=render;render=function(){_r();try{regSync();const c=$('ia-card');if(c&&!$('cm-abrir'))c.insertAdjacentHTML('afterbegin',`<div class="row sp" style="gap:8px"><span class="note" style="margin:0">Carreira aberta: <b>${esc(jogo())} · ${esc(S.game?.clube?.nome||'clube ainda não lido')}</b></span><button class="ghost" id="cm-abrir">Trocar ou criar carreira</button></div>`);if(MENU_INICIO&&mode==='db'){MENU_INICIO=false;abreMenu()}}catch(e){console.error(e)}}}
+
+/* v43 */
+/* ===================== v43: cores de cada FIFA ===================== */
+// [fundo, painel, barra, destaque, texto sobre o destaque, claro?]
+const CORES_FIFA={
+ 'FIFA 11':['#15181c','#24282e','#0d0f12','#8cc63f','#0d1a05',0],
+ 'FIFA 12':['#0e1520','#1b2635','#09101a','#2aa8ff','#04121f',0],
+ 'FIFA 13':['#101317','#1d232a','#0a0d10','#5fd12f','#0b1a05',0],
+ 'FIFA 14':['#111316','#22262c','#0b0c0e','#b4d335','#141a03',0],
+ 'FIFA 15':['#081a2e','#122f4f','#051223','#1fb4ff','#031524',0],
+ 'FIFA 16':['#101215','#1d2126','#0a0b0d','#00b4a6','#021a18',0],
+ 'FIFA 17':['#131518','#22262b','#0c0d0f','#1fe0a0','#03241a',0],
+ 'FIFA 18':['#eef0f3','#ffffff','#111318','#2a5bff','#ffffff',1],
+ 'FIFA 19':['#0a0e13','#15202b','#060a0e','#00d6c6','#022523',0],
+ 'FIFA 20':['#eceef0','#ffffff','#15171a','#c8f000','#141a00',1],
+ 'FIFA 21':['#110a1d','#201536','#0b0614','#ff4f9b','#2a0716',0],
+ 'FIFA 22':['#0a0c17','#171a2e','#06070f','#ff3d81','#2a0614',0],
+ 'FIFA 23':['#06131f','#0f2436','#030c15','#3cf0b4','#04271b',0],
+ 'EA FC 24':['#0a0a0a','#1a1a1a','#050505','#00ff87','#00210f',0],
+ 'EA FC 25':['#0b1712','#15281f','#06100b','#c6ff1a','#1a2400',0],
+ 'EA FC 26':['#0e0e15','#1c1c29','#08080d','#8a6cff','#ffffff',0],
+ 'EA FC 27':['#0a1016','#16202b','#05090d','#2ee6ff','#03222a',0]};
+const corFifaOn=()=>S.career.corFifa!==false;
+{const _at=applyTheme;applyTheme=function(){
+  _at();const de=document.documentElement,r=de.style,C=CORES_FIFA[jogo()];
+  de.dataset.jogo=jogo().replace(/\D/g,'')+(isFC()?'fc':'');
+  const time=getComputedStyle(de).getPropertyValue('--g').trim()||'#0b5d3b';r.setProperty('--time',time);
+  if(!C||!corFifaOn()){delete de.dataset.corfifa;r.removeProperty('color-scheme');return}
+  const [bg,pn,nav,ac,on,claro]=C;de.dataset.corfifa=claro?'claro':'escuro';
+  const set=(k,v)=>r.setProperty(k,v);
+  set('color-scheme',claro?'light':'dark');set('--g',ac);set('--gl',ac);set('--gt',claro?'#111':ac);set('--y',ac);set('--yk',on);set('--on',on);
+  set('--bg',bg);set('--paper',pn);set('--nav',nav);set('--fx-panel',pn);set('--fx-nav',nav);
+  set('--g2',claro?'#e9ecf0':pn);set('--soft',claro?'#f3f4f6':`color-mix(in srgb,${pn} 80%,#fff 4%)`);
+  set('--line',claro?'#d7dbe0':`color-mix(in srgb,${pn} 70%,#fff 14%)`);set('--ink',claro?'#111317':'#eef1f4');set('--mute',claro?'#59606a':'#a3abb5');
+}}
+document.addEventListener('change',e=>{if(e.target.id!=='cor-fifa')return;S.career.corFifa=e.target.checked;saveDoc('career');applyTheme();render()});
+function corCard(){const c=$('ia-card');if(!c||$('cor-fifa'))return;
+  c.insertAdjacentHTML('beforeend',`<label style="display:flex;gap:10px;align-items:flex-start;margin:0"><input type="checkbox" id="cor-fifa" style="width:22px;min-height:22px;flex:none;margin-top:2px"${corFifaOn()?' checked':''}><span><b>Usar as cores do ${esc(jogo())}</b><br><span class="note">Fundo, painéis e destaques com as cores do menu desse FIFA. A cor do clube continua na faixa do clube no topo. Desmarque para usar as cores do clube no app inteiro.</span></span></label>`)}
+{const _r=render;render=function(){_r();try{corCard()}catch(e){console.error(e)}}}
 
 addEventListener('hashchange',route);route();
 window.__app={S,applyShot,fillById,ensureNames,render:()=>render(),saveDoc};
