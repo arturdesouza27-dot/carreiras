@@ -1,0 +1,15 @@
+{
+ "versao": 32,
+ "notas": "primeira versão do programa de PC",
+ "arquivos": {
+  "index.html": "dfe29643ce925f9f5f397f112cabc4663fc1499a970ca65827c44c661fba84bf",
+  "nativo.js": "e9ff870d6e5d6d0f506bed3bc8facb975e5b805d2904afa5e62ef858f949d3a5",
+  "save-parser.js": "d3ed5a8ae000cdfda685fa506842c6fd1efe2b4a21a6a85d5bb9cc9d3249ab76",
+  "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
+ },
+ "exe": {
+  "versao": 1,
+  "arquivo": "programa/Carreira FIFA.exe",
+  "sha256": "02f276b5e8bf812df58cefcde0c0b7b45e1077eaf2ef4e49f45efab3ad58bb54"
+ }
+}
