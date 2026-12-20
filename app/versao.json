@@ -1,8 +1,8 @@
 {
- "versao": 45,
- "notas": "Nomes do elenco e objetivos da diretoria lidos por print (sem IA), uniformes da temporada lidos do save, textos sem IA muito mais variados, backup da carreira, situação das vozes naturais e atalhos no Menu Iniciar/Área de trabalho.",
+ "versao": 46,
+ "notas": "Menu de carreira no estilo modo carreira (continuar, carregar, nova carreira em 3 passos, apagar carreira ali mesmo), cores do clube com o formato de cada FIFA (11–13, 14–16, 17, 18–20, 21–23, EA FC), pedidos da diretoria em abas, histórico real dos jogadores sem IA (Wikidata), álbum da temporada, moral do elenco e scouting sem jogadoras da seleção feminina.",
  "arquivos": {
-  "index.html": "df561fe3ae4dfb73348c96ca31c0027a2a5eb9d46d2527e98b91f40849608de4",
+  "index.html": "88e1dcb2da619fde7988746dff9c1028ef401f88e8b7ccd1dbcb800dad7edd90",
   "nativo.js": "64b55afe60c24ccf98f47d613f794c3b6a0194a0727b999aa409529a9c0a2d84",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "9700a969f273972b30b89fdb75b33318f485b45917fb97544cd6e7f841003436",
