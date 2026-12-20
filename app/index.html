@@ -1130,15 +1130,15 @@ const anoReal=()=>+String(seasonReal()).slice(0,4)||+String(gd()).slice(0,4)||20
 const PN={N:null,fonte:'',qtd:0,patchN:null,baseN:null};
 const nameOf=p=>S.names.byId?.[p.id]?.n||'';
 const label=p=>nameOf(p)||`Jogador #${p.id}`;
-const fotoOf=id=>S.fotos.find(f=>f.pid==id)?.img||(lerSave()&&id<9000000&&(PK.rostos[id]||(pack('rostos',id),'')))||'';
+const fotoOf=id=>S.fotos.find(f=>f.pid==id)?.img||(lerSave()&&id<9000000&&(patchOn()?(PK.rostos[id]||(pack('rostos',id),'')):(PK.rostos2016[id]||(pack('rostos2016',id),''))))||'';
 // escudos e uniformes tirados dos arquivos do jogo/patch (pacotes por time em pack/), carregados sob demanda
-const PK={escudos:{},escudos2016:{},uniformes:{},rostos:{},load:{}};
+const PK={escudos:{},escudos2016:{},uniformes:{},rostos:{},rostos2016:{},load:{}};
 // FIFA 17 usa os pacotes; FC 25-27 usam os do patch 2026/27 (mesma época, mesmos números de time da EA)
 const PACK_FC=['EA FC 25','EA FC 26','EA FC 27'];const packOk=()=>lerSave()||PACK_FC.includes(jogo());
 let TIMES=null;function times(){if(TIMES===null){TIMES={};fetch('times.json').then(r=>r.ok?r.json():{}).then(j=>{TIMES=Object.entries(j).map(([id,n])=>({id:+id,nome:n,k:norm(n)}));render()}).catch(()=>{})}return Array.isArray(TIMES)?TIMES:[]}
 function tidByName(n){const a=norm(n);if(!a||!packOk())return 0;const L=times();const t=L.find(t=>t.k===a)||L.find(t=>t.k.length>3&&(a.includes(t.k)||t.k.includes(a)));return t?t.id:0}
 const myTid=()=>S.game?.clube?.id||tidByName(S.game?.clube?.nome);let PKt=0;
-function pack(kind,tid){tid=+tid;if(!tid||tid>=9000000||!packOk())return;const s=tid%(kind==='rostos'?32:8),k=kind+s;if(PK.load[k])return;PK.load[k]=fetch(`pack/${kind}-${s}.json`).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(PK[kind],j);clearTimeout(PKt);PKt=setTimeout(()=>{render()},60)}).catch(()=>{})}
+function pack(kind,tid){tid=+tid;if(!tid||tid>=9000000||!packOk())return;const s=tid%(kind.startsWith('rostos')?32:8),k=kind+s;if(PK.load[k])return;PK.load[k]=fetch(`pack/${kind}-${s}.json`).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(PK[kind],j);clearTimeout(PKt);PKt=setTimeout(()=>{render()},60)}).catch(()=>{})}
 // sem patch: escudo de 2016 tirado do jogo original (identificado por comparação); se não houver, o do patch
 const crestOf=tid=>S.escudos.find(e=>e.tid==tid)?.img||(lerSave()&&!patchOn()&&(PK.escudos2016[tid]||(pack('escudos2016',tid),'')))||PK.escudos[tid]||(pack('escudos',tid),'');
 const kitsOf=tid=>PK.uniformes[tid]||(pack('uniformes',tid),null);
@@ -1329,8 +1329,9 @@ let found=[];
 function rImport(){
   const g=S.game;
   $('i-save').innerHTML=g?`<p class="note">Último save lido: <b>${esc(g.label)}</b> · data no jogo ${fdate(g.gameDate)} · ${g.squad?.length||0} jogadores · lido em ${new Date(g.importedAt).toLocaleString('pt-BR')}</p>`:'';
-  $('f-img').disabled=!ai||!aiImg;rAuto();
-  if(!ai||!aiImg)$('i-img').innerHTML='<p class="note">A leitura de prints precisa da IA com imagens, disponível quando o app é aberto pelo Claude.</p>';
+  const ocr=!!(window.NATIVO&&DK?.childProcess);$('f-img').disabled=(!ai||!aiImg)&&!ocr;rAuto();
+  if((!ai||!aiImg)&&!ocr)$('i-img').innerHTML='<p class="note">A leitura de prints precisa da IA com imagens ou do programa do PC (que lê o placar sem IA).</p>';
+  else if((semIA()||!ai||!aiImg)&&(!$('i-img').textContent.trim()||/precisa da IA/.test($('i-img').textContent)))$('i-img').innerHTML='<p class="note">Sem IA: o leitor de texto do Windows lê a tela de fim de jogo (placar e autores dos gols).</p>';
 }
 function rTec(){
   const c=S.career;
@@ -2463,8 +2464,8 @@ async function startAuto(){
   // captura contínua enquanto o jogo está aberto
   try{AUTO.cap=DK.childProcess.spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',P_(workDir(),'captura.ps1'),'-out',P_(workDir(),'ring'),'-proc',jogoProc()]);AUTO.cap.on('error',e=>alog('Captura parou: '+e.message));AUTO.cap.on('exit',()=>{AUTO.cap=null})}catch(e){alog('Captura indisponível: '+e.message)}
   // tecla de atalho
-  if((await DK.permissions.state('shortcuts').catch(()=>''))!=='denied')DK.globalShortcut.register('Control+Shift+F',()=>captureNow().catch(e=>alog('Print falhou: '+e.message))).then(ok=>alog(ok?'Tecla Ctrl+Shift+F pronta.':'Ctrl+Shift+F já está em uso por outro programa.')).catch(()=>{});
-  DK.tray?.set({icon:(()=>{const c=document.createElement('canvas');c.width=c.height=32;const k=c.getContext('2d');k.fillStyle='#000';k.beginPath();k.arc(16,16,13,0,7);k.fill();return c.toDataURL('image/png')})(),title:'Carreira FIFA 17',toolTip:'Lendo o save e os prints automaticamente',menu:[{label:'Tirar print agora (Ctrl+Shift+F)',click:()=>captureNow().catch(()=>{})},{label:'Abrir o app',click:()=>DK.window.show()}]}).catch(()=>{});
+  if((await DK.permissions.state('shortcuts').catch(()=>''))!=='denied')regAtalho().catch(()=>{});
+  DK.tray?.set({icon:(()=>{const c=document.createElement('canvas');c.width=c.height=32;const k=c.getContext('2d');k.fillStyle='#000';k.beginPath();k.arc(16,16,13,0,7);k.fill();return c.toDataURL('image/png')})(),title:'Carreira FIFA 17',toolTip:'Lendo o save e os prints automaticamente',menu:[{label:'Tirar print agora ('+atalhoTxt()+')',click:()=>captureNow().catch(()=>{})},{label:'Abrir o app',click:()=>DK.window.show()}]}).catch(()=>{});
   if(!S.career.seenCap)S.career.seenCap=Date.now();
   AUTO.timers.push(setInterval(()=>pollSave().catch(e=>alog('Save: '+e.message)),12000));
   AUTO.timers.push(setInterval(()=>pollCaptures().catch(()=>{}),8000));
@@ -2509,7 +2510,7 @@ async function findResultInRing(saveM){
   const pick=[];for(let i=0;i<fr.length&&pick.length<6;i+=Math.max(1,Math.floor(fr.length/6)))pick.push(fr[i]);
   const imgs=[];for(const f of pick)imgs.push(b64Blob(await DK.fs.readFile(P_(rd,f.n),'base64')));
   const r=await ai.json(`Estas ${imgs.length} imagens são capturas de tela do ${jogo()} (PC), modo carreira, tiradas automaticamente nos minutos antes do salvamento, da mais nova para a mais antiga. Meu clube: ${club()}. Encontre a imagem que mostra o RESULTADO FINAL de uma partida (placar final, tela de estatísticas ou de notas de fim de jogo). Se nenhuma mostrar um placar final, responda {"achou":false}. Se achar, extraia só o que está visível: {"achou":true,"indice":0,"resultado":{"casa":"","fora":"","golsCasa":0,"golsFora":0,"competicao":"","autores":"","melhor":"","notas":[{"nome":"","nota":0}]}}`,{images:imgs,modelTier:'default'});
-  if(!r?.achou||!r.resultado){alog('Nenhuma tela de fim de jogo nos prints automáticos. Use Ctrl+Shift+F na próxima.');return}
+  if(!r?.achou||!r.resultado){alog('Nenhuma tela de fim de jogo nos prints automáticos. Use o atalho do print na próxima.');return}
   alog('Placar achado nos prints: '+await applyShot({tipo:'resultado',resultado:r.resultado}));
 }
 async function captureNow(){
@@ -2522,7 +2523,7 @@ async function captureNow(){
 }
 let capBusy=false;
 async function pollCaptures(){
-  if(capBusy||!ai||!aiImg)return;capBusy=true;
+  if(capBusy||((!ai||!aiImg)&&!(semIA()&&DK?.childProcess)))return;capBusy=true;
   try{
     const d=capDir();const ents=(await DK.fs.readdir(d).catch(()=>[])).filter(e=>e.isFile&&/\.(png|jpe?g)$/i.test(e.name));
     const novos=[];for(const e of ents){const st=await DK.fs.stat(P_(d,e.name));if(st.mtimeMs>(S.career.seenCap||0))novos.push({n:e.name,m:st.mtimeMs})}
@@ -2541,7 +2542,7 @@ function rAuto(){if(document.activeElement?.id==='a-dir-v')return;
   if(AUTO.install==='app'){
     if(AUTO.perm!=='granted')h=`<p>Para ler o save, a pasta de prints e a tela do jogo sozinho, o app precisa de acesso aos seus arquivos.</p><button class="pri" id="a-perm">Ativar modo automático</button>${AUTO.perm==='denied'?'<p class="note">Você recusou antes. O botão abre as permissões do app.</p>':''}`;
     else h=`<div class="row sp"><b style="color:var(--ok)">${AUTO.run?'Modo automático ligado':'Modo automático desligado'}</b><button class="ghost" id="a-tog">${AUTO.run?'Desligar':'Ligar'}</button></div>
-<ul style="margin:0;padding-left:20px"><li><b>Save:</b> confere <code>${esc(fifaDir())}</code> a cada 12 s (${esc(saveDesc())}). ${esc(AUTO.saveMsg||'')}<form id="a-dir" class="row" style="gap:6px;flex-wrap:nowrap;margin:6px 0 2px"><input id="a-dir-v" value="${esc(fifaDir())}" aria-label="Pasta do save" style="flex:1"><button class="ghost">Usar esta pasta</button>${S.career.fifaDir?'<button class="ghost" type="button" id="a-dir-p">Voltar ao padrão</button>':''}</form></li><li><b>Placar sozinho:</b> enquanto o ${esc(jogo())} está aberto, guarda uma imagem da tela a cada 4 s (só as dos últimos 3 minutos). Quando o jogo salva depois da partida, a IA procura a tela de fim de jogo nelas.</li><li><b>Tecla Ctrl+Shift+F:</b> tira o print na hora e lê.</li><li><b>Win+Alt+PrtScn:</b> os prints do Windows em <code>${esc(capDir())}</code> são lidos sozinhos.</li></ul>
+<ul style="margin:0;padding-left:20px"><li><b>Save:</b> confere <code>${esc(fifaDir())}</code> a cada 12 s (${esc(saveDesc())}). ${esc(AUTO.saveMsg||'')}<form id="a-dir" class="row" style="gap:6px;flex-wrap:nowrap;margin:6px 0 2px"><input id="a-dir-v" value="${esc(fifaDir())}" aria-label="Pasta do save" style="flex:1"><button class="ghost">Usar esta pasta</button>${S.career.fifaDir?'<button class="ghost" type="button" id="a-dir-p">Voltar ao padrão</button>':''}</form></li><li><b>Placar sozinho:</b> enquanto o ${esc(jogo())} está aberto, guarda uma imagem da tela a cada 4 s (só as dos últimos 3 minutos). Quando o jogo salva depois da partida, a IA procura a tela de fim de jogo nelas.</li><li><b>Tecla ${esc(atalhoTxt())}:</b> tira o print na hora e lê.</li><li><b>Win+Alt+PrtScn:</b> os prints do Windows em <code>${esc(capDir())}</code> são lidos sozinhos.</li></ul>
 <p class="note">Deixe o FIFA em modo janela ou janela sem bordas: em tela cheia exclusiva o Windows pode capturar só preto. O app nunca altera o save nem os arquivos do jogo.</p>
 ${AUTO.log.length?`<details open><summary>Últimos eventos</summary><ul class="note" style="margin:4px 0 0;padding-left:18px">${AUTO.log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`;
   }else if(AUTO.install==='available')h=`<p>Instale este app no seu PC para ele ler o save, os prints e a tela do FIFA sozinho, sem você escolher arquivo nenhum.</p><button class="pri" id="a-inst">Instalar como app do PC</button>`;
@@ -2706,7 +2707,7 @@ function central(full){
 }
 function rInicio(){
   const box=$('in-box');if(!box)return;
-  $('topx').innerHTML=S.game?`<span>${esc(S.game.tecnico||S.career.tecnico||'')}</span><b>${gDate()?fdate(gDate()):esc(season())}</b>`:'';
+  $('topx').innerHTML=S.game?`<span>${esc(S.game.tecnico||(S.career.nome||S.game?.tecnico||''))}</span><b>${gDate()?fdate(gDate()):esc(season())}</b>`:'';
   if(!S.game){box.className='inicio';box.innerHTML=`<div class="empty stack"><h2 style="color:var(--ink)">Comece pelo save do seu jogo</h2><p>O app lê o arquivo da sua carreira (elenco, notícias do jogo, transferências) e os prints das telas. Depois a IA escreve a história em cima disso.</p><p><button class="pri" data-go="importar">Importar do jogo</button></p></div>`;return}
   box.className='inicio tc';
   box.innerHTML=`<div class="b-jogo">${heroJogo()}</div><div class="b-central">${centralTc()}</div><div class="b-tiles">${tiles()}</div><div class="b-tick">${ticker()}</div><div class="b-dir">${colDir()}</div>`;
@@ -3064,7 +3065,7 @@ function rVozes(){
   let c=$('voz-card');if(!c){c=document.createElement('section');c.id='voz-card';c.className='card';$('v-carreira').appendChild(c)}
   const L=VOZES.slice(0,12);
   c.innerHTML=`<div class="row sp"><h3>Vozes da narração</h3><span class="lbl">${vozBoa()?'Vozes naturais encontradas':'Só vozes robóticas neste navegador'}</span></div><p class="note">O app usa as vozes do navegador. ${vozBoa()?'As melhores já estão em uso.':window.NATIVO?'Este PC só tem as vozes antigas do Windows, que soam robóticas, por isso a narração começa desligada. Atualize o Microsoft Edge para ganhar as vozes neurais (Francisca, Thalita e Antonio), que o programa usa sozinho.':'Aqui só há as vozes antigas do Windows, que soam robóticas, por isso a narração começa desligada (dá para ligar no vídeo). Para vozes que parecem gente de verdade, abra o link do app no <b>Microsoft Edge</b> (vozes neurais Francisca, Thalita e Antonio) ou no Google Chrome (voz do Google).'}</p>${L.length?`<div class="stack" style="gap:6px">${L.map((x,i)=>`<div class="row sp" style="gap:8px"><span>${esc(x.v.name)} <span class="lbl">${esc(x.v.lang)}${x.n>=10?' · neural':x.n>=6?' · boa':' · robótica'}</span></span><button class="ghost" data-vtest="${i}">▶ Testar</button></div>`).join('')}</div>`:'<p class="note">Nenhuma voz em português encontrada.</p>'}<label style="display:flex;gap:10px;align-items:center;margin-top:12px;cursor:pointer"><input type="checkbox" id="voz-on" style="width:20px;height:20px;min-height:0;flex:none;margin:0" ${vozLigada()?'checked':''}> Narração ligada nos vídeos e notícias</label>`;
-  c.querySelectorAll('[data-vtest]').forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(`Boa noite! Começa agora o programa. O ${club()} venceu e ${S.career.tecnico?'o técnico '+S.career.tecnico:'o treinador'} comemorou muito.`);u.voice=L[+b.dataset.vtest].v;u.lang=u.voice.lang;speechSynthesis.speak(u)}catch(e){}});
+  c.querySelectorAll('[data-vtest]').forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(`Boa noite! Começa agora o programa. O ${club()} venceu e ${S.career.nome?'o técnico '+S.career.nome:'o treinador'} comemorou muito.`);u.voice=L[+b.dataset.vtest].v;u.lang=u.voice.lang;speechSynthesis.speak(u)}catch(e){}});
   $('voz-on').onchange=e=>{S.career.vozOn=e.target.checked;saveLater()};
 }
 try{speechSynthesis.addEventListener('voiceschanged',()=>{try{rVozes()}catch(e){}})}catch(e){}
@@ -3234,7 +3235,7 @@ const curto=()=>{const C=S.career.curto||(S.career.curto={});return C[season()]|
 async function falaDiretoria(btn,resp){
   const R=reuObj(),P=staffBy('presidente'),M=metas();
   if(resp)R.conversa.push({de:'eu',txt:resp});
-  const r=await ask(`Reunião de início da temporada ${season()} entre a diretoria do ${club()} e o técnico ${S.career.tecnico||''}. Quem fala pela diretoria: ${P.nome} (${P.cargo}${P.perfil?'; '+P.perfil:''}). ${P.real?'É uma pessoa real: a fala é fictícia, respeitosa e só sobre esta carreira de videogame.':''}
+  const r=await ask(`Reunião de início da temporada ${season()} entre a diretoria do ${club()} e o técnico ${(S.career.nome||S.game?.tecnico||'')}. Quem fala pela diretoria: ${P.nome} (${P.cargo}${P.perfil?'; '+P.perfil:''}). ${P.real?'É uma pessoa real: a fala é fictícia, respeitosa e só sobre esta carreira de videogame.':''}
 Objetivo: combinar metas de MÉDIO prazo (1 a 3 temporadas) e LONGO prazo (3 a 6 temporadas), realistas para o tamanho, as finanças, a reputação e a história do clube. Os objetivos de curto prazo desta temporada são os do próprio jogo: ${curto().map(x=>x.txt).join('; ')||'ainda não informados'}.
 Metas que já existiam: ${[...M.medio,...M.longo].map(x=>`${x.txt} (até ${x.prazo}, ${OBJ_ST[x.status]})`).join('; ')||'nenhuma'}.
 Proposta atual: ${R.proposta?JSON.stringify(R.proposta):'nenhuma ainda'}.
@@ -3342,7 +3343,7 @@ async function enviaFunc(txt,btn){
   const CH=S.career.chats||(S.career.chats={}),T=CH[fcSel]||(CH[fcSel]=[]);T.push({de:'eu',txt,t:Date.now()});rFunc();
   const extra=/m[eé]dic/i.test(P.cargo)?`Lesões atuais: ${lesoes().filter(l=>l.status!=='liberado').map(l=>`${l.nome}: ${l.lesao}, volta em ${fdate(l.retorno)}`).join('; ')||'nenhuma'}.`:/olheiro/i.test(P.cargo)?`Lista de observação: ${S.scout.slice(0,10).map(x=>`${x.nome||x.pos} (${x.time||''}, ${x.status})`).join('; ')||'vazia'}.`:/presid|dono|propriet|conselho|ceo|diretor/i.test(P.cargo)?`Metas combinadas: ${[...metas().medio,...metas().longo].map(x=>x.txt+' ('+OBJ_ST[x.status]+')').join('; ')||'nenhuma'}. Objetivos da temporada: ${curto().map(x=>x.txt).join('; ')||'—'}.`:'';
   try{const r=await ask(`Você é ${P.nome}, ${P.cargo} do ${club()}. ${P.perfil||''} ${P.real?'É uma pessoa real: a fala é fictícia, respeitosa e só sobre esta carreira de videogame.':''} ${extra}
-Conversa até agora com o técnico ${S.career.tecnico||''}: ${T.slice(-10,-1).map(x=>(x.de==='eu'?'Técnico: ':'Você: ')+x.txt).join(' | ')||'(primeira mensagem)'}
+Conversa até agora com o técnico ${(S.career.nome||S.game?.tecnico||'')}: ${T.slice(-10,-1).map(x=>(x.de==='eu'?'Técnico: ':'Você: ')+x.txt).join(' | ')||'(primeira mensagem)'}
 Nova mensagem do técnico: "${txt}"
 Responda como essa pessoa responderia no dia a dia do clube, em português do Brasil, 1 a 4 frases, coerente com a sua função e com o que está acontecendo na carreira. Pode discordar, dar conselho ou pedir algo. JSON: {"resposta":""}`,btn);
     T.push({de:'ele',txt:str(r.resposta),t:Date.now()});CH[fcSel]=T.slice(-40);await saveDoc('career');rFunc();
@@ -3380,7 +3381,7 @@ function alvoRival(){const j=proximos(1)[0];if(!j?.adv)return null;const cl=clas
 async function provocacao(btn,force){
   const A=alvoRival();if(!A){toast('Sem próximo jogo no calendário.');return}
   const RV=S.career.rivais||(S.career.rivais={});if(RV[A.k]&&!force)return;
-  const r=await ask(`Quem era o técnico REAL do ${A.j.adv} em ${seasonReal()}? Crie uma declaração FICTÍCIA dele à imprensa antes do jogo contra o ${club()} do técnico ${S.career.tecnico||''} (${A.j.comp||'jogo'}${A.cl?', '+A.cl:''}, ${A.j.mando==='Casa'?'no estádio do '+club():'no estádio do '+A.j.adv}). Uma alfinetada esportiva e respeitosa, baseada no que está acontecendo nesta carreira (fase dos dois times, resultados recentes, mercado), no jeito de falar conhecido publicamente dele. Nada de vida pessoal ou polêmica fora do futebol. Se não tiver certeza de quem era o técnico, use "técnico do ${A.j.adv}". O veículo pode ser real da época. JSON: {"tecnico":"","veiculo":"","manchete":"","fala":"","contexto":"1 frase"}`,btn);
+  const r=await ask(`Quem era o técnico REAL do ${A.j.adv} em ${seasonReal()}? Crie uma declaração FICTÍCIA dele à imprensa antes do jogo contra o ${club()} do técnico ${(S.career.nome||S.game?.tecnico||'')} (${A.j.comp||'jogo'}${A.cl?', '+A.cl:''}, ${A.j.mando==='Casa'?'no estádio do '+club():'no estádio do '+A.j.adv}). Uma alfinetada esportiva e respeitosa, baseada no que está acontecendo nesta carreira (fase dos dois times, resultados recentes, mercado), no jeito de falar conhecido publicamente dele. Nada de vida pessoal ou polêmica fora do futebol. Se não tiver certeza de quem era o técnico, use "técnico do ${A.j.adv}". O veículo pode ser real da época. JSON: {"tecnico":"","veiculo":"","manchete":"","fala":"","contexto":"1 frase"}`,btn);
   RV[A.k]={id:uid(),t:Date.now(),adv:A.j.adv,data:A.j.data,cl:A.cl,tecnico:str(r.tecnico),veiculo:str(r.veiculo),manchete:str(r.manchete),fala:str(r.fala),contexto:str(r.contexto),resp:null};
   await saveDoc('career');render();
 }
@@ -3401,7 +3402,7 @@ function abreResposta(id){
   d.innerHTML=`<form method="dialog" class="stack" id="rv-f"><h2 style="margin:0">Responder a ${esc(x.tecnico)}</h2><p class="md-fala">“${esc(x.fala)}”</p><label for="rv-t">Sua resposta à imprensa</label><textarea id="rv-t" rows="4" placeholder="Ex.: Respeito muito o trabalho dele, mas domingo quem fala é o campo."></textarea><div class="row" style="gap:8px"><button class="pri" id="rv-ok" value="ok">Responder</button><button class="ghost" value="x">Cancelar</button></div></form>`;
   d.showModal();
   $('rv-ok').onclick=async ev=>{ev.preventDefault();const t=$('rv-t').value.trim();if(!t){toast('Escreva a resposta.');return}
-    try{const out=await ask(`O ${x.tecnico}, técnico do ${x.adv}, disse antes do jogo: "${x.fala}". O técnico ${S.career.tecnico||''} do ${club()} respondeu: "${t}". Escreva a repercussão na imprensa (1 ou 2 matérias) e 3 posts de torcedores dos dois clubes. Formato: ${FMT}`,ev.currentTarget);
+    try{const out=await ask(`O ${x.tecnico}, técnico do ${x.adv}, disse antes do jogo: "${x.fala}". O técnico ${(S.career.nome||S.game?.tecnico||'')} do ${club()} respondeu: "${t}". Escreva a repercussão na imprensa (1 ou 2 matérias) e 3 posts de torcedores dos dois clubes. Formato: ${FMT}`,ev.currentTarget);
       x.resp=t;await addNews(out,'coletiva');await saveDoc('career');d.close();render();toast('A imprensa já repercute sua resposta.')}catch(e){}};
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rvresp]');if(b)abreResposta(b.dataset.rvresp)});
@@ -3429,7 +3430,7 @@ function rCantos(){
 /* ---------- documentário da temporada ---------- */
 const docs=()=>S.career.docs||(S.career.docs=[]);
 async function gravarDoc(btn){
-  const r=await ask(`Crie um documentário em estilo série de bastidores sobre a temporada ${season()} do ${club()} nesta carreira, com 3 episódios. Use os jogos, notícias, coletivas, reuniões, lesões, cantos e conquistas do contexto; o que ainda não aconteceu não entra. Personagens: um narrador, o técnico ${S.career.tecnico||''}, jogadores do elenco, diretoria e comissão (pessoas reais com falas fictícias e respeitosas). Cada episódio: título, sinopse de 2 frases e 8 a 12 falas curtas e naturais, alternando narrador e personagens, escritas para serem ouvidas. Em português do Brasil. JSON: {"serie":"","episodios":[{"titulo":"","sinopse":"","falas":[{"quem":"","genero":"m|f","texto":""}]}]}`,btn);
+  const r=await ask(`Crie um documentário em estilo série de bastidores sobre a temporada ${season()} do ${club()} nesta carreira, com 3 episódios. Use os jogos, notícias, coletivas, reuniões, lesões, cantos e conquistas do contexto; o que ainda não aconteceu não entra. Personagens: um narrador, o técnico ${(S.career.nome||S.game?.tecnico||'')}, jogadores do elenco, diretoria e comissão (pessoas reais com falas fictícias e respeitosas). Cada episódio: título, sinopse de 2 frases e 8 a 12 falas curtas e naturais, alternando narrador e personagens, escritas para serem ouvidas. Em português do Brasil. JSON: {"serie":"","episodios":[{"titulo":"","sinopse":"","falas":[{"quem":"","genero":"m|f","texto":""}]}]}`,btn);
   const serie=str(r.serie)||`${club()}: a temporada`;
   const eps=(r.episodios||[]).slice(0,4).map((e,i)=>({id:uid(),t:Date.now()+i,temporada:season(),plat:'TV',canal:'Documentário',programa:serie,apresentador:'Narrador',chamada:`Ep. ${i+1} · ${str(e.titulo)}`,tipo:'bastidores',duracao:`${38+i*4}:00`,audiencia:0,aoVivo:false,resumo:str(e.sinopse),doc:true,falas:(e.falas||[]).slice(0,14).map(f=>({quem:str(f.quem),gen:/^f/i.test(f.genero)?'f':/^m/i.test(f.genero)?'m':'?',texto:str(f.texto)})).filter(f=>f.texto)}));
   S.career.docs=[...eps,...docs().filter(x=>x.temporada!==season())];await saveDoc('career');render();toast('Documentário gravado.');
@@ -3905,6 +3906,206 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='ui-era2'){S.career.uiEra=+e.target.value||0;saveLater();render()}
 });
 {const _rk=rKeys;rKeys=function(){_rk();const s=$('ia-sem');if(s)s.checked=!!S.career.semIA;const u=$('ui-era2');if(u&&S.game&&typeof ERA_NOME!=='undefined'){u.innerHTML=[['0','Automático · '+ERA_NOME[eraAuto()]],...Object.entries(ERA_NOME)].map(([v,n])=>`<option value="${v}" ${String(+S.career.uiEra||0)===v?'selected':''}>${n}</option>`).join('')}}}
+
+/* v41 */
+/* ===================== v41 ===================== */
+// ---------- técnico: o seu, se for um técnico de verdade ----------
+Object.assign(TEC_PERFIL,{
+ 'tite':{estilo:'Time organizado, laterais equilibrados e meias que trocam de posição.',posicoes:['MC','VOL','LD','LE','PE','ATA'],idade:[22,30],confianca:['Paulinho','Renato Augusto','Casemiro','Philippe Coutinho','Gabriel Jesus','Fagner','Cássio']},
+ 'abel ferreira':{estilo:'Intensidade, linhas compactas e transições rápidas, com laterais que viram alas.',posicoes:['ZAG','VOL','LD','LE','PE','PD','ATA'],idade:[20,29],confianca:['Raphael Veiga','Gustavo Gómez','Dudu','Rony','Weverton','Zé Rafael','Endrick','Estêvão']},
+ 'jorge jesus':{estilo:'Pressão alta, linha defensiva adiantada e muita gente na área.',posicoes:['PD','PE','ATA','MC','LE','LD'],idade:[21,29],confianca:['Gabriel Barbosa','Bruno Henrique','Giorgian De Arrascaeta','Éverton Ribeiro','Filipe Luís','Rafinha','Pizzi']},
+ 'renato gaucho':{estilo:'Toque de bola e liberdade para os atacantes criarem.',posicoes:['MEI','PE','PD','ATA','MC'],idade:[20,30],confianca:['Luan','Arthur','Everton','Pedro Geromel','Ramiro','Douglas Costa']},
+ 'fernando diniz':{estilo:'Posse extrema, saída de bola curta e jogadores muito próximos.',posicoes:['MC','MEI','ZAG','GOL','LE'],idade:[20,30],confianca:['Germán Cano','Paulo Henrique Ganso','André','Marcelo','Nino','Fábio']},
+ 'luiz felipe scolari':{estilo:'Time aguerrido, defesa forte e bola rápida para o ataque.',posicoes:['ZAG','VOL','ATA','LD'],idade:[23,31],confianca:['Deyverson','Dudu','Felipe Melo','Gustavo Gómez','Marcos Rocha']},
+ 'dorival junior':{estilo:'Equilíbrio, jovens da base e meias de toque.',posicoes:['MC','MEI','PE','ATA'],idade:[19,27],confianca:['Gabriel Barbosa','Neymar','Ganso','Bruno Henrique','Pedro']},
+ 'marcelo gallardo':{estilo:'Pressão alta e muita intensidade, com meias que chegam à área.',posicoes:['MC','MEI','ATA','LD','LE'],idade:[20,28],confianca:['Gonzalo Montiel','Enzo Fernández','Julián Álvarez','Nicolás De La Cruz','Exequiel Palacios']},
+ 'marcelo bielsa':{estilo:'Marcação individual, muita corrida e ataque pelos lados.',posicoes:['PD','PE','LD','LE','MC','ATA'],idade:[19,27],confianca:['Kalvin Phillips','Raphinha','Patrick Bamford','Mateus Uribe']},
+ 'jorge sampaoli':{estilo:'Ofensivo, três zagueiros e alas muito altos.',posicoes:['ZAG','ALD','ALE','PD','PE','ATA'],idade:[21,29],confianca:['Eduardo Vargas','Arturo Vidal','Alexis Sánchez','Pablo Sarabia']},
+ 'julian nagelsmann':{estilo:'Tático e flexível: pressão, meias entre linhas e laterais que viram meias.',posicoes:['MC','MEI','ZAG','LD','LE','ATA'],idade:[19,26],confianca:['Dayot Upamecano','Marcel Sabitzer','Timo Werner','Emil Forsberg','Konrad Laimer']},
+ 'unai emery':{estilo:'Disciplina tática e transições rápidas, com muito estudo do rival.',posicoes:['ZAG','MC','PE','PD','ATA'],idade:[22,30],confianca:['Ollie Watkins','John McGinn','Emiliano Martínez','Pau Torres','Kévin Gameiro','Éver Banega']},
+ 'rafael benitez':{estilo:'Defesa organizada, rodízio de elenco e contra-ataque.',posicoes:['ZAG','VOL','MC','ATA'],idade:[23,30],confianca:['Steven Gerrard','Xabi Alonso','Fernando Torres','Dirk Kuyt','José Reina','Javier Mascherano']},
+ 'claudio ranieri':{estilo:'Pragmático: duas linhas de quatro e contra-ataque mortal.',posicoes:['ATA','PD','PE','VOL','ZAG'],idade:[23,31],confianca:['Jamie Vardy','Riyad Mahrez','N\'Golo Kanté','Wes Morgan','Danny Drinkwater']},
+ 'maurizio sarri':{estilo:'Toque curto e rápido, volante construtor e pontas que cortam para dentro.',posicoes:['VOL','MC','PD','PE','ATA'],idade:[22,29],confianca:['Jorginho','Dries Mertens','Lorenzo Insigne','Marek Hamšík','Kalidou Koulibaly']},
+ 'simone inzaghi':{estilo:'Três zagueiros, alas fortes e dupla de ataque que se completa.',posicoes:['ZAG','ALD','ALE','MC','ATA'],idade:[22,30],confianca:['Lautaro Martínez','Nicolò Barella','Federico Dimarco','Hakan Çalhanoğlu','Ciro Immobile','Sergej Milinković-Savić']},
+ 'gian piero gasperini':{estilo:'Marcação homem a homem no campo todo e alas que atacam sem parar.',posicoes:['ZAG','ALD','ALE','MEI','ATA'],idade:[20,28],confianca:['Josip Iličić','Papu Gómez','Duván Zapata','Teun Koopmeiners','Ademola Lookman']},
+ 'luciano spalletti':{estilo:'Posse móvel e meias de infiltração.',posicoes:['MC','MEI','PE','PD','ATA'],idade:[21,29],confianca:['Khvicha Kvaratskhelia','Victor Osimhen','Stanislav Lobotka','Radja Nainggolan','Francesco Totti']},
+ 'roberto mancini':{estilo:'Posse e técnica, com meias criativos.',posicoes:['MC','MEI','PE','ATA'],idade:[22,30],confianca:['Yaya Touré','David Silva','Sergio Agüero','Marco Verratti','Jorginho']},
+ 'roberto de zerbi':{estilo:'Saída de bola provocando a pressão e pontas de um contra um.',posicoes:['ZAG','MC','PE','PD','GOL'],idade:[19,27],confianca:['Kaoru Mitoma','Moisés Caicedo','Alexis Mac Allister','Pervis Estupiñán','Mason Greenwood']},
+ 'ange postecoglou':{estilo:'Ataque o tempo todo, laterais por dentro e linha bem alta.',posicoes:['LD','LE','PD','PE','ATA','MC'],idade:[20,27],confianca:['Son Heung-min','James Maddison','Kyogo Furuhashi','Destiny Udogie']},
+ 'enzo maresca':{estilo:'Posse paciente e laterais que entram no meio.',posicoes:['MC','LD','LE','PD','PE','ZAG'],idade:[19,26],confianca:['Cole Palmer','Enzo Fernández','Kiernan Dewsbury-Hall','Moisés Caicedo']},
+ 'vincent kompany':{estilo:'Posse e pressão alta, com zagueiros rápidos.',posicoes:['ZAG','MC','PE','PD','ATA'],idade:[19,27],confianca:['Harry Kane','Michael Olise','Jamal Musiala','Joshua Kimmich']},
+ 'louis van gaal':{estilo:'Posse e disciplina, com jovens da base.',posicoes:['MC','ZAG','ATA','PD'],idade:[19,28],confianca:['Robin van Persie','Memphis Depay','Daley Blind','Arjen Robben','Bastian Schweinsteiger']},
+ 'ronald koeman':{estilo:'Posse e construção, com zagueiros que saem jogando.',posicoes:['ZAG','MC','MEI','ATA'],idade:[20,28],confianca:['Frenkie de Jong','Memphis Depay','Virgil van Dijk','Georginio Wijnaldum','Sadio Mané']},
+ 'sean dyche':{estilo:'Duas linhas de quatro, jogo direto e muita bola aérea.',posicoes:['ZAG','ATA','VOL','LD','LE'],idade:[24,31],confianca:['James Tarkowski','Dwight McNeil','Ashley Barnes','Michael Keane']},
+ 'eddie howe':{estilo:'Intensidade, pressão e pontas velozes.',posicoes:['PD','PE','MC','ATA','LE'],idade:[21,28],confianca:['Callum Wilson','Bruno Guimarães','Ryan Fraser','Dan Burn']}
+});
+const tecNorm=n=>norm(n).replace(/\b(jr|junior)\b/g,'junior').trim();
+const tecReal=n=>!!n&&(!!TEC_PERFIL[tecNorm(n)]||(S.career.tecReal?.doUsuario===true&&norm(S.career.tecReal.tecnico)===norm(n)));
+tecRealNome=function(){
+  if(S.career.tecRealNome)return S.career.tecRealNome;
+  const meu=(S.career.nome||S.game?.tecnico||'');if(tecReal(meu))return meu;
+  const x=S.career.tecReal;if(x?.temporada===season()&&x.tecnico&&x.doUsuario!==true)return x.tecnico;
+  const L=TEC_CLUBE[norm(club())],y=anoReal?.()||+String(gd()).slice(0,4);return L?.find(([a,b])=>y>=a&&y<=b)?.[2]||'';
+}
+tecPerfil=function(){const n=tecRealNome();if(!n)return null;const x=S.career.tecReal;if(x?.tecnico&&norm(x.tecnico)===norm(n)&&x.estilo)return x;const p=TEC_PERFIL[tecNorm(n)];return p?{tecnico:n,...p}:{tecnico:n}};
+buscaTecReal=async function(btn){
+  const meu=(S.career.nome||S.game?.tecnico||'');
+  const r=await ask(`O técnico do modo carreira se chama "${meu}". Ele é um técnico de futebol REAL (que existe ou existiu de verdade)? Se for, descreva ELE. Se não for, descreva o técnico REAL do ${club()} na temporada ${seasonReal()}. Diga o tipo de jogador que ele costuma pedir e os jogadores de confiança dele (que ele já treinou e costuma levar ou pedir), que existiam em ${seasonReal()}. JSON: {"real":true,"tecnico":"","estilo":"2 frases","posicoes":["siglas em português: GOL ZAG LD LE VOL MC MEI PD PE ATA"],"idade":[20,28],"confianca":["nome completo"]}`,btn);
+  const doU=r?.real===true&&!!meu&&norm(str(r?.tecnico)).includes(norm(meu).split(' ').slice(-1)[0]);
+  S.career.tecReal={temporada:season(),doUsuario:doU,tecnico:doU?meu:str(r?.tecnico),estilo:str(r?.estilo),posicoes:(r?.posicoes||[]).map(str),idade:Array.isArray(r?.idade)?r.idade.map(Number):null,confianca:(r?.confianca||[]).map(str).filter(Boolean).slice(0,12)};
+  await saveDoc('career');PED=null;rPedidos();
+};
+{const _rp=rPedidos;rPedidos=function(){_rp();const el=$('sc-ped');if(!el)return;const meu=(S.career.nome||S.game?.tecnico||''),n=tecRealNome();let nota='';
+  if(meu&&n&&norm(meu)===norm(n))nota=`Você usa um técnico de verdade, <b>${esc(meu)}</b>: a lista é dos jogadores de confiança dele e do tipo de jogador que ele gosta.`;
+  else if(meu&&n&&!S.career.tecRealNome)nota=`<b>${esc(meu)}</b> não é um técnico da vida real, então a lista segue <b>${esc(n)}</b>, o técnico real do ${esc(club())} nessa época. Se a sua carreira usar o nome de um técnico de verdade, a lista passa a ser a dele.`;
+  if(nota&&!el.querySelector('.pd-tec')){const p=document.createElement('p');p.className='note pd-tec';p.innerHTML=nota;el.querySelector('.pd-g')?.before(p)}}}
+
+// ---------- pesquisa de clube: títulos, rivais e história ----------
+const dossie=t=>(S.career.dossies||{})[norm(t)]||(mesmoTime(t,club())&&clubeInfo()?{...clubeInfo(),titulos:(HON[norm(club())]||[]).map(x=>({comp:x.comp,anos:x.anos}))}:null);
+async function buscaDossie(t,btn){
+  const r=await ask(`Monte o resumo REAL do clube ${t} como ele era no início de ${seasonReal()}. Use só fatos que você conhece com segurança; deixe vazio o que não souber. JSON: {"nome_oficial":"","apelidos":[""],"fundacao":"ano","cidade":"","pais":"","estadio":"","capacidade":"","cores":"","titulos":[{"comp":"nome da competição em português","anos":[1990]}],"rivais":[{"nome":"","classico":"nome do clássico, se houver","origem":"1 frase"}],"idolos":["nome"],"historia":"3 parágrafos separados por \\n\\n: fundação, eras de ouro, momento atual em ${seasonReal()}"}. Em titulos, liste os títulos oficiais importantes (ligas, copas nacionais, continentais e mundiais) com TODOS os anos de conquista até ${seasonReal()}.`,btn);
+  S.career.dossies={...(S.career.dossies||{}),[norm(t)]:{...r,t:Date.now()}};await saveDoc('career');
+}
+function dossieHTML(t){
+  const d=dossie(t),podeIA=!semIA()&&ai;
+  if(!d)return `<div class="card stack" id="pq-dos"><h3>Títulos, rivais e história</h3><p class="note">${podeIA?'O resumo do clube vem da IA e fica guardado no app (depois abre na hora, mesmo sem IA).':'O resumo do clube (títulos de verdade, rivais e história) é buscado pela IA uma vez e depois fica guardado. Com os textos prontos ligados, aparecem só os dados desta carreira.'}</p>${podeIA?`<button class="ghost" id="pq-dos-b" data-t="${esc(t)}">Buscar resumo do ${esc(t)}</button>`:''}</div>`;
+  const tit=(d.titulos||[]).filter(x=>x?.comp&&(x.anos||[]).length).sort((a,b)=>b.anos.length-a.anos.length);
+  const info=[d.fundacao&&`Fundado em ${d.fundacao}`,d.cidade&&[d.cidade,d.pais].filter(Boolean).join(', '),d.estadio&&`${d.estadio}${d.capacidade?` (${d.capacidade} lugares)`:''}`,d.cores&&`Cores: ${d.cores}`,(d.apelidos||[]).filter(Boolean).length&&`Apelidos: ${d.apelidos.filter(Boolean).join(', ')}`].filter(Boolean);
+  return `<div class="card stack" id="pq-dos"><div class="row sp"><h3>Títulos, rivais e história</h3>${podeIA?`<button class="ghost" id="pq-dos-b" data-t="${esc(t)}" style="min-height:34px">Atualizar</button>`:''}</div>
+  ${info.length?`<p class="lbl">${info.map(esc).join(' · ')}</p>`:''}
+  ${tit.length?`<div class="shelf">${tit.slice(0,10).map(x=>trCard(x.comp,x.anos.length,x.anos.length>6?`${x.anos.slice(0,3).join(', ')} … ${x.anos.slice(-2).join(', ')}`:x.anos.join(', '),false,false,`${x.comp}: ${x.anos.join(', ')}`)).join('')}</div>`:''}
+  ${(d.rivais||[]).filter(r=>r?.nome).length?`<h3>Rivais</h3>${d.rivais.filter(r=>r?.nome).map(r=>`<p style="margin:0 0 6px"><b>${esc(r.nome)}</b>${r.classico?` · <span class="lbl">${esc(r.classico)}</span>`:''}${r.origem?`<br><span class="note">${esc(r.origem)}</span>`:''}</p>`).join('')}`:''}
+  ${(d.idolos||[]).filter(Boolean).length?`<p><b>Ídolos:</b> ${d.idolos.filter(Boolean).map(esc).join(', ')}</p>`:''}
+  ${d.historia?`<h3>História</h3>${String(d.historia).split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join('')}`:''}</div>`;
+}
+{const _pt=pqTime;pqTime=function(){_pt();const out=$('pq-tres'),t=PQ.time.trim();if(!out||!t)return;out.insertAdjacentHTML('beforeend',dossieHTML(t))}}
+document.addEventListener('click',e=>{const b=e.target.closest('#pq-dos-b');if(!b)return;buscaDossie(b.dataset.t,b).then(()=>pqTime()).catch(()=>{})});
+
+// ---------- atalho do print ----------
+const atalho=()=>S.career.atalho||'Control+Shift+F';
+const atalhoTxt=a=>(a||atalho()).replace('Control','Ctrl');
+async function regAtalho(){
+  if(!DK?.globalShortcut)return;
+  try{await DK.globalShortcut.unregisterAll()}catch(e){}
+  const ok=await DK.globalShortcut.register(atalho(),()=>captureNow().catch(e=>alog('Print falhou: '+e.message))).catch(()=>false);
+  alog(ok?`Tecla ${atalhoTxt()} pronta para tirar print.`:`${atalhoTxt()} já está em uso por outro programa. Troque o atalho em Ajustes › Jogo e carreira.`);
+  AUTO.atalhoOk=ok;rAtalho();return ok;
+}
+function rAtalho(){const el=$('at-st');if(el)el.innerHTML=`Atalho atual: <kbd>${esc(atalhoTxt())}</kbd> ${AUTO.atalhoOk===false?'<span style="color:#e66">· em uso por outro programa, escolha outro</span>':AUTO.atalhoOk?'· funcionando':''}`}
+let gravando=null;
+document.addEventListener('keydown',e=>{
+  if(!gravando)return;e.preventDefault();e.stopPropagation();
+  if(e.key==='Escape'){gravando.textContent='Gravar novo atalho';gravando=null;return}
+  if(/^(Control|Shift|Alt|Meta)$/.test(e.key))return;
+  let k=e.code.replace(/^Key|^Digit/,'');if(/^F\d{1,2}$/.test(e.key))k=e.key;
+  if(!/^([A-Z0-9]|F\d{1,2})$/.test(k)){toast('Use uma letra, um número ou F1–F12.');return}
+  if(!/^F\d/.test(k)&&!e.ctrlKey&&!e.altKey){toast('Combine com Ctrl ou Alt (ex.: Ctrl+Shift+P) ou use uma tecla F.');return}
+  const a=[e.ctrlKey&&'Control',e.altKey&&'Alt',e.shiftKey&&'Shift',k].filter(Boolean).join('+');
+  const b=gravando;gravando=null;b.textContent='Gravar novo atalho';
+  S.career.atalho=a;saveDoc('career');regAtalho().then(ok=>toast(ok?`Print agora em ${atalhoTxt(a)}.`:`${atalhoTxt(a)} está em uso por outro programa. Tente outro.`));
+},true);
+document.addEventListener('click',e=>{
+  if(e.target.id==='at-gravar'){gravando=e.target;e.target.textContent='Aperte o atalho… (Esc cancela)';return}
+  if(e.target.id==='at-padrao'){S.career.atalho='';saveDoc('career');regAtalho()}
+});
+
+// ---------- leitura de print sem IA (leitor de texto do Windows) ----------
+const OCR_PS=`param([string]$img)
+$ErrorActionPreference='Stop'
+[Console]::OutputEncoding=[Text.Encoding]::UTF8
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+$null=[Windows.Storage.StorageFile,Windows.Storage,ContentType=WindowsRuntime]
+$null=[Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime]
+$null=[Windows.Graphics.Imaging.BitmapDecoder,Windows.Foundation,ContentType=WindowsRuntime]
+$asTask=([System.WindowsRuntimeSystemExtensions].GetMethods()|?{$_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation\`1'})[0]
+function Esperar($op,[Type]$t){$k=$asTask.MakeGenericMethod($t).Invoke($null,@($op));$k.Wait()|Out-Null;$k.Result}
+$f=Esperar ([Windows.Storage.StorageFile]::GetFileFromPathAsync($img)) ([Windows.Storage.StorageFile])
+$s=Esperar ($f.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
+$d=Esperar ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($s)) ([Windows.Graphics.Imaging.BitmapDecoder])
+$b=Esperar ($d.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+$e=[Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+$r=Esperar ($e.RecognizeAsync($b)) ([Windows.Media.Ocr.OcrResult])
+$o=@();foreach($l in $r.Lines){$q=$null;foreach($w in $l.Words){$q=$w.BoundingRect;break};$o+=[pscustomobject]@{t=$l.Text;x=[int]$q.X;y=[int]$q.Y;h=[int]$q.Height}}
+$s.Dispose()
+@{w=$d.PixelWidth;h=$d.PixelHeight;l=$o}|ConvertTo-Json -Compress -Depth 4
+`;
+const blobB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
+async function ocrTexto(blob){
+  if(!DK?.childProcess)throw new Error('A leitura de print sem IA só funciona no programa do PC.');
+  await DK.fs.mkdir(workDir(),{recursive:true}).catch(()=>{});
+  const ps=P_(workDir(),'ocr.ps1');if(!ocrTexto.ok){await DK.fs.writeFile(ps,OCR_PS,'utf8');ocrTexto.ok=1}
+  const ext=/png/i.test(blob.type||'')?'png':'jpg',f=P_(workDir(),`ocr-${Date.now()}.${ext}`);
+  await DK.fs.writeFile(f,await blobB64(blob),'base64');
+  try{const r=await DK.childProcess.exec(`powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${ps}" "${f}"`,{timeout:30000});
+    const j=JSON.parse(String(r?.stdout||'').trim()||'{}');const L=(Array.isArray(j.l)?j.l:j.l?[j.l]:[]).filter(x=>x?.t);
+    return{w:j.w||1,h:j.h||1,l:L}}
+  finally{DK.fs.rm(f).catch(()=>{})}
+}
+function timesConhecidos(){const s=new Set([club(),...(S.career.cal?.jogos||[]).map(j=>j.adv),...(S.game?.liga||[]).map(t=>t.nome),...(typeof todosTimes==='function'?todosTimes():[])]);return [...s].filter(Boolean)}
+function achaTimeTxt(txt,times){
+  const n=' '+norm(txt)+' ';let best=null;
+  for(const t of times){const k=norm(t);if(k.length<3)continue;const ks=[k,k.replace(/^(fc|cf|ac|as|sc|afc|ca|se|cr|ec)\s+|\s+(fc|cf|afc|sc)$/g,'')].filter(x=>x.length>=3);
+    for(const q of ks){const i=n.indexOf(' '+q+' ');if(i>=0&&(!best||q.length>best.q.length))best={t,q,i}}}
+  return best;
+}
+function lePlacar(o){
+  const L=[...o.l].sort((a,b)=>Math.abs(a.y-b.y)<Math.max(a.h,b.h)*.6?a.x-b.x:a.y-b.y),times=timesConhecidos();
+  const linhas=[];for(const x of L){const u=linhas[linhas.length-1];if(u&&Math.abs(u.y-x.y)<Math.max(u.h,x.h)*.6){u.t+=' '+x.t;u.its.push(x)}else linhas.push({y:x.y,h:x.h,t:x.t,its:[x]})}
+  let res=null;
+  for(let i=0;i<linhas.length&&!res;i++){
+    const ctx=[linhas[i-1],linhas[i],linhas[i+1]].filter(Boolean),m=linhas[i].t.match(/(?:^|\D)(\d{1,2})\s*[-–—:x]\s*(\d{1,2})(?:\D|$)/);
+    if(!m)continue;
+    const achados=[];for(const c of ctx)for(const it of c.its){const a=achaTimeTxt(it.t,times);if(a&&!achados.some(z=>z.t===a.t))achados.push({...a,x:it.x,y:it.y})}
+    const meu=achados.find(a=>isMe(a.t)),adv=achados.find(a=>!isMe(a.t));
+    if(!meu||!adv)continue;
+    const casaMeu=meu.y===adv.y?meu.x<adv.x:meu.y<adv.y||meu.x<adv.x;
+    res={casa:casaMeu?club():adv.t,fora:casaMeu?adv.t:club(),golsCasa:+m[1],golsFora:+m[2]};
+  }
+  if(!res)return null;
+  const sq=(S.game?.squad||[]).map(p=>nameOf(p)||nameById(p.id)||p.nome).filter(Boolean),gols=[];
+  for(const l of linhas)for(const g of l.t.matchAll(/([A-Za-zÀ-ÿ.'\- ]{3,30}?)\s*\(?(\d{1,3})(?:\s*\+\s*\d{1,2})?\s*['’´`]/g)){
+    const nm=g[1].trim(),k=norm(nm).split(' ').slice(-1)[0];if(!k||k.length<3)continue;
+    const p=sq.find(s=>norm(s).split(' ').includes(k));if(p)gols.push(`${p} ${g[2]}'`)}
+  const cal=(S.career.cal?.jogos||[]).find(j=>mesmoTime(j.adv,isMe(res.casa)?res.fora:res.casa)&&Math.abs(dBetween(j.data,gd()))<=10);
+  return{...res,competicao:cal?.comp||'',autores:[...new Set(gols)].join(', '),notas:[]};
+}
+async function readShotOCR(blob){
+  const o=await ocrTexto(blob);if(!o.l.length)return 'não achei texto neste print.';
+  const r=lePlacar(o);if(!r)return 'li o print, mas não achei um placar com o seu time (sem IA o app só lê a tela de fim de jogo).';
+  return await applyShot({tipo:'resultado',resultado:r});
+}
+{const _rs=readShot;readShot=async function(blob){if(semIA()||!ai||!aiImg)return readShotOCR(blob);return _rs(blob)}}
+{const _f=findResultInRing;findResultInRing=async function(saveM){
+  if(!semIA()&&ai&&aiImg)return _f(saveM);
+  const rd=P_(workDir(),'ring');const ents=(await DK.fs.readdir(rd).catch(()=>[])).filter(e=>/\.jpg$/i.test(e.name));
+  const fr=[];for(const e of ents){const st=await DK.fs.stat(P_(rd,e.name));if(st.mtimeMs<=saveM+5000&&st.mtimeMs>=saveM-240000)fr.push({n:e.name,m:st.mtimeMs})}
+  fr.sort((a,b)=>b.m-a.m);
+  for(const f of fr.slice(0,10)){try{const o=await ocrTexto(b64Blob(await DK.fs.readFile(P_(rd,f.n),'base64'),'image/jpeg'));const r=lePlacar(o);if(r){alog('Placar achado nos prints (sem IA): '+await applyShot({tipo:'resultado',resultado:r}));return}}catch(e){}}
+  alog(`Nenhuma tela de fim de jogo nos prints automáticos. Use ${atalhoTxt()} na próxima.`);
+}}
+
+// ---------- escolher as vozes ----------
+const vozPorNome=n=>VOZES.find(x=>x.v.name===n)?.v||null;
+{const _vd=vozDe;vozDe=function(quem,gen){const c=_vd(quem,gen),E=S.career.vozEsc||{};const nm=gen==='f'?E.f:gen==='m'?E.m:E.n;const v=vozPorNome(nm||E.n||'');if(v)c.v=v;if(E.vel)c.rate=(c.rate||1)*E.vel;return c}}
+function rVozEsc(){
+  const c=$('voz-card');if(!c||!VOZES.length)return;let el=$('voz-esc');
+  if(!el){el=document.createElement('div');el.id='voz-esc';el.className='stack';el.style.marginTop='12px';c.appendChild(el)}
+  const E=S.career.vozEsc||{},op=sel=>`<option value="">Automática (o app varia)</option>${VOZES.map(x=>`<option value="${esc(x.v.name)}"${x.v.name===sel?' selected':''}>${esc(x.v.name.replace(/Microsoft |\s*-\s*Portuguese.*|Online \(Natural\)/g,'').trim())}${x.n>=10?' · natural':''}</option>`).join('')}`;
+  el.innerHTML=`<h3 style="margin:0">Escolher as vozes</h3><div class="pd-g" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"><div><label for="vz-n">Narrador principal</label><select id="vz-n">${op(E.n)}</select></div><div><label for="vz-f">Repórteres e apresentadoras</label><select id="vz-f">${op(E.f)}</select></div><div><label for="vz-m">Repórteres e apresentadores</label><select id="vz-m">${op(E.m)}</select></div><div><label for="vz-vel">Velocidade</label><select id="vz-vel">${[[.85,'Mais devagar'],[1,'Normal'],[1.12,'Mais rápida']].map(([v,t])=>`<option value="${v}"${(E.vel||1)==v?' selected':''}>${t}</option>`).join('')}</select></div></div><div class="row" style="gap:8px"><button class="ghost" id="vz-teste">Ouvir as vozes escolhidas</button></div>`;
+}
+document.addEventListener('change',e=>{const m={'vz-n':'n','vz-f':'f','vz-m':'m','vz-vel':'vel'}[e.target.id];if(!m)return;S.career.vozEsc={...(S.career.vozEsc||{}),[m]:m==='vel'?+e.target.value:e.target.value};saveDoc('career')});
+document.addEventListener('click',e=>{if(e.target.id!=='vz-teste')return;try{speechSynthesis.cancel()}catch(x){}
+  falar(`Boa noite! Começa agora o programa sobre o ${club()}.`,'narrador','?',()=>falar('Direto do centro de treinamento, eu trago as novidades.','reporter-f','f',()=>falar('E eu fico com a coletiva do técnico.','reporter-m','m')))});
+
+// ---------- cartão de ajustes: atalho e leitura sem IA ----------
+function ajCard(){
+  const c=$('ia-card');if(!c||$('at-box'))return;
+  c.querySelector('.note')&&(c.querySelector('.note').textContent='Notícias, coletivas, reuniões e conversas saem na hora com textos padrão montados com os dados da carreira. Os prints do fim de jogo são lidos pelo leitor de texto do próprio Windows (placar e autores dos gols). Fica de fora só o que precisa de pesquisa real: história do clube, diretoria real e histórico dos jogadores.');
+  c.insertAdjacentHTML('beforeend',`<div id="at-box" class="stack" style="gap:8px"><h3 style="margin:0">Atalho do print</h3><p class="note" style="margin:0" id="at-st"></p><div class="row" style="gap:8px"><button class="ghost" id="at-gravar">Gravar novo atalho</button><button class="ghost" id="at-padrao">Voltar ao padrão</button></div></div>`);
+  rAtalho();
+}
+{const _r=render;render=function(){_r();try{ajCard();rVozEsc()}catch(e){console.error(e)}}}
+try{speechSynthesis.addEventListener('voiceschanged',()=>{try{rVozEsc()}catch(e){}})}catch(e){}
 
 addEventListener('hashchange',route);route();
 window.__app={S,applyShot,fillById,ensureNames,render:()=>render(),saveDoc};
