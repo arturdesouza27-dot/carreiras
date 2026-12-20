@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Carreira FIFA narrador</title>
+<style>body{margin:0;background:#111;color:#999;font:12px system-ui,sans-serif;padding:8px}</style>
+</head>
+<body>
+Narrador do Carreira FIFA. Esta janela fica escondida.
+<script>
+(()=>{
+const TK=window.__NT;if(!TK)return;
+const api=(rota,corpo)=>fetch('/api/'+rota,{method:'POST',headers:{'X-NT':TK,'Content-Type':'application/json'},body:JSON.stringify(corpo||{})}).then(r=>r.json());
+let enviadas=0;
+function listar(){
+  const v=speechSynthesis.getVoices();if(!v.length||v.length===enviadas)return;enviadas=v.length;
+  api('voz/lista',{vozes:v.map(x=>({name:x.name,lang:x.lang,localService:x.localService}))}).catch(()=>{});
+}
+speechSynthesis.addEventListener('voiceschanged',listar);setTimeout(listar,500);setTimeout(listar,3000);
+function falar(c){
+  const u=new SpeechSynthesisUtterance(String(c.texto||''));
+  const v=speechSynthesis.getVoices().find(x=>x.name===c.voz);
+  if(v)u.voice=v;u.lang=c.lang||(v&&v.lang)||'pt-BR';
+  u.rate=+c.rate||1;u.pitch=+c.pitch||1;u.volume=c.volume==null?1:+c.volume;
+  const ev=e=>api('voz/evento',{id:c.id,ev:e}).catch(()=>{});
+  u.onstart=()=>ev('inicio');u.onend=()=>ev('fim');
+  u.onerror=e=>ev(e&&e.error==='interrupted'||e&&e.error==='canceled'?'cancelado':'erro');
+  speechSynthesis.speak(u);
+}
+(async function loop(){
+  for(;;){
+    try{
+      const l=await api('voz/pedidos');
+      for(const c of l){if(c.tipo==='parar')speechSynthesis.cancel();else if(c.tipo==='falar')falar(c)}
+    }catch(e){await new Promise(r=>setTimeout(r,2000))}
+  }
+})();
+})();
+</script>
+</body>
+</html>

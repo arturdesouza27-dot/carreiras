@@ -99,10 +99,10 @@ static class Servidor
         if (!f.StartsWith(Programa.AppDir + "\\", StringComparison.OrdinalIgnoreCase) || !File.Exists(f)) { Enviar(s, 404, "text/plain", Encoding.UTF8.GetBytes("não achei")); return; }
         string tipo; if (!Tipos.TryGetValue(Path.GetExtension(f), out tipo)) tipo = "application/octet-stream";
         var b = File.ReadAllBytes(f);
-        if (rel == "index.html")
+        if (rel == "index.html" || rel == "voz.html")
         {
             var html = Encoding.UTF8.GetString(b);
-            var inj = "<script>window.__NT=\"" + Programa.Token + "\";window.__NV=" + Atualizador.VersaoLocal() + ";window.__NEXE=" + Programa.VERSAO_EXE + ";</script><script src=\"nativo.js\"></script>";
+            var inj = "<script>window.__NT=\"" + Programa.Token + "\";window.__NV=" + Atualizador.VersaoLocal() + ";window.__NEXE=" + Programa.VERSAO_EXE + ";</script>" + (rel == "index.html" ? "<script src=\"nativo.js\"></script>" : "");
             int i = html.IndexOf("<head>", StringComparison.OrdinalIgnoreCase);
             html = i >= 0 ? html.Insert(i + 6, inj) : inj + html;
             b = Encoding.UTF8.GetBytes(html);
@@ -236,6 +236,15 @@ static class Servidor
                     }
                 case "aviso": { var t = Str(d, "title"); var b = Str(d, "body"); Programa.UI.BeginInvoke(new Action(() => Programa.UI.Aviso(t, b))); Json(s, Programa.D("ok", true)); return; }
                 case "focar": Janela.Focar(); Json(s, Programa.D("ok", true)); return;
+                case "voz/iniciar": System.Threading.ThreadPool.QueueUserWorkItem(_ => Voz.Iniciar()); Json(s, Programa.D("ok", true)); return;
+                case "voz/lista": Voz.Lista = Encoding.UTF8.GetString(r.Corpo); Eventos.Pub(Programa.D("tipo", "vozes")); Json(s, Programa.D("ok", true)); return;
+                case "voz/vozes": Enviar(s, 200, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(Voz.Lista ?? "{\"vozes\":null}")); return;
+                case "voz/falar": d["tipo"] = "falar"; Voz.Pedir(d); Json(s, Programa.D("ok", true)); return;
+                case "voz/parar": Voz.Pedir(Programa.D("tipo", "parar")); Json(s, Programa.D("ok", true)); return;
+                case "voz/ultimos": lock (Voz.Ultimos) Json(s, Voz.Ultimos.ToList()); return;
+                case "voz/pedidos": Json(s, Voz.Esperar(20000)); return;
+                case "voz/evento": d["tipo"] = "voz"; Eventos.Pub(d); lock (Voz.Ultimos) { Voz.Ultimos.Add(Programa.J.Serialize(d)); if (Voz.Ultimos.Count > 20) Voz.Ultimos.RemoveAt(0); } Json(s, Programa.D("ok", true)); return;
+                case "diag": File.WriteAllText(Path.Combine(Programa.Dados, "diagnostico.json"), Encoding.UTF8.GetString(r.Corpo), Encoding.UTF8); Json(s, Programa.D("ok", true)); return;
                 case "eventos": Json(s, Eventos.Esperar(20000)); return;
                 case "abrir-link":
                     {

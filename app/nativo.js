@@ -105,13 +105,44 @@ window.claude={
   }
 };
 
+/* ---------- narração com vozes naturais ----------
+   Na janela própria (WebView2) só existem as vozes antigas do Windows. O programa mantém um
+   Edge escondido que fala com as vozes naturais; aqui a voz do app é desviada para ele. */
+const VZ={pend:{},seq:0,lista:null,real:window.speechSynthesis,RealU:window.SpeechSynthesisUtterance,falando:0,ouv:[]};
+if(window.chrome&&window.chrome.webview&&VZ.real){
+  class Utt{constructor(t){this.text=String(t??'');this.lang='';this.voice=null;this.rate=1;this.pitch=1;this.volume=1;this.onstart=this.onend=this.onerror=null}addEventListener(n,f){this['on'+n]=f}}
+  const usaReal=()=>!VZ.lista;
+  const fake={
+    getVoices(){return usaReal()?VZ.real.getVoices():VZ.lista},
+    speak(u){
+      if(usaReal()){const r=new VZ.RealU(u.text);['lang','voice','rate','pitch','volume'].forEach(k=>{if(u[k])r[k]=u[k]});r.onstart=u.onstart;r.onend=u.onend;r.onerror=u.onerror;return VZ.real.speak(r)}
+      const id=++VZ.seq;VZ.pend[id]=u;VZ.falando++;
+      api('voz/falar',{id,texto:u.text,voz:u.voice&&u.voice.name,lang:u.lang,rate:u.rate,pitch:u.pitch,volume:u.volume}).catch(()=>{delete VZ.pend[id];VZ.falando=Math.max(0,VZ.falando-1);u.onerror&&u.onerror({error:'synthesis-failed'})});
+    },
+    cancel(){VZ.real.cancel();if(!usaReal()){VZ.pend={};VZ.falando=0;api('voz/parar').catch(()=>{})}},
+    pause(){},resume(){},
+    get speaking(){return usaReal()?VZ.real.speaking:VZ.falando>0},
+    get pending(){return false},get paused(){return false},
+    addEventListener(n,f){if(n==='voiceschanged')VZ.ouv.push(f);VZ.real.addEventListener(n,f)},
+    removeEventListener(n,f){VZ.ouv=VZ.ouv.filter(x=>x!==f);VZ.real.removeEventListener(n,f)}
+  };
+  Object.defineProperty(window,'speechSynthesis',{value:fake,configurable:true});
+  window.SpeechSynthesisUtterance=Utt;
+  VZ.carregar=async()=>{try{const r=await api('voz/vozes');if(r&&Array.isArray(r.vozes)&&r.vozes.some(v=>/online|natural/i.test(v.name))){VZ.lista=r.vozes.map(v=>({name:v.name,lang:v.lang,localService:!!v.localService,default:false,voiceURI:v.name}));VZ.ouv.forEach(f=>{try{f()}catch(e){}})}}catch(e){}};
+  VZ.evento=e=>{const u=VZ.pend[e.id];if(!u)return;if(e.ev==='inicio'){u.onstart&&u.onstart({});return}delete VZ.pend[e.id];VZ.falando=Math.max(0,VZ.falando-1);if(e.ev==='fim')u.onend&&u.onend({});else if(e.ev==='erro')u.onerror&&u.onerror({error:'synthesis-failed'})};
+  api('voz/iniciar').catch(()=>{});VZ.carregar();
+}
+NATIVO.voz=VZ;
+
 /* ---------- eventos do programa (atalho, bandeja, atualização) ---------- */
 (async function loop(){
   for(;;){
     try{
       const l=await api('eventos');
       for(const e of l){
-        if(e.tipo==='atalho'){const f=handlers.atalho[e.accel];if(f)try{f()}catch(x){}}
+        if(e.tipo==='voz'){VZ.evento&&VZ.evento(e)}
+        else if(e.tipo==='vozes'){VZ.carregar&&VZ.carregar()}
+        else if(e.tipo==='atalho'){const f=handlers.atalho[e.accel];if(f)try{f()}catch(x){}}
         else if(e.tipo==='tray'){const f=handlers.tray[e.i];if(f)try{f()}catch(x){}}
         else if(e.tipo==='atualizado')faixa(`Chegou a versão ${e.versao} do app${e.notas?': '+e.notas:''}.`,'Recarregar agora',()=>location.reload());
         else if(e.tipo==='programa')faixa('O programa foi atualizado. Feche e abra o Carreira FIFA para terminar.','Ok',null);
@@ -188,6 +219,8 @@ function escolheGemini(l){
 function escolheClaude(l){
   const ok=l.filter(n=>/sonnet/.test(n));ok.sort((a,b)=>b.localeCompare(a));return ok[0]||l[0]||'';
 }
+/* diagnóstico local (fica só na pasta dados): ajuda a ver quais vozes o PC tem */
+setTimeout(()=>{try{const v=speechSynthesis.getVoices().map(x=>x.name+' | '+x.lang+(x.localService?'':' | online'));api('diag',{vozes:v,navegador:navigator.userAgent,quando:new Date().toISOString()}).catch(()=>{})}catch(e){}},6000);
 const tenta=()=>{if(document.getElementById('v-carreira'))card().catch(console.error);else setTimeout(tenta,500)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tenta);else tenta();
 })();

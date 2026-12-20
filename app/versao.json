@@ -1,15 +1,16 @@
 {
- "versao": 34,
- "notas": "atualização mais rápida e confiável",
+ "versao": 35,
+ "notas": "janela própria do programa e narrador com vozes naturais",
  "arquivos": {
   "index.html": "5424092fa12e08fc4d6b8d3e495d9e9bb169a7b8d0eb9e807b59584f56b81e15",
-  "nativo.js": "e9ff870d6e5d6d0f506bed3bc8facb975e5b805d2904afa5e62ef858f949d3a5",
+  "nativo.js": "58b23c293dac07fcec261e86e57e26a6b27ab4476ef7e42bbcc0f71bdf1b3082",
+  "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "d3ed5a8ae000cdfda685fa506842c6fd1efe2b4a21a6a85d5bb9cc9d3249ab76",
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
  },
  "exe": {
-  "versao": 2,
+  "versao": 3,
   "arquivo": "programa/Carreira FIFA.exe",
-  "sha256": "ca0738da115ccd2e56c8a9065893e668375be1f6c73b41c7228f8edb236eae06"
+  "sha256": "19635c0280ae30e223d75219c9ce9053a27b599994c5d18461d3ede64b632bf6"
  }
 }

@@ -19,11 +19,11 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Carreira FIFA")]
 [assembly: System.Reflection.AssemblyProduct("Carreira FIFA")]
-[assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("3.0.0.0")]
 
 static class Programa
 {
-    public const int VERSAO_EXE = 2;
+    public const int VERSAO_EXE = 3;
     // Endereço da pasta pública com versao.json e os arquivos do app. Vazio = sem atualização.
     public static string UPDATE_URL = "https://raw.githubusercontent.com/arturdesouza27-dot/carreiras/main/app";
 
@@ -32,6 +32,7 @@ static class Programa
     public static JavaScriptSerializer J = new JavaScriptSerializer { MaxJsonLength = int.MaxValue, RecursionLimit = 512 };
     public static Ui UI;
     public static Process Edge;
+    public static Form Principal;
     static Mutex mtx;
 
     [STAThread]
@@ -61,6 +62,7 @@ static class Programa
         Atualizador.IniciarEmSegundoPlano();
         Application.Run(UI);
         Processos.MatarTodos();
+        Voz.Parar();
     }
 
     public static string Url { get { return "http://127.0.0.1:" + Porta + "/"; } }
@@ -72,6 +74,23 @@ static class Programa
             MessageBox.Show("A pasta \"app\" não está ao lado do programa.\nExtraia o .zip inteiro antes de abrir.", "Carreira FIFA", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Application.Exit(); return;
         }
+        // janela própria com o motor do Edge embutido (WebView2); se faltar, abre pelo Edge
+        if (Embutido.Preparar() && Embutido.MotorInstalado())
+        {
+            try
+            {
+                Principal = Embutido.CriarJanela();
+                Principal.FormClosed += (s, e) => { if (Edge == null) Application.Exit(); };
+                Principal.Show();
+                return;
+            }
+            catch { Principal = null; }
+        }
+        AbrirNoNavegador();
+    }
+
+    public static void AbrirNoNavegador()
+    {
         string nav = Navegador();
         if (nav == null)
         {
@@ -113,6 +132,26 @@ static class Programa
         }
         catch { }
         return false;
+    }
+
+    public static string CaminhoEdge()
+    {
+        foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
+            try
+            {
+                using (var k = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe"))
+                {
+                    var v = k == null ? null : k.GetValue("") as string;
+                    if (!string.IsNullOrEmpty(v) && File.Exists(v.Trim('"'))) return v.Trim('"');
+                }
+            }
+            catch { }
+        foreach (var p in new[] { @"%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe", @"%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" })
+        {
+            var f = Environment.ExpandEnvironmentVariables(p);
+            if (File.Exists(f)) return f;
+        }
+        return null;
     }
 
     static string Navegador()
