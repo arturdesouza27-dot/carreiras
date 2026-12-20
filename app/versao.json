@@ -1,11 +1,11 @@
 {
- "versao": 49,
- "notas": "v49: fotos reais do Football Manager 2017 e uniformes de 2016/17 nas carreiras sem patch (pacote local, opcao em Ajustes)",
+ "versao": 50,
+ "notas": "v50: corrige o numero dos jogadores lido dos saves do EA FC (vinha com 1 a mais, trocava fotos) e usa os nomes oficiais da EA no FC 27",
  "arquivos": {
-  "index.html": "c1843ed9275b9fb564ab249bd4d6ee56f03c2d7108195ec12395f82db9847356",
+  "index.html": "ff1bef96f0abbaf24fdcf6dda9c6455a62dd25ef3497c3cf249f682fa483bebc",
   "nativo.js": "64b55afe60c24ccf98f47d613f794c3b6a0194a0727b999aa409529a9c0a2d84",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
-  "save-parser.js": "9700a969f273972b30b89fdb75b33318f485b45917fb97544cd6e7f841003436",
+  "save-parser.js": "9ce6f650b4d625efb92b4378547f78a4d58a3462d539bfcc68b793cd38ae3bcc",
   "fzstd.js": "505a947edf70b86ab2a480dac7d11dd06e4994ae1c2f24150b7c851aea57dbba",
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
  },

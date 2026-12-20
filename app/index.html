@@ -5065,6 +5065,45 @@ const wdCredito=q=>`<p class="note wd46" style="margin:6px 0 0">Dados da <a href
 /* v49 */
 document.addEventListener('change',e=>{if(e.target.id==='i-rostofm'){S.career.rostoFM=e.target.checked;saveDoc('career');render()}});
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{const c=$('i-rostofm');if(c)c.checked=S.career?.rostoFM!==false}catch(e){}return x}}
+/* v50 */
+/* ===================== v50: número certo dos jogadores no EA FC + nomes oficiais da EA ===================== */
+// Antes da v50 o leitor gravava o número do jogador do EA FC com 1 a mais. Uma vez por carreira, passa os dados guardados para o número certo.
+const shId=k=>{const n=+k;return n>1&&n<9000000?n-1:n};
+async function migraIdFC(){
+  if(!S.career||!isFC()||S.career.idFc===1||mode!=='db')return;
+  S.career.idFc=1;
+  if(!S.game?.squad?.length||S.game.semSave){await saveDoc('career');return}
+  const re=o=>{const R={};for(const [k,v] of Object.entries(o||{}))R[shId(k)]=v;return R};
+  S.names.byId=re(S.names.byId);if(S.names.promessa)S.names.promessa=re(S.names.promessa);
+  if(S.career.hist)S.career.hist=re(S.career.hist);
+  for(const p of S.game.squad)p.id=shId(p.id);if(S.game.editados)S.game.editados=re(S.game.editados);
+  for(const t of S.game.transfers||[])if(t.jogadorId)t.jogadorId=shId(t.jogadorId);
+  for(const f of [...(S.fotos||[])])if(f.pid&&+f.pid<9000000){f.pid=shId(f.pid);await putItem('fotos',f)}
+  for(const x of [...(S.scout||[])])if(x.pid&&+x.pid<9000000){x.pid=typeof x.pid==='string'?String(shId(x.pid)):shId(x.pid);await putItem('scout',x)}
+  await saveDoc('names');await saveDoc('game');await saveDoc('career');
+  S.career.lastSaveM=0;PED=null;console.info('v50: números dos jogadores do EA FC corrigidos');
+}
+// nomes oficiais da EA (lista local nomes-fcNN.json, gerada da base de notas da EA; não vai para o GitHub)
+const FCN={jogo:'',n:null,busy:false};
+async function carregaNomesFC(){
+  if(!isFC()){FCN.n=null;FCN.jogo='';return}
+  const j=jogo();if(FCN.jogo===j||FCN.busy)return;FCN.busy=true;
+  try{const r=await fetch(`nomes-fc${jogoNum()}.json`);FCN.n=r.ok?(await r.json()).n:null}catch(e){FCN.n=null}
+  FCN.jogo=j;FCN.busy=false;if(FCN.n)aplicaNomesFC();
+}
+async function aplicaNomesFC(){
+  if(!FCN.n||!S.game)return;let m=0;
+  for(const p of S.game.squad||[]){const n=FCN.n[p.id],cur=S.names.byId[p.id];if(n&&(!cur?.n||cur.src==='wd'||cur.src==='ia')&&cur?.n!==n){S.names.byId[p.id]={n,src:'ea'};m++}}
+  for(const p of pool)if(!p.nome&&FCN.n[p.id])p.nome=FCN.n[p.id];
+  for(const x of S.scout||[])if(!x.nome&&x.pid&&FCN.n[x.pid]){x.nome=FCN.n[x.pid];putItem('scout',x)}
+  if(m){await saveDoc('names');PED=null}render();
+}
+{const _nb=nameById;nameById=function(id){return _nb.apply(this,arguments)||(FCN.n&&FCN.n[id])||''}}
+{const _r=render;let poolK=0;render=function(){const x=_r.apply(this,arguments);try{
+  if(S.career&&isFC()&&S.career.idFc!==1)migraIdFC().then(()=>render());
+  else if(isFC()){if(FCN.jogo!==jogo())carregaNomesFC();else if(FCN.n&&pool.length!==poolK){poolK=pool.length;aplicaNomesFC()}}
+}catch(e){console.error(e)}return x}}
+
 window.__t45={cwd:(n,f)=>clubeWDcache(n,f),wdn:()=>WDN,alvM:()=>alvosMercado(),nwd:a=>nomesWD(a,false),pool:()=>pool,nb:id=>nameById(id),PN:()=>PN,ocr:b=>readShotOCR(b),txt:(k,c)=>txtPadrao(k,c),ctx:p=>ctxPadrao(p),exp:()=>exportaCarreira(),imp:f=>importaCarreira(f)};
 addEventListener('hashchange',route);route();
 window.__app={S,applyShot,fillById,ensureNames,render:()=>render(),saveDoc};

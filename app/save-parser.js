@@ -100,7 +100,9 @@
     const contr = C ? rows(C.DvsP, ['ykFq', 'cmGX', 'mCXg']) : [];
     const cnt = {}; for (const c of contr) cnt[c.mCXg + 1] = (cnt[c.mCXg + 1] || 0) + 1;
     const clubId = C ? +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] : g(FCc.emmj, 0, 'mCXg') + 1;
-    const wage = {}; for (const c of contr) wage[c.ykFq] = c.cmGX;
+    // EA FC: o número do jogador vem gravado com 1 a mais que o número oficial da EA (conferido com Mbappé 231747, Messi 158023)
+    const PID = v => fc && v > 0 ? v - 1 : v;
+    const wage = {}; for (const c of contr) wage[PID(c.ykFq)] = c.cmGX;
 
     // Notícias geradas pelo próprio jogo
     const news = !C ? [] : rows(C.ulAT, ['AmzQ', 'WrfA', 'HBfc', 'pEuh', 'Xdcs']).map(x => ({
@@ -117,7 +119,7 @@
 
     // Jogadores
     const P = G.CZUM, pidx = new Map();
-    for (let r = 0; r < P.n; r++) pidx.set(g(P, r, 'ykFq'), r);
+    for (let r = 0; r < P.n; r++) pidx.set(PID(g(P, r, 'ykFq')), r);
     const player = id => {
       const r = pidx.get(id); if (r == null) return null;
       const b = dBirth(g(P, r, 'WVIU'));
@@ -126,7 +128,7 @@
       const nac = g(P, r, 'enmm');
       return { id, nm: [g(P, r, 'tHlO'), g(P, r, 'QCfa'), g(P, r, 'Vqpv'), g(P, r, 'HDYx')], ovr: g(P, r, 'UERs'), pot: g(P, r, 'mpuH'), idade: age, nasc: iso(b), pos: POS[g(P, r, 'wZQU')] || '?', nacId: nac, nac: NAT[nac] || '', contrato: g(P, r, 'qvmK') };
     };
-    const links = rows(G.RrqT, ['mCXg', 'ykFq', 'JFiY', 'vjla']);
+    const links = rows(G.RrqT, ['mCXg', 'ykFq', 'JFiY', 'vjla']); for (const l of links) l.ykFq = PID(l.ykFq);
     const squad = links.filter(l => l.mCXg + 1 === clubId).map(l => Object.assign(player(l.ykFq) || { id: l.ykFq }, {
       camisa: l.JFiY + 1, escalacao: POS[l.vjla] || '', titular: l.vjla < 28, salario: wage[l.ykFq] || null
     })).sort((a, b) => b.ovr - a.ovr);
@@ -139,7 +141,7 @@
 
     // Transferências registradas no save
     const ymd = x => { const s = String(x); return s.length >= 8 ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : ''; };
-    const transfers = !C ? [] : rows(C.QWbR, ['ykFq', 'gtzA', 'mCXg', 'bmPU', 'vHhZ']).map(x => {
+    const transfers = !C ? [] : rows(C.QWbR, ['ykFq', 'gtzA', 'mCXg', 'bmPU', 'vHhZ']).map(x => { x.ykFq = PID(x.ykFq);
       const p = player(x.ykFq);
       return { jogadorId: x.ykFq, para: teams[x.gtzA + 1]?.nome || '', de: teams[x.mCXg + 1]?.nome || '', paraId: x.gtzA + 1, deId: x.mCXg + 1, valor: x.bmPU, data: ymd(x.vHhZ), pos: p?.pos || '', ovr: p?.ovr || null, idade: p?.idade || null };
     }).sort((a, b) => b.data.localeCompare(a.data) || b.valor - a.valor);
@@ -148,7 +150,7 @@
     const editados = {};
     for (const D of dbs) if (D.nQVU) for (const x of rows(D.nQVU, ['ykFq', 'HdeP', 'rREd', 'xnfZ', 'kRfb'])) {
       const full = [x.HdeP, x.rREd].filter(Boolean).join(' ').trim(), cn = (x.xnfZ || '').trim() || (x.kRfb || '').trim();
-      const n = cn && !/^[A-Z .'-]+$/.test(cn) ? cn : full || cn; if (x.ykFq && n) editados[x.ykFq] = n;
+      const n = cn && !/^[A-Z .'-]+$/.test(cn) ? cn : full || cn; if (x.ykFq && n) editados[PID(x.ykFq)] = n;
     }
     const m = C ? rows(C.mPrV, ['HdeP', 'rREd'])[0] || {} : (FCc.zlrC ? (o => ({ HdeP: o.HdeP, rREd: o.QbMR }))(rows(FCc.zlrC, ['HdeP', 'QbMR'])[0] || {}) : {});
     if (fc) {
