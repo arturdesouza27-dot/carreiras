@@ -1,8 +1,8 @@
 {
- "versao": 43,
- "notas": "Cores de cada FIFA, do 11 ao EA FC 27, com a cor do clube na faixa do topo",
+ "versao": 44,
+ "notas": "Cores medidas nos menus reais de cada FIFA",
  "arquivos": {
-  "index.html": "b1688a779fe686767b03b2859ab101b4437c9c45e12c7f2c9516b29a682da565",
+  "index.html": "4a9d9dbf02e64960e0db216ae89eee919fbab0566bb899140b532f522a1b1b6b",
   "nativo.js": "64b55afe60c24ccf98f47d613f794c3b6a0194a0727b999aa409529a9c0a2d84",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "8041a43ed8d5932ca7e78fa08f140cc1a87a2e262d73649840f7f13f219dd241",

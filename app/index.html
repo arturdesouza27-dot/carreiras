@@ -4267,30 +4267,27 @@ setInterval(vigiaJogo,15000);setTimeout(vigiaJogo,5000);
 /* ===================== v43: cores de cada FIFA ===================== */
 // [fundo, painel, barra, destaque, texto sobre o destaque, claro?]
 const CORES_FIFA={
- 'FIFA 11':['#15181c','#24282e','#0d0f12','#8cc63f','#0d1a05',0],
- 'FIFA 12':['#0e1520','#1b2635','#09101a','#2aa8ff','#04121f',0],
- 'FIFA 13':['#101317','#1d232a','#0a0d10','#5fd12f','#0b1a05',0],
- 'FIFA 14':['#111316','#22262c','#0b0c0e','#b4d335','#141a03',0],
- 'FIFA 15':['#081a2e','#122f4f','#051223','#1fb4ff','#031524',0],
- 'FIFA 16':['#101215','#1d2126','#0a0b0d','#00b4a6','#021a18',0],
- 'FIFA 17':['#131518','#22262b','#0c0d0f','#1fe0a0','#03241a',0],
- 'FIFA 18':['#eef0f3','#ffffff','#111318','#2a5bff','#ffffff',1],
- 'FIFA 19':['#0a0e13','#15202b','#060a0e','#00d6c6','#022523',0],
- 'FIFA 20':['#eceef0','#ffffff','#15171a','#c8f000','#141a00',1],
- 'FIFA 21':['#110a1d','#201536','#0b0614','#ff4f9b','#2a0716',0],
- 'FIFA 22':['#0a0c17','#171a2e','#06070f','#ff3d81','#2a0614',0],
- 'FIFA 23':['#06131f','#0f2436','#030c15','#3cf0b4','#04271b',0],
- 'EA FC 24':['#0a0a0a','#1a1a1a','#050505','#00ff87','#00210f',0],
- 'EA FC 25':['#0b1712','#15281f','#06100b','#c6ff1a','#1a2400',0],
- 'EA FC 26':['#0e0e15','#1c1c29','#08080d','#8a6cff','#ffffff',0],
- 'EA FC 27':['#0a1016','#16202b','#05090d','#2ee6ff','#03222a',0]};
+  'FIFA 11':['#bdbdc1','#d9d9db','#2a2d36','#d71920','#ffffff',1],
+  'FIFA 12':['#d6d6d6','#ececec','#121212','#c4161c','#ffffff',1],
+  'FIFA 13':['#d0d0d2','#e6e6e6','#1e1c1f','CLUBE','#ffffff',1],
+  'FIFA 14':['#dfe5e9','#eef1f3','#061117','#356e89','#ffffff',1],
+  'FIFA 15':['#11141d','#1c1e22','#0b0d12','#f7c948','#11141d',0],
+  'FIFA 16':['#c9dce6','#eaf3f8','#1d3b50','#43c0ca','#0b2a33',1],
+  'FIFA 17':['#1b1e23','#292931','#121418','#f7e02b','#1b1e23',0],
+  'FIFA 18':['#d9d8e0','#f0f0f2','#10094b','#7b2fd6','#ffffff',1],
+  'FIFA 19':['#c8cbe8','#eeeef0','#06104b','#1c53e1','#ffffff',1],
+  'FIFA 20':['#c4c2be','#f4f4f4','#2a2b2e','#ff5c79','#ffffff',1],
+  'FIFA 21':['#161245','#211660','#0e0b33','#7c41f5','#ffffff',0],
+  'FIFA 22':['#191b27','#1e2030','#11121b','#e0ff5f','#191b27',0],
+  'FIFA 23':['#091221','#10203a','#050a14','#2456c8','#ffffff',0],
+  'EA FC 24':['#10363f','#243545','#0c2a33','#2fd37a','#062018',0],'EA FC 25':['#10363f','#243545','#0c2a33','#2fd37a','#062018',0],'EA FC 26':['#10363f','#243545','#0c2a33','#2fd37a','#062018',0],'EA FC 27':['#10363f','#243545','#0c2a33','#2fd37a','#062018',0]};
 const corFifaOn=()=>S.career.corFifa!==false;
 {const _at=applyTheme;applyTheme=function(){
   _at();const de=document.documentElement,r=de.style,C=CORES_FIFA[jogo()];
   de.dataset.jogo=jogo().replace(/\D/g,'')+(isFC()?'fc':'');
   const time=getComputedStyle(de).getPropertyValue('--g').trim()||'#0b5d3b';r.setProperty('--time',time);
   if(!C||!corFifaOn()){delete de.dataset.corfifa;r.removeProperty('color-scheme');return}
-  const [bg,pn,nav,ac,on,claro]=C;de.dataset.corfifa=claro?'claro':'escuro';
+  let [bg,pn,nav,ac,on,claro]=C;if(ac==='CLUBE'){ac=time;const m=(time.match(/[0-9a-f]{2}/gi)||['00','00','00']).map(h=>parseInt(h,16));on=(m[0]*.3+m[1]*.59+m[2]*.11)>150?'#111':'#fff'}de.dataset.corfifa=claro?'claro':'escuro';
   const set=(k,v)=>r.setProperty(k,v);
   set('color-scheme',claro?'light':'dark');set('--g',ac);set('--gl',ac);set('--gt',claro?'#111':ac);set('--y',ac);set('--yk',on);set('--on',on);
   set('--bg',bg);set('--paper',pn);set('--nav',nav);set('--fx-panel',pn);set('--fx-nav',nav);
