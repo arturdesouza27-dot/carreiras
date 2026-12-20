@@ -678,6 +678,18 @@ body[data-view=inicio] #fab{display:none}
 .prontas{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pr{min-height:32px;padding:0 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:inherit;font:600 13px Barlow,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}.pr:hover{border-color:var(--g)}.pr.mic{display:inline-flex;align-items:center;gap:6px;border-color:var(--g)}
 .mundo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}.mundo-i span{display:flex;flex-direction:column}.mundo-i small{opacity:.7}
 @media(max-width:700px){.cal-r{grid-template-columns:56px 1fr 90px}.cal-c{display:none}}
+
+/* ===== v42: menu de carreiras ===== */
+.cm{position:fixed;inset:0;z-index:200;background:#000b;display:grid;place-items:center;padding:16px;overflow:auto}
+.cm[hidden]{display:none}
+.cm-box{width:min(980px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card,#11151b);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 20px 60px #000a}
+.cm-box h2{margin:0}.cm-box h3{margin:18px 0 8px}
+.cm-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.cm-c{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.cm-c.j{border-color:var(--g)}.cm-c.on{box-shadow:inset 3px 0 0 var(--g)}
+.cm-e{width:40px;height:40px;flex:none;display:grid;place-items:center}.cm-e img{max-width:40px;max-height:40px}.cm-e .mav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#3a404a;font-weight:700;font-size:13px}.cm-tx{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.3}.cm-tx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cm-c small{opacity:.75;font-size:13px}.cm-on{color:var(--g)}
+.cm-c button{min-height:36px;padding:0 14px}.cm-del{padding:0 10px!important}
+.cm-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
 </style>
 </head>
 <body>
@@ -1089,7 +1101,7 @@ const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 let q=Promise.resolve();
 const queue=fn=>(q=q.then(fn).catch(e=>{console.error(e);toast(e?.code==='quota_exceeded'?'O espaço de dados encheu. Apague notícias antigas.':'Não consegui salvar agora.')}));
 const docRef=k=>db.doc(`data/users/${base}/${k}`);
-const listRef=k=>db.doc(`data/users/${base}/career`).collection(k);
+const listRef=k=>db.doc(`data/users/${(k==='fotos'||k==='escudos')&&typeof ROOT!=='undefined'&&ROOT?ROOT:base}/career`).collection(k);
 function saveDoc(k){if(mode!=='db'){lsSave();return Promise.resolve()}const v=JSON.parse(JSON.stringify(S[k]||{}));return queue(()=>docRef(k).set(v))}
 function putItem(k,it){const i=S[k].findIndex(x=>x.id===it.id);if(i<0)S[k].unshift(it);else S[k][i]=it;if(mode!=='db'){lsSave();return Promise.resolve()}const v=JSON.parse(JSON.stringify(it));return queue(()=>listRef(k).doc(it.id).set(v))}
 function delItem(k,id){S[k]=S[k].filter(x=>x.id!==id);if(mode!=='db'){lsSave();return Promise.resolve()}return queue(()=>listRef(k).doc(id).delete())}
@@ -1100,7 +1112,7 @@ async function boot(){
   const timeout=new Promise(r=>setTimeout(()=>r(null),9000));
   const got=await Promise.race([(async()=>{const [d,u]=await Promise.all([use('db'),use('user')]);if(!d||!u)return null;const id=await u.id();return id?{d,id}:null})(),timeout]);
   if(got){
-    db=got.d;base=got.id;
+    db=got.d;base=got.id;await carreiraBase();
     try{
       const [c,g,n,t,...ls]=await Promise.all([docRef('career').get(),docRef('game').get(),docRef('names').get(),docRef('tabela').get(),...LISTS.map(k=>listRef(k).get())]);
       if(c.exists)S.career={...c.data()};if(g.exists)S.game={...g.data()};if(n.exists)S.names={byId:{},mood:{},...n.data()};if(t.exists)S.tabela={...t.data()};
@@ -1116,7 +1128,7 @@ function loadLocal(){mode='local';try{const v=JSON.parse(localStorage.getItem(LS
 
 /* ---------- utilidades da carreira ---------- */
 const club=()=>S.game?.clube?.nome||'seu clube';
-const JOGOS=['FIFA 14','FIFA 15','FIFA 16','FIFA 17','FIFA 18','FIFA 19','FIFA 20','FIFA 21','FIFA 22','FIFA 23','EA FC 24','EA FC 25','EA FC 26','EA FC 27'];
+const JOGOS=['FIFA 11','FIFA 12','FIFA 13','FIFA 14','FIFA 15','FIFA 16','FIFA 17','FIFA 18','FIFA 19','FIFA 20','FIFA 21','FIFA 22','FIFA 23','EA FC 24','EA FC 25','EA FC 26','EA FC 27'];
 const jogo=()=>S.career?.jogo||'FIFA 17';
 const jogoNum=()=>+(jogo().match(/\d+/)||[17])[0];
 const isFC=()=>jogo().startsWith('EA FC');
@@ -4106,6 +4118,131 @@ function ajCard(){
 }
 {const _r=render;render=function(){_r();try{ajCard();rVozEsc()}catch(e){console.error(e)}}}
 try{speechSynthesis.addEventListener('voiceschanged',()=>{try{rVozEsc()}catch(e){}})}catch(e){}
+
+/* v42 */
+/* ===================== v42: uma pasta de dados por carreira ===================== */
+let ROOT=null,REG=null,MENU_INICIO=false;
+const PREF=['semIA','atalho','vozEsc','vozOn','uiEra','autoOff','facesDir'];
+const regRef=()=>db.doc(`data/users/${ROOT}/carreiras`);
+const slotBase=id=>id==='principal'?ROOT:`${ROOT}__${id}`;
+const slotDoc=(id,k)=>db.doc(`data/users/${slotBase(id)}/${k}`);
+const slotList=(id,k)=>db.doc(`data/users/${slotBase(id)}/career`).collection(k);
+const regAtual=()=>REG?.lista.find(x=>x.id===REG.atual)||null;
+async function migraCarreiras(){
+  const c=await slotDoc('principal','career').get(),g=await slotDoc('principal','game').get();
+  const car=c.exists?{...c.data()}:{},game=g.exists?{...g.data()}:null,L=car.linha||[],agora=Date.now();
+  const R={lista:[],atual:'principal'};
+  if(L.length&&L[0].jogo&&(L[0].jogo!==(car.jogo||'FIFA 17')||!mesmoTime(L[0].clube||'',game?.clube?.nome||L[0].clube||''))){
+    // a carreira antiga misturou dois jogos: volta a primeira para o jogo dela e abre outra só para o jogo atual
+    const velho={...car,jogo:L[0].jogo,linha:[],lastSaveM:0};
+    await slotDoc('principal','career').set(JSON.parse(JSON.stringify(velho)));await slotDoc('principal','game').delete();
+    R.lista.push({id:'principal',jogo:L[0].jogo,clube:L[0].clube||'',tecnico:car.nome||'',criada:agora,ult:agora-1});
+    const id=uid(),novo={jogo:car.jogo||'FIFA 17',nome:car.nome||'',lastSaveM:0,criada:agora};for(const k of PREF)if(car[k]!=null)novo[k]=car[k];
+    await slotDoc(id,'career').set(JSON.parse(JSON.stringify(novo)));if(game?.clube)await slotDoc(id,'game').set(JSON.parse(JSON.stringify(game)));
+    R.lista.push({id,jogo:novo.jogo,clube:game?.clube?.nome||'',tecnico:car.nome||'',criada:agora,ult:agora});R.atual=id;
+  }else R.lista.push({id:'principal',jogo:car.jogo||'FIFA 17',clube:game?.clube?.nome||'',tecnico:car.nome||'',criada:agora,ult:agora});
+  await regRef().set(R);return R;
+}
+async function carreiraBase(){
+  ROOT=base;
+  try{const r=await regRef().get();REG=r.exists?r.data():null;if(!REG?.lista?.length)REG=await migraCarreiras()}catch(e){console.error(e);REG={lista:[{id:'principal',jogo:'FIFA 17',clube:'',ult:Date.now()}],atual:'principal'}}
+  base=slotBase((regAtual()||REG.lista[0]).id);MENU_INICIO=true;
+}
+
+// resumo de uma carreira para levar a história do técnico
+async function resumoSlot(id){
+  let car,ms,gm;
+  if(id===REG.atual){car=S.career;ms=S.matches;gm=S.game}
+  else{const c=await slotDoc(id,'career').get(),g=await slotDoc(id,'game').get(),l=await slotList(id,'matches').get();car=c.exists?c.data():{};gm=g.exists?g.data():null;ms=l.docs.map(x=>x.data())}
+  const e=REG.lista.find(x=>x.id===id)||{},v=ms.filter(m=>m.gp>m.gc).length,em=ms.filter(m=>m.gp===m.gc).length,d=ms.filter(m=>m.gp<m.gc).length;
+  let r=50;for(const m of [...ms].sort((a,b)=>(a.t||0)-(b.t||0))){const x=m.gp-m.gc;r+=x>0?(x>=3?3:2):x<0?(x<=-3?-3:-2):.3;r=clamp(r,0,100)}
+  const tr=car.trofeus||[];r=clamp(Math.round(r+tr.filter(t=>t.carreira).length*8+(car.repBonus||0)),0,100);
+  return{linha:[...(car.linha||[]),{jogo:car.jogo||e.jogo,clube:gm?.clube?.nome||e.clube||'',temporadas:[...new Set(ms.map(m=>m.temporada).filter(Boolean))],v,e:em,d,rep:r,fim:Date.now()}],trofeus:tr,rep:r};
+}
+async function novaCarreira({jogo:j,tec,save,herdar}){
+  const id=uid(),car={jogo:j,nome:tec||'',saveFixo:save||'',lastSaveM:0,criada:Date.now()};
+  for(const k of PREF)if(S.career[k]!=null)car[k]=S.career[k];
+  if(herdar){const h=await resumoSlot(herdar);car.linha=h.linha;car.trofeus=h.trofeus.map(t=>({...t,carreira:false,herdado:true}));car.repBonus=h.rep-50;car.herdouDe=herdar}
+  await slotDoc(id,'career').set(JSON.parse(JSON.stringify(car)));
+  REG.lista.push({id,jogo:j,clube:'',tecnico:tec||'',criada:Date.now(),ult:Date.now()});REG.atual=id;await regRef().set(REG);
+  location.hash='inicio';location.reload();
+}
+async function abreCarreira(id){REG.atual=id;const e=REG.lista.find(x=>x.id===id);if(e)e.ult=Date.now();await regRef().set(REG);location.hash='inicio';location.reload()}
+async function apagaCarreira(id){REG.lista=REG.lista.filter(x=>x.id!==id);await regRef().set(REG);abreMenu()}
+// mantém o nome do clube e do técnico da carreira atualizados na lista
+let regT=0;function regSync(){const e=regAtual();if(!e||mode!=='db')return;const c=S.game?.clube?.nome||'',t=S.career.nome||S.game?.tecnico||'';if((c&&e.clube!==c)||(t&&e.tecnico!==t)||e.jogo!==jogo()){e.clube=c||e.clube;e.tecnico=t||e.tecnico;e.jogo=jogo();clearTimeout(regT);regT=setTimeout(()=>regRef().set(REG).catch(()=>{}),800)}}
+
+// save escolhido para a carreira
+async function listaSaves(j){
+  const old=S.career.jogo,od=S.career.fifaDir;S.career.jogo=j;delete S.career.fifaDir;let locs;try{locs=saveLocais()}finally{S.career.jogo=old;if(od)S.career.fifaDir=od}
+  const out=[];
+  for(const loc of locs){const ents=await DK.fs.readdir(loc.dir).catch(()=>null);if(!ents)continue;
+    const subs=ents.filter(e=>e.isDirectory),files=ents.filter(e=>e.isFile&&(loc.rx||SAVE_RX).test(e.name));
+    if(loc.slots===true||(loc.slots==='auto'&&!files.length&&subs.length)){for(const e of subs){const f=P_(loc.dir,e.name,'DATA');const st=await DK.fs.stat(f).catch(()=>null);if(!st||st.size<1e6)continue;let n='';try{const u8=await DK.fs.readFile(f);let z=16;while(z<116&&u8[z])z++;n=new TextDecoder().decode(u8.subarray(16,z))}catch(x){}if(!ROT_CARREIRA.test(n))continue;out.push({path:f,n:n||e.name,m:st.mtimeMs})}}
+    else for(const e of files){const st=await DK.fs.stat(P_(loc.dir,e.name)).catch(()=>null);if(st)out.push({path:P_(loc.dir,e.name),n:e.name,m:st.mtimeMs})}}
+  return out.sort((a,b)=>b.m-a.m);
+}
+{const _as=achaSave;achaSave=async function(){
+  const f=S.career.saveFixo;if(!f)return _as();
+  const st=await DK.fs.stat(f).catch(()=>null);if(!st)return _as();
+  const p=f.split(/[\\/]/),n=/DATA$/i.test(f)?p[p.length-2]:p[p.length-1];
+  return{best:{path:f,n,m:st.mtimeMs,z:st.size,dir:p.slice(0,/DATA$/i.test(f)?-2:-1).join('\\')},achou:true};
+}}
+
+// ---------- menu das carreiras ----------
+const fData=t=>t?new Date(t).toLocaleDateString('pt-BR'):'';
+async function abreMenu(pre){
+  if(mode!=='db'||!REG)return;let el=$('cm-menu');
+  if(!el){el=document.createElement('div');el.id='cm-menu';el.className='cm';document.body.appendChild(el)}
+  const L=[...REG.lista].sort((a,b)=>(b.ult||0)-(a.ult||0)),jsel=pre||jogo(),doJogo=L.filter(x=>x.jogo===jsel);
+  el.innerHTML=`<div class="cm-box" role="dialog" aria-modal="true" aria-labelledby="cm-t"><div class="row sp"><h2 id="cm-t">${pre?`${esc(pre)} aberto: qual carreira é essa?`:'Qual carreira você vai jogar?'}</h2><button class="ghost" id="cm-x">Fechar</button></div>
+  <h3>Carreiras salvas</h3><div class="cm-l">${L.map(x=>`<div class="cm-c${x.id===REG.atual?' on':''}${x.jogo===jsel?' j':''}"><span class="cm-e">${crestImg(crestByName(x.clube||''),40)||`<span class="mav">${esc((x.clube||'?').slice(0,2).toUpperCase())}</span>`}</span><span class="cm-tx"><b>${esc(x.clube||'Clube ainda não lido')}</b><small>${esc(x.jogo)}${x.tecnico?' · '+esc(x.tecnico):''}</small><small>${x.id===REG.atual?'<b class="cm-on">Aberta agora</b> · ':''}${x.ult?'usada em '+fData(x.ult):''}</small></span><button class="${x.id===REG.atual?'ghost':'pri'}" data-cm-abre="${x.id}">${x.id===REG.atual?'Continuar':'Abrir'}</button>${x.id!==REG.atual&&L.length>1?`<button class="ghost cm-del" data-cm-del="${x.id}" title="Tirar da lista">×</button>`:''}</div>`).join('')}</div>
+  <h3>Nova carreira</h3>
+  <form id="cm-f" class="stack" style="gap:10px"><div class="cm-g"><div><label for="cm-j">Jogo</label><select id="cm-j">${JOGOS.map(j=>`<option${j===jsel?' selected':''}>${j}</option>`).join('')}</select></div>
+  <div><label for="cm-tec">Seu técnico</label><input id="cm-tec" value="${esc(S.career.nome||S.game?.tecnico||'')}" placeholder="Nome do técnico"></div>
+  <div><label for="cm-s">Save</label><select id="cm-s"><option value="">Procurando saves…</option></select></div>
+  <div><label for="cm-h">História do técnico</label><select id="cm-h"><option value="">Começar do zero (não levar nada)</option>${L.map(x=>`<option value="${x.id}">Levar de: ${esc(x.jogo)} · ${esc(x.clube||'sem clube')}</option>`).join('')}</select></div></div>
+  <p class="note" style="margin:0">Cada carreira tem elenco, mensagens, notícias, jogos, olheiros e troféus próprios. Levar a história só copia a linha do tempo, os troféus e a reputação do técnico.</p>
+  <div class="row" style="gap:8px"><button class="pri">Começar nova carreira</button>${doJogo.length&&pre?`<span class="note">Já existe ${doJogo.length} carreira${doJogo.length>1?'s':''} do ${esc(pre)} acima.</span>`:''}</div></form></div>`;
+  el.hidden=false;enchSaves();
+}
+async function enchSaves(){
+  const s=$('cm-s'),j=$('cm-j')?.value;if(!s||!j)return;
+  if(!DK?.fs||!DK?.os){enchSaves.n=(enchSaves.n||0)+1;if(enchSaves.n<15){setTimeout(enchSaves,1000);return}}
+  let L=[];try{if(DK?.fs){if(!HOME)HOME=await DK.os.homedir();L=await listaSaves(j)}}catch(e){}
+  if($('cm-j')?.value!==j)return;
+  s.innerHTML=(L.length?L.map((x,i)=>`<option value="${esc(x.path)}">${i?'':'Mais novo: '}${esc(x.n)} · ${new Date(x.m).toLocaleString('pt-BR')}</option>`).join(''):'<option value="">Nenhum save desse jogo neste PC</option>')+'<option value="">Sem save por enquanto (começar do zero)</option>';
+}
+document.addEventListener('change',e=>{if(e.target.id==='cm-j')enchSaves()});
+document.addEventListener('click',e=>{
+  if(e.target.id==='cm-x'){$('cm-menu').hidden=true;return}
+  const a=e.target.closest('[data-cm-abre]');if(a){if(a.dataset.cmAbre===REG.atual)$('cm-menu').hidden=true;else abreCarreira(a.dataset.cmAbre);return}
+  const d=e.target.closest('[data-cm-del]');if(d){dialog('Tirar da lista?','A carreira sai da lista do menu. Os arquivos dela continuam guardados na pasta de dados do programa.').then(ok=>ok&&apagaCarreira(d.dataset.cmDel));return}
+  if(e.target.id==='cm-abrir'){abreMenu();return}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='cm-f')return;e.preventDefault();const b=e.target.querySelector('.pri');b.disabled=true;b.textContent='Criando…';
+  novaCarreira({jogo:$('cm-j').value,tec:$('cm-tec').value.trim(),save:$('cm-s').value,herdar:$('cm-h').value}).catch(x=>{b.disabled=false;b.textContent='Começar nova carreira';toast('Não consegui criar: '+x.message)})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cm-menu')&&!$('cm-menu').hidden){$('cm-menu').hidden=true;e.stopPropagation()}},true);
+// trocar de jogo em Ajustes agora abre o menu
+try{$('g-jogo').onchange=e=>{const v=e.target.value;e.target.value=jogo();if(v!==jogo())abreMenu(v)}}catch(e){}
+
+// ---------- quando um FIFA abre, pergunta qual carreira é ----------
+const PROC_PS=`[Console]::OutputEncoding=[Text.Encoding]::UTF8
+Get-Process | Where-Object { $_.ProcessName -match '^(fifa|fc)\\s?\\d{0,2}$' } | Select-Object -ExpandProperty ProcessName`;
+let jogoAberto=null;
+async function vigiaJogo(){
+  if(!DK?.childProcess||mode!=='db')return;
+  try{const ps=P_(workDir(),'jogos.ps1');if(!vigiaJogo.ok){await DK.fs.mkdir(workDir(),{recursive:true}).catch(()=>{});await DK.fs.writeFile(ps,PROC_PS,'utf8');vigiaJogo.ok=1}
+    const r=await DK.childProcess.exec(`powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${ps}"`,{timeout:15000});
+    const n=String(r?.stdout||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)[0]||null;
+    if(n&&n!==jogoAberto){const num=+(n.match(/\d+/)||[0])[0],j=/^fc/i.test(n)?`EA FC ${num}`:num?`FIFA ${num}`:null;
+      if(!j||j!==jogo()||REG.lista.filter(x=>x.jogo===j).length>1){abreMenu(JOGOS.includes(j)?j:undefined);DK.window?.show?.();notify(`${j||'FIFA'} aberto: escolha qual carreira acompanhar.`,'inicio')}}
+    jogoAberto=n;
+  }catch(e){}
+}
+setInterval(vigiaJogo,15000);setTimeout(vigiaJogo,5000);
+
+{const _r=render;render=function(){_r();try{regSync();const c=$('ia-card');if(c&&!$('cm-abrir'))c.insertAdjacentHTML('afterbegin',`<div class="row sp" style="gap:8px"><span class="note" style="margin:0">Carreira aberta: <b>${esc(jogo())} · ${esc(S.game?.clube?.nome||'clube ainda não lido')}</b></span><button class="ghost" id="cm-abrir">Trocar ou criar carreira</button></div>`);if(MENU_INICIO&&mode==='db'){MENU_INICIO=false;abreMenu()}}catch(e){console.error(e)}}}
 
 addEventListener('hashchange',route);route();
 window.__app={S,applyShot,fillById,ensureNames,render:()=>render(),saveDoc};

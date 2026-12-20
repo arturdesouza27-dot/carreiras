@@ -1,8 +1,8 @@
 {
- "versao": 41,
- "notas": "Fotos originais do FIFA 17, lista do técnico real, resumo de clubes na pesquisa, atalho do print configurável, leitura de print sem IA e escolha de vozes",
+ "versao": 42,
+ "notas": "Cada carreira com dados próprios, menu para escolher ou criar carreira (com save e opção de levar a história), aviso ao abrir um FIFA e FIFA 11 a 13",
  "arquivos": {
-  "index.html": "0fba0453b50e982c19c3064e08c59a2727cb8068120b79e4e9f766d34cd23643",
+  "index.html": "769b34187a2884e793484d3f13752c7cae8284eb4756d0b26437067de02816ba",
   "nativo.js": "64b55afe60c24ccf98f47d613f794c3b6a0194a0727b999aa409529a9c0a2d84",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "8041a43ed8d5932ca7e78fa08f140cc1a87a2e262d73649840f7f13f219dd241",
