@@ -1,6 +1,6 @@
 {
- "versao": 33,
- "notas": "texto das vozes no programa de PC",
+ "versao": 34,
+ "notas": "atualização mais rápida e confiável",
  "arquivos": {
   "index.html": "5424092fa12e08fc4d6b8d3e495d9e9bb169a7b8d0eb9e807b59584f56b81e15",
   "nativo.js": "e9ff870d6e5d6d0f506bed3bc8facb975e5b805d2904afa5e62ef858f949d3a5",
@@ -8,8 +8,8 @@
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
  },
  "exe": {
-  "versao": 1,
+  "versao": 2,
   "arquivo": "programa/Carreira FIFA.exe",
-  "sha256": "02f276b5e8bf812df58cefcde0c0b7b45e1077eaf2ef4e49f45efab3ad58bb54"
+  "sha256": "ca0738da115ccd2e56c8a9065893e668375be1f6c73b41c7228f8edb236eae06"
  }
 }

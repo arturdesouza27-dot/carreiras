@@ -45,15 +45,36 @@ static class Atualizador
     {
         using (var w = new WebClient())
         {
+            w.CachePolicy = new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
             w.Headers["User-Agent"] = "CarreiraFIFA/1";
             w.Headers["Cache-Control"] = "no-cache";
             return w.DownloadData(url + (url.Contains("?") ? "&" : "?") + "n=" + DateTime.UtcNow.Ticks);
         }
     }
 
+    static string baseAtual = "";
     static string UrlDe(string rel)
     {
-        return Programa.UPDATE_URL.TrimEnd('/') + "/" + string.Join("/", rel.Split('/').Select(Uri.EscapeDataString));
+        return (baseAtual != "" ? baseAtual : Programa.UPDATE_URL).TrimEnd('/') + "/" + string.Join("/", rel.Split('/').Select(Uri.EscapeDataString));
+    }
+
+    // Pergunta ao GitHub qual é o último envio e usa o endereço fixo dele (sem cópia antiga no meio do caminho).
+    static void DescobrirBase()
+    {
+        baseAtual = "";
+        var m = System.Text.RegularExpressions.Regex.Match(Programa.UPDATE_URL, @"^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.*)$");
+        if (!m.Success) return;
+        try
+        {
+            var rq = (HttpWebRequest)WebRequest.Create("https://api.github.com/repos/" + m.Groups[1].Value + "/" + m.Groups[2].Value + "/commits/" + m.Groups[3].Value);
+            rq.UserAgent = "CarreiraFIFA/1"; rq.Accept = "application/vnd.github.sha"; rq.Timeout = 20000;
+            rq.CachePolicy = new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
+            string sha;
+            using (var r = rq.GetResponse()) using (var sr = new StreamReader(r.GetResponseStream())) sha = sr.ReadToEnd().Trim();
+            if (System.Text.RegularExpressions.Regex.IsMatch(sha, "^[0-9a-f]{40}$"))
+                baseAtual = "https://raw.githubusercontent.com/" + m.Groups[1].Value + "/" + m.Groups[2].Value + "/" + sha + "/" + m.Groups[4].Value;
+        }
+        catch { }
     }
 
     public static void Verificar(bool manual)
@@ -64,6 +85,7 @@ static class Atualizador
             if (Programa.UPDATE_URL == "") { estado = "canal de atualização ainda não configurado"; if (manual) Programa.UI.BeginInvoke(new Action(() => Programa.UI.Aviso("Atualização", estado))); return; }
             if (!Programa.UPDATE_URL.StartsWith("https://")) { estado = "canal inválido (precisa ser https)"; return; }
             estado = "procurando atualização…";
+            DescobrirBase();
             var man = Programa.J.Deserialize<Dictionary<string, object>>(Encoding.UTF8.GetString(Baixar(UrlDe("versao.json"))));
             int v = Convert.ToInt32(man["versao"]);
             notas = man.ContainsKey("notas") && man["notas"] != null ? man["notas"].ToString() : "";

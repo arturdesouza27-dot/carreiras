@@ -19,11 +19,11 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Carreira FIFA")]
 [assembly: System.Reflection.AssemblyProduct("Carreira FIFA")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
 
 static class Programa
 {
-    public const int VERSAO_EXE = 1;
+    public const int VERSAO_EXE = 2;
     // Endereço da pasta pública com versao.json e os arquivos do app. Vazio = sem atualização.
     public static string UPDATE_URL = "https://raw.githubusercontent.com/arturdesouza27-dot/carreiras/main/app";
 
