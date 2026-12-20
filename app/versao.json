@@ -1,8 +1,8 @@
 {
- "versao": 50,
- "notas": "v50: corrige o numero dos jogadores lido dos saves do EA FC (vinha com 1 a mais, trocava fotos) e usa os nomes oficiais da EA no FC 27",
+ "versao": 51,
+ "notas": "v51: no FIFA 17 sem patch, 65 escudos de 2016 a mais e nada de escudo atual para clubes que trocaram de escudo",
  "arquivos": {
-  "index.html": "ff1bef96f0abbaf24fdcf6dda9c6455a62dd25ef3497c3cf249f682fa483bebc",
+  "index.html": "1dddd6b762da859b149aaf01f89d592442ecc2844f92b66b3d34e57c1e6bede1",
   "nativo.js": "64b55afe60c24ccf98f47d613f794c3b6a0194a0727b999aa409529a9c0a2d84",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "9ce6f650b4d625efb92b4378547f78a4d58a3462d539bfcc68b793cd38ae3bcc",

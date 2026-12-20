@@ -1346,15 +1346,19 @@ const fotoOf=id=>S.fotos.find(f=>f.pid==id)?.img||(lerSave()&&id<9000000&&(patch
 // sem patch: foto real do pacote do Football Manager 2017 (se existir e estiver ligada); senão a miniface do FIFA 17
 function rosto2016(id){if(S.career?.rostoFM!==false){const f=PK.rostosfm[id];if(f)return f;if(!PK.load['rostosfm'+(id%32)])pack('rostosfm',id)}return PK.rostos2016[id]||(pack('rostos2016',id),'')}
 // escudos e uniformes tirados dos arquivos do jogo/patch (pacotes por time em pack/), carregados sob demanda
-const PK={escudos:{},escudos2016:{},uniformes:{},uniformes2016:{},rostos:{},rostos2016:{},rostosfm:{},load:{}};
+const PK={ok:{},escudos:{},escudos2016:{},uniformes:{},uniformes2016:{},rostos:{},rostos2016:{},rostosfm:{},load:{}};
 // FIFA 17 usa os pacotes; FC 25-27 usam os do patch 2026/27 (mesma época, mesmos números de time da EA)
 const PACK_FC=['EA FC 25','EA FC 26','EA FC 27'];const packOk=()=>lerSave()||PACK_FC.includes(jogo());
 let TIMES=null;function times(){if(TIMES===null){TIMES={};fetch('times.json').then(r=>r.ok?r.json():{}).then(j=>{TIMES=Object.entries(j).map(([id,n])=>({id:+id,nome:n,k:norm(n)}));render()}).catch(()=>{})}return Array.isArray(TIMES)?TIMES:[]}
 function tidByName(n){const a=norm(n);if(!a||!packOk())return 0;const L=times();const t=L.find(t=>t.k===a)||L.find(t=>t.k.length>3&&(a.includes(t.k)||t.k.includes(a)));return t?t.id:0}
 const myTid=()=>S.game?.clube?.id||tidByName(S.game?.clube?.nome);let PKt=0;
-function pack(kind,tid){tid=+tid;if(!tid||tid>=9000000||!packOk())return;const s=tid%(kind.startsWith('rostos')?32:8),k=kind+s;if(PK.load[k])return;PK.load[k]=fetch(`pack/${kind}-${s}.json`).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(PK[kind],j);clearTimeout(PKt);PKt=setTimeout(()=>{render()},60)}).catch(()=>{})}
+function pack(kind,tid){tid=+tid;if(!tid||tid>=9000000||!packOk())return;const s=tid%(kind.startsWith('rostos')?32:8),k=kind+s;if(PK.load[k])return;PK.load[k]=fetch(`pack/${kind}-${s}.json`).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(PK[kind],j);PK.ok[k]=1;clearTimeout(PKt);PKt=setTimeout(()=>{render()},60)}).catch(()=>{})}
 // sem patch: escudo de 2016 tirado do jogo original (identificado por comparação); se não houver, o do patch
-const crestOf=tid=>S.escudos.find(e=>e.tid==tid)?.img||(lerSave()&&!patchOn()&&(PK.escudos2016[tid]||(pack('escudos2016',tid),'')))||PK.escudos[tid]||(pack('escudos',tid),'');
+// clubes que trocaram de escudo depois de 2016 e cujo escudo da época não está nos arquivos do jogo: na carreira de 2016 mostram o genérico, nunca o atual
+const CREST_MUDOU=new Set([2,45,62,68,71,143,231,379,436,605,687,691,693,820,1330,1356,1367,1473,1477,1478,1796,1809,1843,1848,1862,1925,2038,10032,110062,110374,110915,112391]);
+function crestOf(tid){const own=S.escudos.find(e=>e.tid==tid)?.img;if(own)return own;
+  if(lerSave()&&!patchOn()){const e=PK.escudos2016[tid];if(e)return e;pack('escudos2016',tid);if(packOk()&&+tid<9000000&&!PK.ok['escudos2016'+(+tid%8)])return '';if(CREST_MUDOU.has(+tid))return ''}
+  return PK.escudos[tid]||(pack('escudos',tid),'')}
 const kitsOf=tid=>lerSave()&&!patchOn()?(PK.uniformes2016[tid]||(pack('uniformes2016',tid),null)):(PK.uniformes[tid]||(pack('uniformes',tid),null));
 const knownTeams=()=>{const g=S.game;return g?[{id:g.clube?.id,nome:g.clube?.nome},...(g.liga||[])]:[]};
 const crestByName=n=>{const a=norm(n);if(!a)return'';const t=knownTeams().find(t=>{const b=norm(t.nome);return b&&(a===b||a.includes(b)||b.includes(a))});const id=t?.id||tidByName(n);return id?crestOf(id):''};
