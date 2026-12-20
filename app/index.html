@@ -4891,7 +4891,97 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-prom
 {const _nf=navFor;navFor=function(v){_nf(v);try{if(v==='album')rAlbum();if(v==='moral')rMoral()}catch(e){console.error(e)}}}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(curView()==='album')rAlbum();if(curView()==='moral')rMoral()}catch(e){console.error(e)}return x}}
 
-window.__t45={ocr:b=>readShotOCR(b),txt:(k,c)=>txtPadrao(k,c),ctx:p=>ctxPadrao(p),exp:()=>exportaCarreira(),imp:f=>importaCarreira(f)};
+/* v47 */
+/* ===================== v47: nomes dos jogadores pela data de nascimento (Wikidata, sem IA) ===================== */
+const nz=s=>str(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const POS_WD={GOL:/goalkeeper/,ZAG:/defender|back/,LD:/defender|back/,LE:/defender|back/,ALD:/back|defender|wing/,ALE:/back|defender|wing/,LIB:/defender|back/,VOL:/midfield/,MC:/midfield/,MD:/midfield|wing/,ME:/midfield|wing/,MEI:/midfield/,SA:/forward|striker|midfield/,PD:/wing|forward|midfield/,PE:/wing|forward|midfield/,ATA:/forward|striker/};
+async function wdPost(q,tent=2){for(let t=0;;t++){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);const r=await fetch(WQ,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/x-www-form-urlencoded',Accept:'application/sparql-results+json'},body:new URLSearchParams({query:q})});clearTimeout(to);if(!r.ok)throw new Error('wikidata '+r.status);return (await r.json()).results.bindings}catch(e){if(t>=tent)throw e;await new Promise(r=>setTimeout(r,2500*(t+1)))}}}
+const lit=s=>'"'+String(s).replace(/["\\]/g,'')+'"';
+const latino=s=>/^[\p{Script=Latin}\s.'’-]+$/u.test(s);
+function melhorRotulo(l){const v=[l.es,l.en,l.pt].filter(Boolean);if(!v.length)return '';const c={};for(const x of v)c[x]=(c[x]||0)+1;
+  return [...new Set(v)].sort((a,b)=>(c[b]-c[a])||(latino(b)-latino(a))||(a.length-b.length))[0]}
+// players: [{id,nasc,nac,pos,time}] -> {id: nome}
+async function nomesPorNascimento(players){
+  const L=players.filter(p=>/^\d{4}-\d{2}-\d{2}$/.test(str(p.nasc))&&+p.nasc.slice(0,4)>1950),out={};
+  for(let i=0;i<L.length;i+=30){
+    const lote=L.slice(i,i+30);
+    try{
+      const datas=[...new Set(lote.map(p=>p.nasc))].map(d=>`"${d}T00:00:00Z"^^xsd:dateTime`).join(' ');
+      const FEMQ='FILTER NOT EXISTS { ?p wdt:P21 wd:Q6581072 } FILTER NOT EXISTS { ?p wdt:P21 wd:Q1052281 }';
+      const A0=await wdPost(`SELECT DISTINCT ?p ?d ?c WHERE { VALUES ?d { ${datas} } ?p wdt:P569 ?d . ?p wdt:P106 wd:Q937857 . OPTIONAL { ?p wdt:P27|wdt:P1532 ?c } ${FEMQ} }`);
+      const cq=[...new Set(A0.filter(b=>b.c).map(b=>b.c.value.split('/').pop()))].filter(q=>!WDN.pais[q]);
+      for(let k=0;k<cq.length;k+=150){const C=await wdPost(`SELECT ?c ?l WHERE { VALUES ?c { ${cq.slice(k,k+150).map(x=>'wd:'+x).join(' ')} } ?c rdfs:label ?l . FILTER(LANG(?l)="pt") }`);for(const b of C)WDN.pais[b.c.value.split('/').pop()]=nz(b.l.value)}
+      const nacOk=new Set(lote.map(p=>nz(p.nac)).filter(Boolean));
+      const A=A0.map(b=>({p:b.p,d:b.d,cl:b.c&&WDN.pais[b.c.value.split('/').pop()]?{value:WDN.pais[b.c.value.split('/').pop()]}:null})).filter(b=>!b.cl||nacOk.has(nz(b.cl.value))||lote.some(p=>!p.nac));
+      const ids=[...new Set(A.filter(b=>b.cl&&nacOk.has(nz(b.cl.value))||lote.some(p=>!p.nac&&p.nasc===b.d.value.slice(0,10))).map(b=>b.p.value.split('/').pop()))];if(!ids.length)continue;
+      const info={};const qid=v=>v.split('/').pop();
+      for(let k=0;k<ids.length;k+=150){
+        const B=await wdPost(`SELECT ?p ?t ?ps WHERE { VALUES ?p { ${ids.slice(k,k+150).map(x=>'wd:'+x).join(' ')} } OPTIONAL { ?p wdt:P54 ?t } OPTIONAL { ?p wdt:P413 ?ps } }`);
+        for(const b of B){const q=qid(b.p.value),o=info[q]=info[q]||{l:{},t:new Set(),ps:new Set()};if(b.t)o.t.add(qid(b.t.value));if(b.ps)o.ps.add(qid(b.ps.value))}
+      }
+      const falta=[...new Set(Object.values(info).flatMap(o=>[...o.t,...o.ps]))].filter(q=>WDN.lab[q]===undefined);
+      for(let k=0;k<falta.length;k+=300){const C=await wdPost(`SELECT ?x ?l WHERE { VALUES ?x { ${falta.slice(k,k+300).map(x=>'wd:'+x).join(' ')} } ?x rdfs:label ?l . FILTER(LANG(?l)="en"||LANG(?l)="es") }`);for(const q of falta.slice(k,k+300))WDN.lab[q]=WDN.lab[q]||'';for(const b of C){const q=qid(b.x.value);WDN.lab[q]=(WDN.lab[q]?WDN.lab[q]+'|':'')+nz(b.l.value)}}
+      for(let k=0;k<ids.length;k+=200){const C=await wdPost(`SELECT ?p ?l WHERE { VALUES ?p { ${ids.slice(k,k+200).map(x=>'wd:'+x).join(' ')} } ?p rdfs:label ?l . FILTER(LANG(?l)="en"||LANG(?l)="es"||LANG(?l)="pt") }`);for(const b of C){const o=info[qid(b.p.value)];if(o)o.l[b.l['xml:lang']]=b.l.value}}
+      for(const o of Object.values(info)){o.t=new Set([...o.t].map(q=>WDN.lab[q]||''));o.ps=new Set([...o.ps].map(q=>WDN.lab[q]||''))}
+      for(const p of lote){
+        const nac=nz(p.nac),tm=nz(p.time||'').replace(/\b(cf|fc|ac|sc|cd|ud|rc|sd|afc|rcd|ca)\b/g,'').trim();
+        const cand=[...new Set(A.filter(b=>b.d.value.slice(0,10)===p.nasc&&(!nac||(b.cl&&nz(b.cl.value)===nac))).map(b=>b.p.value.split('/').pop()))];
+        const sc=cand.map(q=>{const o=info[q];if(!o)return{q,s:-9};let s=nac?3:0;
+          if(tm&&tm.length>2&&[...o.t].some(t=>t.includes(tm)))s+=5;
+          const g=POS_WD[p.pos];if(g&&o.ps.size){if([...o.ps].some(x=>g.test(x)))s+=2;else s-=2}
+          return{q,s}}).filter(x=>x.s>=3).sort((a,b)=>b.s-a.s);
+        if(!sc.length||(sc[1]&&sc[1].s===sc[0].s))continue;
+        if(!nac&&sc[0].s<5)continue;
+        const o=info[sc[0].q],n=melhorRotulo(o.l);if(n&&!/^Q\d+$/.test(n))out[p.id]={n,wd:sc[0].q};
+      }
+    }catch(e){console.error('nomes wikidata',e)}
+  }
+  return out;
+}
+const WDN={rodando:false,feito:{},pais:{},lab:{}};
+async function nomesWD(alvos,aviso){
+  if(WDN.rodando||!alvos.length)return 0;WDN.rodando=true;let n=0;
+  try{for(let i=0;i<alvos.length;i+=30){const r=await nomesPorNascimento(alvos.slice(i,i+30));let m=0;
+    for(const [id,x] of Object.entries(r)){const cur=S.names.byId[id];if(cur?.n&&cur.src!=='wd')continue;S.names.byId[id]={n:x.n,src:'wd',wd:x.wd};m++;const pp=pool.find(q=>q.id===+id);if(pp&&!pp.nome)pp.nome=x.n}
+    if(m){n+=m;await saveDoc('names');PED=null;try{await arrumaScout()}catch(e){}render()}}
+    if(n&&aviso)toast(`${n} nome${n>1?'s':''} de jogador encontrado${n>1?'s':''} pela data de nascimento (Wikidata).`,6000);
+  }catch(e){console.error(e)}finally{WDN.rodando=false;try{wdCard()}catch(e){}}
+  return n;
+}
+const semNome=p=>!(S.names.byId?.[p.id]?.n)&&!nameById(p.id)&&!p.nome;
+function alvosElenco(){return (S.game?.squad||[]).filter(p=>p.id<9000000&&semNome(p)).map(p=>({id:p.id,nasc:p.nasc,nac:p.nac,pos:p.pos,time:club()}))}
+function alvosMercado(){
+  const ids=new Set();const L=[];const add=p=>{if(p&&!ids.has(p.id)&&semNome(p)){ids.add(p.id);L.push({id:p.id,nasc:p.nasc,nac:p.nac,pos:p.pos,time:p.time})}};
+  for(const x of S.scout||[])if(!x.nome)add(pool.find(p=>p.id===+x.pid));
+  if(PED)for(const k of ['contratar','conf','par'])for(const x of PED[k]||[])add(x.p);
+  const liga=S.game?.clube?.liga||S.game?.liga?.[0]?.liga||'';for(const p of [...pool].filter(p=>!liga||p.liga===liga).sort((a,b)=>b.ovr-a.ovr).slice(0,400))add(p);
+  return L.slice(0,160);
+}
+// aplica nomes guardados aos jogadores do banco do save
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{
+  if(pool.length&&WDN.poolK!==pool.length){WDN.poolK=pool.length;for(const p of pool)if(!p.nome){const n=S.names.byId?.[p.id]?.n;if(n)p.nome=n}}
+  if(mode==='db'&&S.game?.squad?.length&&S.career.nomesWD!==false){
+    const k=jogo()+'|'+club()+'|'+season();
+    if(!WDN.feito[k+'e']){const a=alvosElenco();if(a.length){WDN.feito[k+'e']=1;nomesWD(a,true)}}
+    else if(pool.length&&!WDN.feito[k+'m']&&!WDN.rodando){WDN.feito[k+'m']=1;nomesWD(alvosMercado(),false)}
+  }
+  wdCard()}catch(e){console.error(e)}return x}}
+function wdCard(){
+  const c=$('ia-card');if(!c||!S.game)return;let el=$('wdn-box');
+  const sq=S.game.squad||[],wd=sq.filter(p=>S.names.byId?.[p.id]?.src==='wd').length,sem=sq.filter(semNome).length;
+  const html=`<h3 style="margin:0">Nomes dos jogadores</h3><p class="note" style="margin:0">Quando o save não traz o nome (EA FC e alguns FIFAs), o app procura o jogador na Wikidata pela data de nascimento exata, a nacionalidade, a posição e o clube. Sem IA; precisa de internet. Elenco: ${sq.length-sem} com nome${wd?` (${wd} pela Wikidata)`:''}, ${sem} sem nome. Os que faltarem saem dos prints da tela do elenco ou você digita na ficha.</p>
+  <label style="display:flex;gap:10px;align-items:center;margin:0"><input type="checkbox" id="wdn-on" style="width:22px;min-height:22px;flex:none"${S.career.nomesWD!==false?' checked':''}><span>Buscar nomes pela data de nascimento</span></label><div class="row" style="gap:8px"><button class="ghost" id="wdn-go"${WDN.rodando?' disabled':''}>${WDN.rodando?'Buscando…':'Buscar agora'}</button></div>`;
+  if(!el){el=document.createElement('div');el.id='wdn-box';el.className='stack';el.style.marginTop='14px';c.appendChild(el)}
+  if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}
+}
+document.addEventListener('change',e=>{if(e.target.id==='wdn-on'){S.career.nomesWD=e.target.checked;saveDoc('career');render()}});
+document.addEventListener('click',async e=>{if(e.target.id!=='wdn-go')return;e.target.disabled=true;e.target.textContent='Buscando…';const n=await nomesWD([...alvosElenco(),...alvosMercado()],false);toast(n?`${n} nome${n>1?'s':''} encontrado${n>1?'s':''}.`:'Nenhum nome novo encontrado.',5000);render()});
+// na ficha: dá para corrigir o nome
+{const _af=abrirFicha;abrirFicha=function(id){_af(id);try{const c=$('pf-c'),h=c?.querySelector('h2');if(!h||c.querySelector('#pf-nome'))return;const src=S.names.byId?.[id]?.src;
+  h.insertAdjacentHTML('afterend',`<p class="note" style="margin:2px 0 0">${src==='wd'?`Nome achado na <a href="https://www.wikidata.org/wiki/${esc(S.names.byId[id].wd||'')}" target="_blank" rel="noopener">Wikidata</a> pela data de nascimento. `:''}<button class="ghost" id="pf-nome" data-id="${esc(id)}" style="min-height:30px;padding:0 10px;font-size:14px">${fichaInfo(id).nome?'Corrigir nome':'Dar nome'}</button></p>`)}catch(e){console.error(e)}}}
+document.addEventListener('click',async e=>{if(e.target.id!=='pf-nome')return;const id=e.target.dataset.id,I=fichaInfo(id);const n=await dialog('Nome do jogador','Escreva como aparece no jogo.',{input:I.nome||''});if(!n)return;S.names.byId[id]={n,src:'manual'};const pp=pool.find(q=>q.id===+id);if(pp)pp.nome=n;await saveDoc('names');PED=null;abrirFicha(id);render()});
+
+window.__t45={wdn:()=>WDN,alvM:()=>alvosMercado(),nwd:a=>nomesWD(a,false),pool:()=>pool,nb:id=>nameById(id),PN:()=>PN,ocr:b=>readShotOCR(b),txt:(k,c)=>txtPadrao(k,c),ctx:p=>ctxPadrao(p),exp:()=>exportaCarreira(),imp:f=>importaCarreira(f)};
 addEventListener('hashchange',route);route();
 window.__app={S,applyShot,fillById,ensureNames,render:()=>render(),saveDoc};
 boot();
