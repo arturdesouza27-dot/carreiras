@@ -228,6 +228,11 @@ static class Servidor
                 case "proc/kill": Processos.Matar(Convert.ToInt32(d["id"])); Json(s, Programa.D("ok", true)); return;
 
                 case "atalho/registrar": { bool ok = false; var a = Str(d, "accel"); Programa.UI.Invoke(new Action(() => ok = Programa.UI.Registrar(a))); Json(s, Programa.D("ok", ok)); return; }
+                case "app/atalhos":
+                    {
+                        if (Str(d, "criar") == "1") Instalar.Atalho(true);
+                        Json(s, Programa.D("mesa", Instalar.Existe(true), "menu", Instalar.Existe(false), "pasta", Programa.Base, "exe", Programa.VERSAO_EXE)); return;
+                    }
                 case "atalho/limpar": Programa.UI.Invoke(new Action(() => Programa.UI.LimparAtalhos())); Json(s, Programa.D("ok", true)); return;
                 case "tray/menu":
                     {

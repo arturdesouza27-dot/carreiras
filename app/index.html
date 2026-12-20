@@ -1275,7 +1275,7 @@ function figure(x,y,s,face,num,P,cid){
 /* ---------- fotos (Pexels, recortadas sem rosto, recoloridas com a cor do time) ---------- */
 const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 const PHC={},PHP={};
-const phKey=n=>n+'|'+curPal().g;
+const corCamisa=()=>{const k=S.game?.kits?.[S.game?.clube?.id];return(!S.career.temaOff&&k?.casa?.[0])||curPal().g};const phKey=n=>n+'|'+corCamisa();
 function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2;if(M===m)return[0,0,l];const d=M-m,s=l>.5?d/(2-M-m):d/(M+m);let h=M===r?(g-b)/d+(g<b?6:0):M===g?(b-r)/d+2:(r-g)/d+4;return[h/6,s,l]}
 function hsl2rgb(h,s,l){if(!s)return[l*255,l*255,l*255];const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t%1+1)%1;return 255*(t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p)};return[f(h+1/3),f(h),f(h-1/3)]}
 function recolorTo(im,hx){
@@ -1291,7 +1291,7 @@ function recolorTo(im,hx){
   }
   return c.toDataURL('image/jpeg',.86);
 }
-function phLoad(n){const k=phKey(n);if(PHC[k]||PHP[k])return;PHP[k]=1;const im=new Image();im.onload=()=>{try{PHC[k]=recolorTo(im,curPal().g)}catch(e){PHC[k]=im.src}delete PHP[k];phFill()};im.onerror=()=>{delete PHP[k]};im.src='img/'+n+'.jpg'}
+function phLoad(n){const k=phKey(n);if(PHC[k]||PHP[k])return;PHP[k]=1;const im=new Image();im.onload=()=>{try{PHC[k]=recolorTo(im,corCamisa())}catch(e){PHC[k]=im.src}delete PHP[k];phFill()};im.onerror=()=>{delete PHP[k]};im.src='img/'+n+'.jpg'}
 function phFill(){
   document.querySelectorAll('img[data-ph]').forEach(i=>{const k=phKey(i.dataset.ph);if(PHC[k]){if(i.dataset.k!==k){i.src=PHC[k];i.dataset.k=k}}else phLoad(i.dataset.ph)});
   const h=document.querySelector('.hero'),k=phKey('estadio');
@@ -1387,7 +1387,7 @@ async function importSave(buf,auto){
   const news=[...r.news.map(n=>({data:n.data,titulo:n.titulo,texto:n.texto.slice(0,1800),jogadorId:n.jogadorId})),...oldNews.filter(n=>!seen.has(n.data+n.titulo))].slice(0,60);
   const tk=t=>t.jogadorId+'|'+t.data+'|'+t.paraId,trs=new Set(r.transfers.map(tk)),tr=[...r.transfers,...((prev?.transfers)||[]).filter(t=>!trs.has(tk(t)))].slice(0,3000);
   const prevDate=prev?.clube?.id===r.clube.id?prev.gameDate:'';
-  S.game={label:r.label,gameDate:r.gameDate,temporada:r.temporada,tecnico:r.tecnico,clube:r.clube,liga:r.liga||[],squad:r.squad,news,transfers:tr,editados:r.editados||{},importedAt:Date.now()};applyPatchNames(true);ensureNames().catch(console.error);
+  S.game={label:r.label,gameDate:r.gameDate,temporada:r.temporada,tecnico:r.tecnico,clube:r.clube,liga:r.liga||[],squad:r.squad,news,transfers:tr,editados:r.editados||{},kits:r.kits||null,importedAt:Date.now()};applyPatchNames(true);ensureNames().catch(console.error);
   await saveDoc('game');
   try{await aplicaComps(r.comps,r,prevDate)}catch(e){console.error(e)}
   const nNew=r.news.filter(n=>!(oldNews||[]).some(o=>o.data+o.titulo===n.data+n.titulo)).length;
@@ -3663,7 +3663,7 @@ function encheJson(v,k,c){
   if(typeof v==='boolean')return false;
   if(typeof v==='string'){
     if(k==='exigencias')return (encheJson.ex=(encheJson.ex&&encheJson.ex.length?encheJson.ex:['Brigar pelas primeiras posições','Manter as contas em dia','Dar minutos aos jovens da base','Chegar longe nas copas'].sort(()=>Math.random()-.5))).pop();if(0)return pick(['Brigar pelas primeiras posições','Manter as contas em dia','Dar minutos aos jovens da base','Chegar longe nas copas']);
-    if(k==='texto'&&c.tipo==='redes'||k==='rede')return pick([`Que fase do ${c.C}! Vamos com tudo 🔥`,`${c.placar||c.C}... seguimos juntos`,`Quero ver o time assim no próximo jogo`,`${c.T} sabe o que faz, confia`]);
+    if(k==='texto'&&c.tipo==='redes'||k==='rede')return txtPadrao('rede',c);
     if(k==='texto'&&c.p.includes('"usuario"')&&c.inRedes)return pick([`Bora ${c.C}!`,'Seguimos juntos']);
     if(/\|/.test(v)&&!/\s/.test(v.replace(/\|/g,'')))return v.split('|')[0];
     return txtPadrao(k,c)||'';
@@ -4299,6 +4299,186 @@ function corCard(){const c=$('ia-card');if(!c||$('cor-fifa'))return;
   c.insertAdjacentHTML('beforeend',`<label style="display:flex;gap:10px;align-items:flex-start;margin:0"><input type="checkbox" id="cor-fifa" style="width:22px;min-height:22px;flex:none;margin-top:2px"${corFifaOn()?' checked':''}><span><b>Usar as cores do ${esc(jogo())}</b><br><span class="note">Fundo, painéis e destaques com as cores do menu desse FIFA. A cor do clube continua na faixa do clube no topo. Desmarque para usar as cores do clube no app inteiro.</span></span></label>`)}
 {const _r=render;render=function(){_r();try{corCard()}catch(e){console.error(e)}}}
 
+/* v45 */
+// ---------- v45: nomes do elenco por print (sem IA, vários prints) ----------
+const conserta=t=>{if(!/[ÃÂ][\x80-\xBF ¡-¿]/.test(t))return t;try{return decodeURIComponent(escape(t))}catch(e){return t}};
+{const _oc=ocrTexto;ocrTexto=async function(b){const o=await _oc(b);for(const l of o.l)l.t=conserta(String(l.t));return o}}
+const POS_EN={GK:'GOL',SW:'LIB',RWB:'ALD',RB:'LD',CB:'ZAG',LB:'LE',LWB:'ALE',CDM:'VOL',RM:'MD',CM:'MC',LM:'ME',CAM:'MEI',CF:'SA',RW:'PD',ST:'ATA',LW:'PE',
+  GOL:'GOL',GR:'GOL',POR:'GOL',LD:'LD',DFD:'LD',ZAG:'ZAG',DC:'ZAG',LE:'LE',DFE:'LE',VOL:'VOL',MDC:'VOL',MD:'MD',MC:'MC',ME:'ME',MEI:'MEI',MCO:'MEI',SA:'SA',PL:'SA',PD:'PD',ATA:'ATA',PE:'PE',DC2:'ATA'};
+const NAO_NOME=new Set(['balanced','equilibrado','pos','name','nome','age','idade','ovr','form','forma','plan','plano','status','value','valor','wage','salario','salário','contract','contrato','squad','elenco','hub','sort','back','show','actions','select','development','match','impact','attributes','stats','financial','fit','injured','lesionado','fixo','rotation','rotação','crucial','important','importante','sub','reserva','prospect','starter','titular']);
+function leElencoOCR(o){
+  const sq=(S.game?.squad||[]).filter(p=>p.ovr&&p.idade);if(sq.length<5)return null;
+  const L=[...o.l].sort((a,b)=>Math.abs(a.y-b.y)<Math.max(a.h,b.h)*.6?a.x-b.x:a.y-b.y);
+  const linhas=[];for(const x of L){const u=linhas[linhas.length-1];if(u&&Math.abs(u.y-x.y)<Math.max(u.h,x.h)*.6){u.t+=' '+x.t}else linhas.push({y:x.y,h:x.h,t:x.t})}
+  const achados=[],usados=new Set();
+  for(const l of linhas){
+    const tk=l.t.replace(/[|•·]/g,' ').split(/\s+/).filter(Boolean);
+    const nums=tk.map(t=>t.replace(/[^\d]/g,'')).filter(t=>t&&t.length<=2).map(Number);
+    if(nums.length<2)continue;
+    const pos=tk.map(t=>POS_EN[t.toUpperCase().replace(/[^A-Z]/g,'')]).find(Boolean)||'';
+    const nome=tk.filter(t=>/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ.'’\-]*$/.test(t)&&!POS_EN[t.toUpperCase()]&&!NAO_NOME.has(t.toLowerCase())).join(' ').replace(/\s+/g,' ').trim();
+    if(nome.replace(/[^A-Za-zÀ-ÿ]/g,'').length<3)continue;
+    let cand=sq.filter(p=>!usados.has(p.id)&&nums.includes(p.ovr)&&nums.includes(p.idade));
+    if(cand.length>1&&pos)cand=cand.filter(p=>p.pos===pos||p.escalacao===pos);
+    if(cand.length!==1)continue;
+    usados.add(cand[0].id);achados.push({p:cand[0],nome});
+  }
+  return achados.length>=3?achados:null;
+}
+async function aplicaElencoOCR(achados){
+  let n=0;for(const {p,nome} of achados){const at=S.names.byId[p.id];if(at?.src==='manual')continue;if(at?.n===nome&&at?.src==='print')continue;S.names.byId[p.id]={n:nome,src:'print'};n++}
+  await saveDoc('names');return `${achados.length} jogadores reconhecidos no print do elenco (${n} nomes novos).`;
+}
+{const _ro=readShotOCR;readShotOCR=async function(blob){
+  const o=await ocrTexto(blob);if(!o.l.length)return 'não achei texto neste print.';
+  const r=lePlacar(o);if(r)return await applyShot({tipo:'resultado',resultado:r});
+  const el=leElencoOCR(o);if(el)return await aplicaElencoOCR(el);
+  return 'li o print, mas não achei placar nem a lista do elenco (sem IA o app lê a tela de fim de jogo e a do elenco).';
+}}
+
+// ---------- v45: objetivos da diretoria por print ----------
+const OBJ_CATS=[['sucesso nacional','Sucesso nacional'],['domestic success','Sucesso nacional'],['sucesso continental','Sucesso continental'],['continental success','Sucesso continental'],['financ','Finanças'],['exposicao da marca','Exposição da marca'],['divulgacao','Exposição da marca'],['brand exposure','Exposição da marca'],['desenvolvimento','Base'],['youth development','Base'],['juventude','Base']];
+const OBJ_IMPS=[['muito importante','Muito importante'],['very important','Muito importante'],['critic','Crítico'],['critical','Crítico'],['importante','Importante'],['important','Importante'],['baixa','Baixa'],['low','Baixa']];
+function leObjetivosOCR(o){
+  const L=[...o.l].sort((a,b)=>Math.abs(a.y-b.y)<Math.max(a.h,b.h)*.6?a.x-b.x:a.y-b.y);
+  const linhas=[];for(const x of L){const u=linhas[linhas.length-1];if(u&&Math.abs(u.y-x.y)<Math.max(u.h,x.h)*.6){u.t+=' '+x.t}else linhas.push({y:x.y,h:x.h,t:x.t})}
+  const tudo=norm(linhas.map(l=>l.t).join(' '));
+  if(!/objetiv|objective/.test(tudo))return null;
+  const out=[];let cat='',sinal=0;
+  for(const l of linhas){
+    const n=norm(l.t);const c=OBJ_CATS.find(([k])=>n.includes(k));const im=OBJ_IMPS.find(([k])=>n.includes(k));
+    if(c){cat=c[1];sinal++}
+    if(im){sinal++;const u=out[out.length-1];if(u&&!u.imp)u.imp=im[1]}
+    const resto=l.t.replace(/\b(cr[ií]tic[oa]|critical|muito importante|very important|importante|important|baixa|low)\b/gi,'').trim();
+    if(c&&norm(resto).length<=c[0].length+3)continue;
+    if(resto.split(/\s+/).length>=3&&/[a-zà-ÿ]{3}/i.test(resto)&&!/^(objetiv|objective|selecionar|select|voltar|back)/i.test(norm(resto)))out.push({txt:resto,cat,imp:im?im[1]:''});
+  }
+  return sinal>=2&&out.length>=2?out.slice(0,12):null;
+}
+async function aplicaObjetivosOCR(lista){
+  const C=curto();let n=0;
+  for(const x of lista){if(C.some(y=>norm(y.txt)===norm(x.txt)))continue;C.push({id:'o'+Date.now().toString(36)+n,txt:x.txt,cat:x.cat,imp:x.imp,status:'andamento',fonte:'print'});n++}
+  await saveDoc('career');return `${lista.length} objetivos da diretoria lidos no print (${n} novos em Escritório › Objetivos).`;
+}
+{const _ro=readShotOCR;readShotOCR=async function(blob){
+  const o=await ocrTexto(blob);if(!o.l.length)return 'não achei texto neste print.';
+  const r=lePlacar(o);if(r)return await applyShot({tipo:'resultado',resultado:r});
+  const ob=leObjetivosOCR(o);if(ob)return await aplicaObjetivosOCR(ob);
+  const el=leElencoOCR(o);if(el)return await aplicaElencoOCR(el);
+  return 'li o print, mas não achei placar, elenco nem objetivos (sem IA o app lê a tela de fim de jogo, a do elenco e a dos objetivos da diretoria).';
+}}
+
+// ---------- v45: uniformes da época ----------
+const camisaSVG=(c,rot)=>{const [a,b,d]=c;return `<svg viewBox="0 0 64 64" width="72" height="72" role="img" aria-label="${esc(rot)}"><path d="M20 6 L8 14 L2 26 L12 31 L14 26 L14 60 L50 60 L50 26 L52 31 L62 26 L56 14 L44 6 Q32 14 20 6Z" fill="${a}" stroke="rgba(0,0,0,.35)" stroke-width="1"/><path d="M20 6 Q32 14 44 6 L41 5 Q32 11 23 5Z" fill="${d}"/><path d="M2 26 L12 31 L13 28 L4 23Z M62 26 L52 31 L51 28 L60 23Z" fill="${b}"/><rect x="14" y="56" width="36" height="4" fill="${b}"/></svg>`};
+function rUniformes(){
+  const v=$('v-elenco');if(!v||!S.game)return;let el=$('kit-card');const k=S.game.kits?.[S.game.clube?.id];
+  if(!k){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='kit-card';el.className='card stack';el.style.marginTop='14px';v.appendChild(el)}
+  const nomes={casa:'Titular',fora:'Reserva',terceiro:'Terceira'};
+  el.innerHTML=`<h2>Uniformes da temporada ${esc(S.game.temporada||'')}</h2><p class="lbl">Cores lidas do save do jogo. As fotos do app usam a camisa titular.</p><div style="display:flex;gap:22px;flex-wrap:wrap">${Object.entries(nomes).filter(([t])=>k[t]).map(([t,n])=>`<div style="text-align:center">${camisaSVG(k[t],n)}<div class="lbl">${n}</div></div>`).join('')}</div>`;
+}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{rUniformes()}catch(e){console.error(e)}return x}}
+
+// ---------- v45: textos sem IA com muito mais variedade e ligados ao jogo ----------
+const listaE=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+const pickNovo=(chave,lista)=>{const k='txu:'+chave;let u=[];try{u=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}
+  let ok=lista.filter(x=>!u.includes(x));if(!ok.length){u=[];ok=lista}const x=ok[Math.floor(Math.random()*ok.length)];u.push(x);u=u.slice(-Math.max(1,Math.floor(lista.length*.7)));try{localStorage.setItem(k,JSON.stringify(u))}catch(e){}return x};
+function ctxExtra(c){
+  const J=sorted('matches').slice(0,8),seq=[];for(const m of J){const r=m.gp>m.gc?'v':m.gp<m.gc?'d':'e';if(!seq.length||seq[0]===r)seq.push(r);else break}
+  const m=c.m,aut=str(m?.aut||m?.autores||'').split(',').map(x=>x.trim().replace(/\s*\d+'?$/,'')).filter(Boolean);
+  const pos=(()=>{try{const t=S.game?.tabelaReal||S.tabela;const L=t?.linhas||t?.times||[];const i=L.findIndex(x=>isMe(x.time||x.nome));return i>=0?i+1:0}catch(e){return 0}})();
+  return{seqN:seq.length,seqT:seq[0]||'',artilheiro:aut[0]||'',autores:aut,pos,gols:m?m.gp:0,sofridos:m?m.gc:0,comp:m?.comp||'',classico:(()=>{try{return typeof nomeClassico==='function'?nomeClassico(m?.adv)||'':''}catch(e){return''}})()};
+}
+function txtV45(k,c){
+  const {C,T,m,res,adv,placar,prox,D}=c,X=ctxExtra(c),art=X.artilheiro,goleada=m&&Math.abs(m.gp-m.gc)>=3;
+  const seqTxt=X.seqN>=3?(X.seqT==='v'?`${X.seqN} vitórias seguidas`:X.seqT==='d'?`${X.seqN} derrotas seguidas`:`${X.seqN} empates seguidos`):'';
+  if(k==='titulo'&&c.tipo==='partida'){
+    const L=res==='v'?[`${C} vence o ${adv}${goleada?' com autoridade':''}`,`${art?art+' decide e o ':'O '}${C} bate o ${adv}`,`Três pontos: ${placar}`,`${C} supera o ${adv}${X.comp?' pela '+X.comp:''}`,goleada?`Atropelo: ${placar}`:`Vitória com cara de ${T}`,X.classico?`${C} leva a melhor no ${X.classico}`:`Noite feliz contra o ${adv}`,seqTxt?`${C} chega a ${seqTxt}`:`${C} faz o dever de casa`]
+      :res==='d'?[`${C} perde para o ${adv}`,`Tropeço: ${placar}`,`${adv} vence e complica o ${C}`,goleada?`Noite para esquecer: ${placar}`:`${C} sai sem pontos diante do ${adv}`,X.classico?`${C} perde o ${X.classico}`:`Derrota acende alerta no ${C}`,seqTxt?`Crise? ${C} soma ${seqTxt}`:`${T} cobra reação após derrota`]
+      :[`${C} e ${adv} ficam no empate`,`Um ponto para cada lado: ${placar}`,`Empate com sabor amargo para o ${C}`,`${C} arranca o empate contra o ${adv}`,X.classico?`${X.classico} termina empatado`:`Igualdade no placar contra o ${adv}`];
+    return pickNovo('tit-'+res,L);
+  }
+  if(k==='subtitulo'&&c.tipo==='partida'){
+    const L=res==='v'?[`${art?art+' foi o nome do jogo':'O time controlou os momentos decisivos'} e a torcida saiu satisfeita`,`${T} elogiou a entrega do grupo após o apito final`,`Resultado dá confiança para a sequência${prox?' contra o '+prox:''}`,X.pos?`Com a vitória, o ${C} aparece em ${X.pos}º lugar`:'Vestiário comemora, mas pés no chão']
+      :res==='d'?[`Faltou eficiência, e a cobrança deve aumentar`,`${T} assume a responsabilidade e pede calma`,`Torcida protesta na saída do estádio`,prox?`Próximo desafio é o ${prox}, e não há tempo para lamentar`:'Semana de ajustes no CT']
+      :[`Jogo equilibrado, com chances para os dois lados`,`${T} vê evolução, mas quer mais pontaria`,`Empate deixa tudo em aberto na tabela`];
+    return pickNovo('sub-'+res,L);
+  }
+  if(k==='texto'&&c.tipo==='partida'&&m){
+    const ab=pickNovo('ab-'+res,res==='v'?[`O ${C} venceu o ${adv} por ${m.gp} a ${m.gc}${X.comp?' pela '+X.comp:''}.`,`Deu ${C}: ${m.gp} a ${m.gc} sobre o ${adv}${X.comp?', pela '+X.comp:''}.`,`Com ${m.gp} gols marcados, o ${C} superou o ${adv} e somou mais três pontos.`]
+      :res==='d'?[`O ${C} perdeu para o ${adv} por ${m.gc} a ${m.gp}${X.comp?' pela '+X.comp:''}.`,`Não foi dessa vez: o ${adv} venceu o ${C} por ${m.gc} a ${m.gp}.`,`O ${C} saiu derrotado diante do ${adv}, ${m.gp} a ${m.gc}.`]
+      :[`${C} e ${adv} empataram em ${m.gp} a ${m.gc}${X.comp?' pela '+X.comp:''}.`,`Ficou tudo igual: ${m.gp} a ${m.gc} entre ${C} e ${adv}.`]);
+    const gols=X.autores.length?pickNovo('gl',[`Os gols foram de ${listaE(X.autores)}.`,`${X.autores.length>1?'Marcaram':'Marcou'} para o ${C}: ${listaE(X.autores)}.`,`${X.autores[0]} ${X.autores.length>1?'abriu o caminho, e '+listaE(X.autores.slice(1))+' completou':'balançou a rede'}.`]):'';
+    const meio=pickNovo('me-'+res,res==='v'?['O time controlou os momentos importantes e a torcida aprovou a atuação.','A equipe mostrou intensidade na pressão e soube sofrer quando foi preciso.','A estratégia de '+T+' funcionou, com o time compacto e rápido na transição.','Nas arquibancadas, a festa durou até bem depois do apito final.']
+      :res==='d'?['Faltou eficiência nos momentos decisivos, e a cobrança deve aumentar.','O adversário foi mais competente e explorou os espaços deixados pelo '+C+'.','A comissão técnica terá trabalho na semana para corrigir os erros de posicionamento.','A torcida mostrou impaciência, e o clima esquentou na saída do campo.']
+      :['Foi um jogo equilibrado, com chances para os dois lados.','O '+C+' criou mais, mas parou na falta de pontaria.','O empate reflete bem o que foi a partida, truncada e muito disputada.']);
+    const fim=seqTxt?`Com o resultado, o ${C} soma ${seqTxt}.`:prox?`O próximo compromisso é contra o ${prox}.`:'';
+    return [ab,gols,meio,fim].filter(Boolean).join(' ');
+  }
+  if(k==='pergunta'){
+    const L=/Pós-jogo/.test(c.p)&&m?[`${T}, como você avalia o ${placar}?`,`O que faltou ou o que funcionou hoje contra o ${adv}?`,`Qual jogador mais te agradou nessa partida?`,art?`${art} marcou de novo. Ele é o jogador mais importante do elenco hoje?`:`O time criou o suficiente hoje?`,seqTxt?`São ${seqTxt}. O que explica esse momento?`:`A torcida pode esperar o quê para o próximo jogo?`,res==='d'?'Você sente o cargo ameaçado depois desse resultado?':'Esse resultado muda o objetivo da temporada?']
+      :[`Como está o grupo para o jogo contra o ${prox||'próximo adversário'}?`,'A torcida pede reforços. O clube vai contratar?',`Qual o objetivo do ${C} nesta temporada?`,'Como está a relação com a diretoria?','Algum jogador da base pode ganhar chance em breve?','O calendário apertado preocupa?',X.pos?`O ${C} está em ${X.pos}º. Dá para brigar lá em cima?`:'Qual a sua maior preocupação hoje?'];
+    return pickNovo('perg',L);
+  }
+  if((k==='texto'&&c.tipo==='redes')||k==='rede'){
+    const L=res==='v'?[`Que fase do ${C}! Vamos com tudo 🔥`,`${placar} e eu já tô sem voz`,art?`${art} joga demais, que jogador!`:`Esse time tem alma!`,`${T} sabe o que faz, confia`,`Domingo que vem tem mais, bora!`,goleada?'Passeio! Que atuação 👏':'Suado, mas é nosso!']
+      :res==='d'?[`Vergonha… ${placar}`,`${T}, acorda! Assim não dá`,'Faltou raça hoje, simples assim',`Quero ver reação contra o ${prox||'próximo'}`,'Calma, galera, a temporada é longa','Alguém explica essa escalação?']
+      :[`Empate com gosto de derrota…`,'Faltou caprichar no último passe',`Ponto fora não é ruim`,`Seguimos, ${C}!`];
+    return pickNovo('rd-'+(res||'x'),L);
+  }
+  if(k==='mensagem'){
+    const L=D>=70?[`${T}, a diretoria está satisfeita com o trabalho. Mantenha o padrão.`,`Parabéns pelo momento, ${T}. O conselho está animado com a temporada.`,`${T}, os números estão ótimos. Conte com o nosso apoio nas próximas decisões.`]
+      :D>=50?[`${T}, o trabalho está dentro do esperado, mas queremos ver evolução.`,`${T}, seguimos confiantes, mas a próxima sequência de jogos é importante.`,`O conselho acompanha de perto, ${T}. Precisamos manter a regularidade.`]
+      :D>=35?[`${T}, estamos preocupados com os resultados. Precisamos de uma reação rápida.`,`${T}, a paciência do conselho tem limite. Queremos respostas em campo.`,`A torcida está inquieta, ${T}, e a diretoria também.`]
+      :[`${T}, a situação é crítica. Os próximos jogos vão decidir o seu futuro no clube.`,`${T}, o conselho vai se reunir. Sem melhora imediata, mudanças serão inevitáveis.`];
+    return pickNovo('msg'+Math.floor(D/15),L);
+  }
+  if(k==='fala'||k==='resposta'||k==='conselho'){
+    return pickNovo('fala',[`Professor, estou à disposição. Vamos ajustar isso no dia a dia.`,`Pode contar comigo. Passo um relatório completo depois do treino.`,`Concordo. O grupo está focado e vamos trabalhar nisso.`,`Entendido, mister. Já falo com a comissão.`,`Boa ideia. Vou observar no treino de amanhã e te digo.`,`O grupo confia no seu trabalho. Vamos juntos.`,`Faço o que for melhor para o time, professor.`]);
+  }
+  return null;
+}
+{const _tp=txtPadrao;txtPadrao=function(k,c){try{const t=txtV45(k,c);if(t)return t}catch(e){console.error(e)}return _tp(k,c)}}
+
+// ---------- v45: backup da carreira (exportar e importar) ----------
+async function exportaCarreira(){
+  const pacote={app:'Carreira FIFA',v:1,em:new Date().toISOString(),jogo:jogo(),clube:S.game?.clube?.nome||'',
+    docs:{career:S.career,game:S.game,names:S.names,tabela:S.tabela},lists:{}};
+  for(const k of LISTS)if(k!=='fotos'&&k!=='escudos')pacote.lists[k]=S[k]||[];
+  const nome=`carreira-${norm(jogo()).replace(/ /g,'')}-${norm(S.game?.clube?.nome||'clube').replace(/ /g,'-')}-${new Date().toISOString().slice(0,10)}.json`;
+  const blob=new Blob([JSON.stringify(pacote)],{type:'application/json'});
+  if(DK?.fs){try{const dir=P_(workDir(),'backups');await DK.fs.mkdir(dir,{recursive:true});await DK.fs.writeFile(P_(dir,nome),JSON.stringify(pacote),'utf8');toast(`Backup salvo em ${P_(dir,nome)}`,8000);return}catch(e){console.error(e)}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  toast(`Backup baixado: ${nome}`,5000);
+}
+async function importaCarreira(file){
+  let p;try{p=JSON.parse(await file.text())}catch(e){toast('Esse arquivo não é um backup do Carreira FIFA.');return}
+  if(p?.app!=='Carreira FIFA'||!p.docs?.career){toast('Esse arquivo não é um backup do Carreira FIFA.');return}
+  if(!await confirmar(`Importar a carreira ${p.jogo||''} · ${p.clube||''}? Ela entra como uma carreira nova; as outras continuam como estão.`))return;
+  const id=uid(),J=x=>JSON.parse(JSON.stringify(x));
+  for(const k of ['career','game','names','tabela'])if(p.docs[k])await slotDoc(id,k).set(J(p.docs[k]));
+  for(const [k,arr] of Object.entries(p.lists||{})){if(!LISTS.includes(k)||k==='fotos'||k==='escudos')continue;for(const it of arr||[])if(it?.id)await slotList(id,k).doc(String(it.id)).set(J(it))}
+  REG.lista.push({id,jogo:p.jogo||p.docs.career.jogo||'FIFA 17',clube:p.clube||'',tecnico:p.docs.career.nome||'',criada:Date.now(),ult:Date.now()});REG.atual=id;await regRef().set(REG);
+  location.hash='inicio';location.reload();
+}
+const confirmar=async t=>{if(typeof dialog==='function'){const r=await dialog('Importar carreira',t,{ok:'Importar'});return r!=null&&r!==false}return confirm(t)};
+document.addEventListener('click',e=>{if(e.target.id==='bk-exp'){exportaCarreira().catch(x=>{console.error(x);toast('Não consegui gerar o backup.')})}if(e.target.id==='bk-imp')$('bk-arq')?.click()});
+document.addEventListener('change',e=>{if(e.target.id==='bk-arq'&&e.target.files[0]){importaCarreira(e.target.files[0]).catch(x=>{console.error(x);toast('Não consegui importar esse backup.')});e.target.value=''}});
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{const c=$('ia-card');if(c&&!$('bk-box')&&mode==='db')c.insertAdjacentHTML('beforeend',`<div id="bk-box" class="stack" style="margin-top:14px"><h3 style="margin:0">Backup da carreira</h3><p class="note" style="margin:0">Guarda tudo desta carreira (jogos, notícias, nomes, objetivos) num arquivo. Para levar a outro PC, importe lá.</p><div class="row" style="gap:8px"><button id="bk-exp">Exportar esta carreira</button><button id="bk-imp">Importar backup</button><input id="bk-arq" type="file" accept="application/json,.json" hidden></div></div>`)}catch(e){console.error(e)}return x}}
+
+// ---------- v45: situação da voz natural ----------
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{const c=$('voz-card');if(c){let el=$('voz-st');if(!el){el=document.createElement('p');el.id='voz-st';el.className='note';c.insertBefore(el,c.children[1]||null)}
+  const nat=VOZES.filter(v=>/natural|online/i.test(v.v.name));el.textContent=nat.length?`Vozes naturais ativas: ${nat.map(v=>v.v.name.replace(/Microsoft |\s*Online \(Natural\).*|\s*-\s*Portuguese.*/g,'').trim()).join(', ')}.`:window.NATIVO?'Vozes naturais ainda não carregaram. Elas usam o Microsoft Edge do Windows e a internet; sem isso o app usa as vozes do sistema, que soam mais robóticas.':'Vozes naturais só no programa do PC.'}}catch(e){}return x}}
+
+// ---------- v45: atalhos (instalação) ----------
+async function atalhosInfo(criar){try{return await NATIVO.api('app/atalhos',criar?{criar:'1'}:{})}catch(e){return null}}
+document.addEventListener('click',async e=>{if(e.target.id!=='in-mesa')return;const r=await atalhosInfo(true);if(r?.mesa){toast('Atalho criado na Área de trabalho.');e.target.closest('#inst-box')?.remove();render()}else toast('Não consegui criar o atalho.')});
+{const _r=render;let info,pedido=false;render=function(){const x=_r.apply(this,arguments);try{const c=$('ia-card');if(c&&window.NATIVO&&!$('inst-box')){
+  if(!pedido){pedido=true;atalhosInfo().then(r=>{info=r||{velho:true};render()})}
+  if(info){const html=info.velho?`<div id="inst-box" class="stack" style="margin-top:14px"><h3 style="margin:0">Atalhos</h3><p class="note" style="margin:0">Feche e abra o programa uma vez para receber a versão nova; aí ele cria os atalhos.</p></div>`
+   :`<div id="inst-box" class="stack" style="margin-top:14px"><h3 style="margin:0">Atalhos</h3><p class="note" style="margin:0">Menu Iniciar: ${info.menu?'pronto ✓':'ainda não'} · Área de trabalho: ${info.mesa?'pronto ✓':'ainda não'}. O programa fica em ${esc(info.pasta||'')}.</p>${info.mesa?'':'<div class="row"><button id="in-mesa">Criar atalho na Área de trabalho</button></div>'}</div>`;
+   c.insertAdjacentHTML('beforeend',html)}}}catch(e){console.error(e)}return x}}
+window.__t45={ocr:b=>readShotOCR(b),txt:(k,c)=>txtPadrao(k,c),ctx:p=>ctxPadrao(p),exp:()=>exportaCarreira(),imp:f=>importaCarreira(f)};
 addEventListener('hashchange',route);route();
 window.__app={S,applyShot,fillById,ensureNames,render:()=>render(),saveDoc};
 boot();

@@ -19,11 +19,11 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Carreira FIFA")]
 [assembly: System.Reflection.AssemblyProduct("Carreira FIFA")]
-[assembly: System.Reflection.AssemblyVersion("6.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("7.0.0.0")]
 
 static class Programa
 {
-    public const int VERSAO_EXE = 6;
+    public const int VERSAO_EXE = 7;
     // Endereço da pasta pública com versao.json e os arquivos do app. Vazio = sem atualização.
     public static string UPDATE_URL = "https://raw.githubusercontent.com/arturdesouza27-dot/carreiras/main/app";
 
@@ -61,6 +61,7 @@ static class Programa
         var t = new Thread(() => { Thread.Sleep(300); if (!semJanela) UI.BeginInvoke(new Action(AbrirJanela)); });
         t.IsBackground = true; t.Start();
         Atualizador.IniciarEmSegundoPlano();
+        if (!semJanela) { var ta = new Thread(() => { try { Instalar.Atalho(false); } catch { } }); ta.IsBackground = true; ta.Start(); }
         Application.Run(UI);
         Processos.MatarTodos();
         Voz.Parar();
@@ -421,4 +422,36 @@ static class Processos
         try { if (p != null && !p.HasExited) p.Kill(); } catch { }
     }
     public static void MatarTodos() { List<int> ids; lock (vivos) ids = vivos.Keys.ToList(); foreach (var i in ids) Matar(i); }
+}
+
+// "instalação": atalhos no Menu Iniciar (sozinho) e na Área de trabalho (quando pedir)
+static class Instalar
+{
+    static string Lnk(bool mesa)
+    {
+        var dir = mesa ? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+                       : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "");
+        return Path.Combine(dir, "Carreira FIFA.lnk");
+    }
+    public static bool Existe(bool mesa) { return File.Exists(Lnk(mesa)); }
+    public static void Atalho(bool mesa)
+    {
+        var lnk = Lnk(mesa);
+        var exe = Application.ExecutablePath;
+        if (File.Exists(lnk) && !mesa) return;
+        var tipo = Type.GetTypeFromProgID("WScript.Shell");
+        object sh = Activator.CreateInstance(tipo);
+        try
+        {
+            object a = tipo.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, sh, new object[] { lnk });
+            var ta = a.GetType();
+            ta.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, a, new object[] { exe });
+            ta.InvokeMember("WorkingDirectory", System.Reflection.BindingFlags.SetProperty, null, a, new object[] { Programa.Base });
+            ta.InvokeMember("IconLocation", System.Reflection.BindingFlags.SetProperty, null, a, new object[] { exe + ",0" });
+            ta.InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, a, new object[] { "Carreira FIFA - companheiro do modo carreira" });
+            ta.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, a, null);
+            Marshal.FinalReleaseComObject(a);
+        }
+        finally { Marshal.FinalReleaseComObject(sh); }
+    }
 }

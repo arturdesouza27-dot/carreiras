@@ -158,12 +158,22 @@
       for (const p of squad) { const n = nmOf(p); if (n && !editados[p.id]) editados[p.id] = n; }
       for (const p of pool) { const n = nmOf(p); if (n && !editados[p.id]) editados[p.id] = n; }
     }
+    // Uniformes da época (tabela de uniformes do banco do save): 3 cores por camisa; tipo 0 titular, 1 reserva, 3 terceira
+    const kits = {};
+    try {
+      const K = dbs.map(d => Object.values(d).find(X => X.F.qljg && X.F.MlXB && X.F.CPDe && X.F.zyzx && X.F.XAnO)).find(Boolean);
+      if (K) { const hx = (r, g2, b) => '#' + [r, g2, b].map(x => (x | 0).toString(16).padStart(2, '0')).join('');
+        const tri = [['CPDe', 'zyzx', 'XAnO'], ['OvKn', 'MHXK', 'Qhfp'], ['dSvZ', 'neKc', 'jUaD']];
+        for (let r = 0; r < K.n; r++) { if (g(K, r, 'qFnd')) continue; const ty = g(K, r, 'MlXB'); if (ty === 2 || ty > 3) continue;
+          const t = g(K, r, 'qljg'); const nm = ty === 0 ? 'casa' : ty === 1 ? 'fora' : 'terceiro';
+          (kits[t] || (kits[t] = {}))[nm] = tri.map(c => hx(...c.map(k => g(K, r, k)))); } }
+    } catch (e) { }
     const club = teams[clubId] || { id: clubId, nome: '?' };
     const liga = Object.values(teams).filter(t => t.id !== clubId && teamLeague[t.id] != null && teamLeague[t.id] === teamLeague[clubId]).map(t => ({ id: t.id, nome: t.nome, ovr: t.ovr, cores: t.cores }));
     return {
       label, gameDate, temporada: (() => { const y = gd.getUTCFullYear() - (gd.getUTCMonth() < 6 ? 1 : 0); return `${y}/${String(y + 1).slice(2)}`; })(),
       tecnico: [m.HdeP, m.rREd].filter(Boolean).join(' '),
-      clube: club, liga, squad, news, transfers, pool, editados, fc,
+      clube: club, liga, squad, news, transfers, pool, editados, fc, kits,
       comps: (() => { try { return competicoes(u, teams, leagues, clubId); } catch (e) { return null; } })()
     };
   }
