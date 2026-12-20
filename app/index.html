@@ -552,6 +552,105 @@ body.livro-on #livro{display:block;background:#fff;color:#151515;max-width:860px
 #livro .lv-bar{position:sticky;top:0;display:flex;gap:8px;justify-content:flex-end;background:#fff;padding:8px 0}
 #livro .lv-bar button.ghost{background:#fff;color:#151515;border:1px solid #888}
 @media print{#livro .lv-bar{display:none}#livro h2{page-break-after:avoid}#livro .lv-cap{page-break-before:always}}
+
+/* ===== tela cheia (app de PC) ===== */
+html,body{height:100%}
+body{overflow:hidden}
+.app{height:100vh;min-height:0;display:flex;flex-direction:column}
+.side{position:relative;flex:none;flex-wrap:nowrap;align-items:stretch;min-height:0}
+.side>.brand{flex:0 0 auto;min-width:300px;width:auto!important;padding:0 22px 0 16px;min-height:62px;background:linear-gradient(90deg,var(--g),color-mix(in srgb,var(--g) 60%,#000))}
+.brand .cr{width:42px;height:42px;object-fit:contain}
+.brand b{font-size:30px;line-height:1}
+.brand small{font-size:11px}
+.areas{display:flex;align-items:stretch;flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none;background:linear-gradient(90deg,color-mix(in srgb,var(--g) 60%,#000),color-mix(in srgb,var(--g) 18%,#0b0e13) 70%)}
+.areas a{display:flex;align-items:center;gap:8px;padding:0 20px;font:800 19px 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.7);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.areas a:hover{color:#fff;background:rgba(0,0,0,.15)}
+.areas a.on{color:#fff;border-bottom-color:#fff;background:rgba(0,0,0,.22)}
+.areas a i{font:800 11px Barlow,sans-serif;font-style:normal;background:#fff;color:var(--g);border-radius:9px;padding:1px 6px}
+.areas a.aj{margin-left:auto;padding:0 16px}
+.areas a.aj svg{width:20px;height:20px}
+.topx{order:0;flex:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:0 18px;line-height:1.2;font-size:13px;color:#dfe5ec;background:color-mix(in srgb,var(--g) 18%,#0b0e13)}
+.topx b{font-size:15px;color:#fff}
+.savebox{display:none}
+.side nav{order:3;flex:1 1 100%}
+.side{flex-wrap:wrap}
+.content{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.content main{max-width:none!important;flex:1 0 auto;padding:16px 20px 20px}
+.keys{flex:none;position:sticky;bottom:0;padding:5px 16px;font-size:12.5px;gap:18px;z-index:4;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+.keys kbd{border-radius:3px;font-size:11px;padding:1px 6px}
+.keys .r{display:flex;gap:14px;align-items:center;font-size:12px;color:#9aa4b1}
+.keys .r select{min-height:0;padding:1px 6px;font-size:12px;width:auto}
+.keys .on{color:var(--ok)}
+.app>.content>.keys{margin-top:auto}
+body[data-view=inicio] .content{overflow:hidden}
+body[data-view=inicio] .content main{flex:1 1 auto;min-height:0;display:flex;padding:12px}
+body[data-view=inicio] #in-box{flex:1;min-height:0}
+#v-inicio.on{display:flex;flex:1;min-height:0}
+/* início em tela cheia: central | jogo + áreas | tabela e notícias */
+.inicio.tc{display:grid!important;gap:12px!important;height:100%;width:100%;grid-template-columns:minmax(290px,20%) minmax(0,1fr) minmax(310px,22%)!important;grid-template-rows:minmax(0,1.3fr) minmax(0,1fr) auto!important;grid-template-areas:"cen jogo dir" "cen tl dir" "cen tk dir"!important}
+.tc .in-top,.tc .b-menu,.tc .b-cal{display:none!important}
+.tc .b-central{grid-area:cen;min-height:0;display:flex}
+.tc .central{flex:1;min-height:0!important;overflow:hidden}
+.tc .central .mlist{overflow:auto;flex:1;min-height:0}
+.tc .b-jogo{grid-area:jogo;min-height:0;display:flex}
+.tc .b-tiles{grid-area:tl;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px}
+.tc .tile{min-height:0!important;height:100%}
+.tc .b-tick{grid-area:tk;min-width:0}
+.tc .b-dir{grid-area:dir;min-height:0;display:flex;flex-direction:column;gap:12px}
+.tc .jg{flex:1;min-height:0;position:relative;overflow:hidden;justify-content:flex-end;padding:24px 28px;background:#0b0e13 var(--foto,none) center 60%/cover!important;border:1px solid var(--line)}
+.tc .jg:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.6) 45%,rgba(0,0,0,.12)),linear-gradient(0deg,rgba(0,0,0,.7),transparent 50%);pointer-events:none}
+.tc .jg>*{position:relative}
+.tc .jg>.row.sp{position:absolute;left:28px;right:28px;top:22px}
+.tc .jg-vs{display:flex;align-items:center;gap:22px;justify-content:flex-start;margin:auto 0 6px}
+.tc .jg-vs>span{flex-direction:row;gap:14px}
+.tc .jg-vs img{width:clamp(56px,9vh,104px)!important;height:clamp(56px,9vh,104px)!important;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.tc .jg-vs b{font-size:clamp(28px,4.2vh,50px);text-align:left}
+.tc .jg-vs strong{font-size:clamp(22px,3vh,34px);background:rgba(0,0,0,.5)}
+.tc .jg-cl,.tc .jg-s{text-align:left}
+.tc .jg .row[style*="center"]{justify-content:flex-start!important}
+.tc .jg .cred{position:absolute;right:10px;bottom:6px;font-size:10.5px;color:rgba(255,255,255,.6);text-decoration:none}
+.tc .jg .cred:hover{color:#fff}
+.pn{background:var(--paper);border:1px solid var(--line);border-radius:3px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pn-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px;border-bottom:2px solid var(--g)}
+.pn-h h3{margin:0;border:0!important;padding:0!important;font-size:19px}
+.pn-h a{color:var(--mute);font-size:12px}
+.pn.cresce{flex:1}
+.pn .sc{overflow:auto;flex:1;min-height:0}
+.tb{width:100%;border-collapse:collapse;font-size:13.5px}
+.tb td{padding:6px 12px;border-bottom:1px solid var(--line)}
+.tb td.p{width:26px;color:var(--mute)}.tb td.n{text-align:right;color:var(--mute);width:34px}.tb td.pt{text-align:right;font-weight:800;width:40px}
+.tb .t{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.tb tr.me{background:color-mix(in srgb,var(--g) 28%,transparent)}.tb tr.me td{font-weight:800}
+.pj{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--line);font-size:13.5px;text-decoration:none;color:inherit;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;text-transform:none;letter-spacing:0;font-family:Barlow,sans-serif;font-weight:600;border-radius:0;min-height:0}
+.pj:hover{background:rgba(255,255,255,.05)}
+.pj span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pj small{color:var(--mute);font-size:12px}
+.forma{display:flex;gap:6px;padding:10px 12px}
+.forma span{flex:1;text-align:center;font:800 17px 'Barlow Condensed',sans-serif;padding:5px 0;border-radius:3px}
+.forma .V{background:rgba(60,207,110,.16);color:#3ccf6e}.forma .E{background:rgba(233,185,73,.16);color:#e9b949}.forma .D{background:rgba(255,112,112,.16);color:#ff7070}
+.forma .x{background:rgba(255,255,255,.05);color:#555}
+.cf{padding:0 12px 12px;font-size:12.5px;color:var(--mute)}
+.cf .bar{height:6px;background:rgba(255,255,255,.1);border-radius:3px;margin-top:5px;overflow:hidden}.cf .bar i{display:block;height:100%;background:var(--g)}
+.nw{display:flex;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.nw:hover{background:rgba(255,255,255,.05)}
+.nw img.fph{width:72px!important;height:48px!important;border-radius:3px;flex:none}
+.nw b{display:block;font-size:13.5px;line-height:1.25}.nw small{color:var(--mute);font-size:12px}
+.contorno{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 6px rgba(0,0,0,.5))!important}
+@media (max-width:1100px){.inicio.tc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto!important;grid-template-areas:"jogo jogo" "tl tl" "cen dir" "tk tk"!important;height:auto}.tc .jg{min-height:300px}.tc .b-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tc .tile{min-height:140px!important}body[data-view=inicio] .content{overflow:auto}.brand{min-width:0}}
+body[data-view=inicio] #fab{display:none}
+/* eras no layout novo */
+:root[data-era="14"] .pn,:root[data-era="14"] .tc .jg{border-radius:0}
+:root[data-era="18"] .pn{background:#fff;color:#111}:root[data-era="18"] .pn .pj,:root[data-era="18"] .pn .nw{color:#111}
+:root[data-era="18"] .tc .jg{clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+:root[data-era="18"] .areas a{transform:skewX(-12deg)}
+:root[data-era="20"] .pn,:root[data-era="20"] .tc .jg{border-radius:12px}
+:root[data-era="20"] .areas a.on{background:linear-gradient(90deg,#ff3d81,#ff8a3d);border-bottom-color:transparent}
+:root[data-era="22"] .pn,:root[data-era="22"] .tc .jg{border-radius:8px;border-color:rgba(139,92,255,.35)}
+:root[data-era="22"] .areas a{text-transform:none;font-family:'Exo 2',sans-serif;font-weight:600;font-size:17px}
+:root[data-era="22"] .areas a.on{box-shadow:inset 0 -2px 0 #8b5cff;border-bottom-color:transparent}
+:root[data-era="24"] .pn,:root[data-era="24"] .tc .jg{border-radius:18px;border:0}
+:root[data-era="24"] .areas a{text-transform:none;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px}
+:root[data-era="24"] .areas a.on{background:#c6ff3d;color:#0b0d0c;border-bottom-color:transparent;border-radius:999px;margin:12px 4px}
+:root[data-era="24"] .areas a i{background:#0b0d0c;color:#c6ff3d}
 </style>
 </head>
 <body>
@@ -560,7 +659,7 @@ body.livro-on #livro{display:block;background:#fff;color:#151515;max-width:860px
 <aside class="side">
   <div class="brand"><img class="cr" id="b-crest" alt="" hidden><div><b>Carreira</b><small id="b-jogo">FIFA 17 · PC</small></div></div>
   <nav aria-label="Seções"><a href="#painel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/></svg>Painel</a><a href="#elenco"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>Elenco</a><a href="#treino"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treino</a><a href="#noticias"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>Notícias</a><a href="#social"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg>Rede social</a><a href="#coletiva"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>Coletiva</a><a href="#scouting"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>Scouting</a><a href="#clube"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Clube</a><a href="#trofeus"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 21h8M9 17h6"/></svg>Troféus</a><a href="#diretoria"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-5 8 5v12M9 21v-6h6v6"/></svg>Diretoria</a><a href="#patch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Patch</a><a href="#importar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Importar do jogo</a><a href="#carreira"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-7 8-7s7 2.5 8 7"/></svg>Técnico</a></nav>
-  <div class="topx" id="topx"></div>
+  <div class="areas" id="areas" role="navigation" aria-label="Áreas"></div><div class="topx" id="topx"></div>
   <div class="savebox" id="b-save">Nenhum save carregado ainda.</div>
 </aside>
 <div class="content">
@@ -845,7 +944,7 @@ body.livro-on #livro{display:block;background:#fff;color:#151515;max-width:860px
       <div class="card stack" id="i-savecard">
         <h2>1. Save da carreira</h2>
         <p>Escolha o arquivo do save. O app só lê o arquivo, nunca muda nada nele.</p>
-        <p class="note">Fica em <code id="i-dir">Documentos\FIFA 17\settings</code>: escolha o arquivo mais recente que começa com <code>Career</code> (os que terminam em A são os salvamentos automáticos).</p>
+        <p class="note">Fica em <code id="i-dir">Documentos\FIFA 17\settings</code>: escolha o arquivo mais recente que começa com <code id="i-pre">Career</code>.</p>
         <div class="drop"><label for="f-save">Arquivo do save</label><input id="f-save" type="file"></div>
         <div id="i-save" class="stack"></div>
       </div>
@@ -1228,9 +1327,18 @@ async function importSave(buf,auto){
   afterSave(prevDate).catch(console.error);
   return {r,nNew,prevDate};
 }
+document.addEventListener('submit',async e=>{if(e.target.id!=='a-dir')return;e.preventDefault();const v=$('a-dir-v').value.trim().replace(/^"|"$/g,'').replace(/[\\/]+$/,'');if(!v)return;
+  const ok=await DK?.fs?.exists?.(v).catch(()=>false);if(ok===false){toast('Essa pasta não existe.');return}
+  S.career.fifaDir=v;S.career.lastSaveM=0;await saveDoc('career');toast('Pasta do save trocada.');rAuto();pollSave().catch(()=>{})});
+document.addEventListener('click',async e=>{if(e.target.id!=='a-dir-p')return;delete S.career.fifaDir;S.career.lastSaveM=0;await saveDoc('career');rAuto();pollSave().catch(()=>{})});
 $('f-save').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   $('i-save').innerHTML='<p>Lendo o save…</p>';
+  if(isFC()||/^CmMgrC/i.test(f.name)){
+    const b=new Uint8Array(await f.slice(0,120).arrayBuffer());const fb=String.fromCharCode(...b.subarray(0,8))==='FBCHUNKS';let lb='';{let z=18;while(z<120&&b[z])z++;lb=new TextDecoder().decode(b.subarray(18,z))}
+    if(!fb){$('i-save').innerHTML='<p style="color:var(--red)">Esse arquivo não é um save do jogo.</p>';e.target.value='';return}
+    S.career.lastSaveM=f.lastModified||Date.now();await saveDoc('career');
+    $('i-save').innerHTML=`<p><b>Save do ${esc(jogo())} reconhecido</b>${lb?' · '+esc(lb):''}.</p><p class="note">Nos EA FC o app ainda não lê o elenco de dentro do save (o formato é diferente do FIFA 17). Ele usa o save para saber quando você salvou e puxa resultado, tabela e elenco pelos prints. Mande os prints no item 2.</p>`;e.target.value='';return}
   try{
     const x=await importSave(await f.arrayBuffer(),false);
     if(!x){$('i-save').innerHTML='';e.target.value='';return}
@@ -2153,7 +2261,7 @@ function rJogo(){
   const ok=lerSave();
   $('g-info').innerHTML=ok?'O app lê o save deste jogo: elenco, notícias, transferências e banco de jogadores para o scouting.':`O save do ${esc(jogo())} não é lido pelo app. Ele acompanha a carreira pelos <b>prints</b>: resultado, elenco, tabela e data. No modo automático, cada vez que o jogo salva, ele procura o placar na tela. O scouting usa a IA com jogadores reais, sem o banco do jogo.`;
   $('g-form').hidden=ok||!!S.game;$('i-savecard').hidden=!ok;
-  $('i-dir').textContent=`Documentos\\${jogoPasta()}\\settings`;
+  $('i-dir').textContent=isFC()?`AppData\\Local\\${jogoPasta()}\\settings`:`Documentos\\${jogoPasta()}\\settings`;{const q=$('i-pre');if(q)q.textContent=savePre()}
   if(!$('g-temp').value)$('g-temp').value=tempIni();
   if(!$('g-data').value)$('g-data').value=`${2000+jogoNum()-1}-07-01`;
 }
@@ -2251,7 +2359,9 @@ while($true){
 }`;
 let HOME='';
 const P_=(...a)=>a.join('\\');
-const fifaDir=()=>S.career.fifaDir||P_(HOME,'Documents',jogoPasta(),'settings');
+const fifaDirPadrao=()=>isFC()?P_(HOME,'AppData','Local',jogoPasta(),'settings'):P_(HOME,'Documents',jogoPasta(),'settings');
+const fifaDir=()=>S.career.fifaDir||fifaDirPadrao();
+const saveRx=()=>isFC()?/^CmMgrC/i:/^Career/i;const savePre=()=>isFC()?'CmMgrC':'Career';
 const facesDir=()=>S.career.facesDir||P_(HOME,'Downloads','heads','png');
 const capDir=()=>S.career.capDir||P_(HOME,'Videos','Captures');
 const workDir=()=>P_(HOME,'FIFA17Carreira');
@@ -2293,8 +2403,8 @@ let saveBusy=false;
 async function pollSave(){
   if(saveBusy)return;saveBusy=true;
   try{
-    const dir=fifaDir();const ents=(await DK.fs.readdir(dir)).filter(e=>e.isFile&&/^Career/i.test(e.name));
-    if(!ents.length){AUTO.saveMsg=`Nenhum save "Career…" em ${dir}`;rAuto();return}
+    const dir=fifaDir();AUTO.saveMsg='';const ents=(await DK.fs.readdir(dir).catch(e=>{AUTO.saveMsg='A pasta não existe. Confira o caminho abaixo.';rAuto();throw e})).filter(e=>e.isFile&&saveRx().test(e.name));
+    if(!ents.length){AUTO.saveMsg=`Nenhum save "${savePre()}…" nessa pasta.`;rAuto();return}
     let best=null;for(const e of ents){const st=await DK.fs.stat(P_(dir,e.name));if(!best||st.mtimeMs>best.m)best={n:e.name,m:st.mtimeMs,z:st.size}}
     AUTO.saveMsg=`Save mais novo: ${best.n}`;rAuto();
     if(best.m<=(S.career.lastSaveM||0))return;
@@ -2343,13 +2453,13 @@ async function pollCaptures(){
     if(novos.length)render();
   }finally{capBusy=false}
 }
-function rAuto(){
+function rAuto(){if(document.activeElement?.id==='a-dir-v')return;
   const el=$('i-autoapp');if(!el)return;
   let h='';
   if(AUTO.install==='app'){
     if(AUTO.perm!=='granted')h=`<p>Para ler o save, a pasta de prints e a tela do jogo sozinho, o app precisa de acesso aos seus arquivos.</p><button class="pri" id="a-perm">Ativar modo automático</button>${AUTO.perm==='denied'?'<p class="note">Você recusou antes. O botão abre as permissões do app.</p>':''}`;
     else h=`<div class="row sp"><b style="color:var(--ok)">${AUTO.run?'Modo automático ligado':'Modo automático desligado'}</b><button class="ghost" id="a-tog">${AUTO.run?'Desligar':'Ligar'}</button></div>
-<ul style="margin:0;padding-left:20px"><li><b>Save:</b> confere <code>${esc(fifaDir())}</code> a cada 12 s. ${esc(AUTO.saveMsg||'')}</li><li><b>Placar sozinho:</b> enquanto o ${esc(jogo())} está aberto, guarda uma imagem da tela a cada 4 s (só as dos últimos 3 minutos). Quando o jogo salva depois da partida, a IA procura a tela de fim de jogo nelas.</li><li><b>Tecla Ctrl+Shift+F:</b> tira o print na hora e lê.</li><li><b>Win+Alt+PrtScn:</b> os prints do Windows em <code>${esc(capDir())}</code> são lidos sozinhos.</li></ul>
+<ul style="margin:0;padding-left:20px"><li><b>Save:</b> confere <code>${esc(fifaDir())}</code> a cada 12 s (arquivos que começam com <code>${savePre()}</code>). ${esc(AUTO.saveMsg||'')}<form id="a-dir" class="row" style="gap:6px;flex-wrap:nowrap;margin:6px 0 2px"><input id="a-dir-v" value="${esc(fifaDir())}" aria-label="Pasta do save" style="flex:1"><button class="ghost">Usar esta pasta</button>${S.career.fifaDir?'<button class="ghost" type="button" id="a-dir-p">Voltar ao padrão</button>':''}</form></li><li><b>Placar sozinho:</b> enquanto o ${esc(jogo())} está aberto, guarda uma imagem da tela a cada 4 s (só as dos últimos 3 minutos). Quando o jogo salva depois da partida, a IA procura a tela de fim de jogo nelas.</li><li><b>Tecla Ctrl+Shift+F:</b> tira o print na hora e lê.</li><li><b>Win+Alt+PrtScn:</b> os prints do Windows em <code>${esc(capDir())}</code> são lidos sozinhos.</li></ul>
 <p class="note">Deixe o FIFA em modo janela ou janela sem bordas: em tela cheia exclusiva o Windows pode capturar só preto. O app nunca altera o save nem os arquivos do jogo.</p>
 ${AUTO.log.length?`<details open><summary>Últimos eventos</summary><ul class="note" style="margin:4px 0 0;padding-left:18px">${AUTO.log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`;
   }else if(AUTO.install==='available')h=`<p>Instale este app no seu PC para ele ler o save, os prints e a tela do FIFA sozinho, sem você escolher arquivo nenhum.</p><button class="pri" id="a-inst">Instalar como app do PC</button>`;
@@ -2514,16 +2624,13 @@ function central(full){
 }
 function rInicio(){
   const box=$('in-box');if(!box)return;
-  $('topx').innerHTML=S.game?`<select id="ui-era" aria-label="Visual">${[['0','Visual automático'],...Object.entries(ERA_NOME)].map(([k,n])=>`<option value="${k}" ${String(+S.career.uiEra||0)===k?'selected':''}>${k==='0'?'Visual auto · '+ERA_NOME[eraAuto()]:n}</option>`).join('')}</select><span class="lbl">Versão</span>${[1,2,3].map(v=>`<button class="uv ${uiv()===v?'on':''}" data-uiv="${v}" title="Versão ${v}">${v}</button>`).join('')}<button class="uv w" data-compacto title="Modo compacto (K)">${document.body.classList.contains('compacto')?'Normal':'Compacto'}</button><a class="uv w" href="#importar" title="Ajustes">⚙</a>`:'';
+  $('topx').innerHTML=S.game?`<span>${esc(S.game.tecnico||S.career.tecnico||'')}</span><b>${gDate()?fdate(gDate()):esc(season())}</b>`:'';
   if(!S.game){box.className='inicio';box.innerHTML=`<div class="empty stack"><h2 style="color:var(--ink)">Comece pelo save do seu jogo</h2><p>O app lê o arquivo da sua carreira (elenco, notícias do jogo, transferências) e os prints das telas. Depois a IA escreve a história em cima disso.</p><p><button class="pri" data-go="importar">Importar do jogo</button></p></div>`;return}
-  const v=uiv();box.className='inicio v'+v;
-  const me=crestOf(myTid());
-  const top=`<div class="in-top">${crestImg(me,54)}<div><small>${esc(S.game.clube?.liga||'')} · ${esc(season())}</small><h1>${esc(club())}</h1><small>${esc(S.game.tecnico||S.career.tecnico||'')} ${gDate()?'· '+fdate(gDate()):''}</small></div></div>`;
-  box.innerHTML=`${top}<div class="b-menu" role="navigation" aria-label="Áreas">${blocoMenu()}</div><div class="b-jogo">${jogoBox()}</div><div class="b-cal">${calStrip()}</div><div class="b-central">${central(v===2)}</div><div class="b-tiles">${tiles()}</div><div class="b-tick">${ticker()}</div>`;
+  box.className='inicio tc';
+  box.innerHTML=`<div class="b-jogo">${heroJogo()}</div><div class="b-central">${centralTc()}</div><div class="b-tiles">${tiles()}</div><div class="b-tick">${ticker()}</div><div class="b-dir">${colDir()}</div>`;
   $('mv-box').innerHTML=central(true);
 }
-function toggleCompact(){const on=!document.body.classList.contains('compacto');document.body.classList.toggle('compacto',on);try{localStorage.setItem('ui-compacto',on?'1':'')}catch(e){}if(on)location.hash='inicio';render()}
-try{if(localStorage.getItem('ui-compacto'))document.body.classList.add('compacto')}catch(e){}
+try{localStorage.removeItem('ui-compacto')}catch(e){}
 
 /* tela de fim de jogo */
 function fimDeJogo(m){
@@ -2555,11 +2662,86 @@ addEventListener('keydown',e=>{
   else if(k==='escape')location.hash='inicio';
   else if(k==='r'&&S.game)location.hash='importar';
   else if(k==='m'){const m=naoLidas()[0];if(m)openMsg(m.id);else toast('Nenhuma mensagem nova.')}
-  else if(k==='k'&&S.game)toggleCompact();
   else return;e.preventDefault();
 });
 $('ct-box').appendChild($('e-contr'));
-document.querySelector('.keys').innerHTML=`<span><kbd>1–6</kbd>Áreas</span><span><kbd>Q</kbd><kbd>E</kbd>Trocar aba</span><span><kbd>Esc</kbd>Início</span><span><kbd>R</kbd>Registrar resultado</span><span><kbd>M</kbd>Próxima mensagem</span><span><kbd>K</kbd>Compacto</span><span class="r">App de fã, sem ligação com a EA. Clubes, dirigentes, jornalistas e veículos reais; falas fictícias.</span>`;
+
+/* ---------- tela cheia: abas no topo, estádio real, coluna da direita ---------- */
+function rKeys(){
+  const k=document.querySelector('.keys');if(!k)return;
+  const era=S.game?`<select id="ui-era" aria-label="Visual">${[['0','Visual automático · '+ERA_NOME[eraAuto()]],...Object.entries(ERA_NOME)].map(([v,n])=>`<option value="${v}" ${String(+S.career.uiEra||0)===v?'selected':''}>${n}</option>`).join('')}</select>`:'';
+  const au=typeof AUTO!=='undefined'&&AUTO.run;
+  k.innerHTML=`<span><kbd>1–6</kbd>áreas</span><span><kbd>Q</kbd><kbd>E</kbd>trocar aba</span><span><kbd>Esc</kbd>início</span><span><kbd>R</kbd>registrar resultado</span><span><kbd>M</kbd>próxima mensagem</span><span class="r">${au?'<span class="on">● Modo automático ligado</span>':'<span>○ Modo automático desligado</span>'}${era}<span title="App de fã, sem ligação com a EA. Clubes, dirigentes, jornalistas e veículos reais; falas fictícias.">App de fã · sem ligação com a EA</span></span>`;
+}
+function rAreas(v){
+  const el=$('areas');if(!el)return;
+  const M=naoLidas(),cnt=k=>k==='central'?M.length:M.filter(m=>({time:['Treino','Vestiário'],midia:['Coletiva','TV','YouTube'],mercado:['Scouting','Contrato'],escritorio:['Diretoria','Proposta','Calendário']}[k]||[]).includes(m.tipo)).length;
+  const A=areaOf(v),cur=v==='inicio'?'inicio':A?.k;
+  el.innerHTML=`<a href="#inicio" class="${cur==='inicio'?'on':''}">Início</a>`+AREAS.filter(a=>a.k!=='ajustes').map(a=>{const n=cnt(a.k);return `<a href="#${a.tabs[0][0]}" class="${cur===a.k?'on':''}">${a.n}${n?`<i>${n}</i>`:''}</a>`}).join('')+`<a href="#importar" class="aj ${cur==='ajustes'?'on':''}" title="Ajustes (6)" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>`;
+}
+function rBrand(){const b=document.querySelector('.brand b');if(b)b.textContent=S.game?club():'Carreira';
+  const sm=$('b-jogo');if(sm&&S.game)sm.textContent=[S.game.clube?.liga,season()].filter(Boolean).join(' · ')||jogo()}
+{const _nf=navFor;navFor=function(v){_nf(v);rAreas(v);rKeys();rBrand();
+  const c=document.querySelector('.content');if(c&&navFor.last!==v)c.scrollTop=0;navFor.last=v;contornoTopo()}}
+{const _r=render;render=function(){_r();try{rAreas(curView());rKeys();rBrand();contornoTopo()}catch(e){console.error(e)}}}
+
+/* contorno no escudo quando ele some na cor da faixa */
+function corMediaImg(img){try{const c=document.createElement('canvas');c.width=c.height=32;const k=c.getContext('2d');k.drawImage(img,0,0,32,32);const d=k.getImageData(0,0,32,32).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const M=Math.max(d[i],d[i+1],d[i+2]),m=Math.min(d[i],d[i+1],d[i+2]);if(M-m<40&&M>200)continue;r+=d[i];g+=d[i+1];b+=d[i+2];n++}return n?[r/n,g/n,b/n]:null}catch(e){return null}}
+function corCss(v){const e=document.createElement('i');e.style.color=v;document.body.appendChild(e);const m=getComputedStyle(e).color.match(/\d+(\.\d+)?/g);e.remove();return m?m.slice(0,3).map(Number):null}
+function contornoTopo(){
+  const img=$('b-crest');if(!img||img.hidden||!img.src)return;
+  const go=()=>{const m=corMediaImg(img),f=corCss(getComputedStyle(document.documentElement).getPropertyValue('--g').trim()||'#000');if(!m||!f)return;img.classList.toggle('contorno',Math.hypot(m[0]-f[0],m[1]-f[1],m[2]-f[2])<140)};
+  if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true});
+}
+
+/* foto real do estádio (Wikidata + Wikimedia Commons), guardada na carreira */
+const EST_P={};
+function estadioDe(nome){
+  const k=norm(nome);if(!k)return null;const E=S.career.estadios||(S.career.estadios={});
+  if(E[k]!==undefined)return E[k];if(EST_P[k])return null;EST_P[k]=1;
+  buscaEstadio(nome).then(r=>{E[k]=r||0;saveLater();render()}).catch(()=>{EST_P[k]=2});
+  return null;
+}
+async function buscaEstadio(nome){
+  const q=`SELECT ?ord ?venueLabel ?img ?ini ?fim WHERE { SERVICE wikibase:mwapi { bd:serviceParam wikibase:endpoint "www.wikidata.org"; wikibase:api "EntitySearch"; mwapi:search ${JSON.stringify(String(nome))}; mwapi:language "en". ?club wikibase:apiOutputItem mwapi:item. ?ord wikibase:apiOrdinal true. } ?club wdt:P31 wd:Q476028; p:P115 ?st. ?st ps:P115 ?venue. ?venue wdt:P18 ?img. OPTIONAL{?st pq:P580 ?ini} OPTIONAL{?st pq:P582 ?fim} SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } ORDER BY ?ord LIMIT 12`;
+  const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{headers:{Accept:'application/sparql-results+json'}});
+  if(!r.ok)throw new Error('wd '+r.status);
+  const B=(await r.json()).results.bindings;if(!B.length)return 0;
+  const o=+B[0].ord.value,ano=anoReal(),L=B.filter(b=>+b.ord.value===o);
+  const y=b=>b?+String(b.value).slice(0,4):null;
+  const v=L.find(b=>(y(b.ini)??0)<=ano&&(y(b.fim)??9999)>=ano)||L.find(b=>!b.fim)||L[0];
+  const arq=decodeURIComponent(v.img.value.split('/Special:FilePath/')[1]||'');if(!arq)return 0;
+  let url=v.img.value.replace(/^http:/,'https:')+'?width=1600',cred='Wikimedia Commons',pag='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(arq.replace(/ /g,'_'));
+  try{const c=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1600&titles='+encodeURIComponent('File:'+arq));const p=Object.values((await c.json()).query.pages)[0].imageinfo[0],m=p.extmetadata||{};
+    if(p.thumburl)url=p.thumburl;const au=(m.Artist?.value||'').replace(/<[^>]+>/g,'').trim().slice(0,50),li=(m.LicenseShortName?.value||'').trim();cred=[au,'Wikimedia Commons',li].filter(Boolean).join(' · ');if(p.descriptionurl)pag=p.descriptionurl}catch(e){}
+  return {nome:v.venueLabel?.value||'',url,cred,pag};
+}
+function heroJogo(){
+  const n=proximos(1)[0],casa=!n||n.mando!=='Fora',e=estadioDe(casa?club():n.adv);
+  const foto=e&&e.url?e.url:(PHC[phKey('estadio')]||'');if(!PHC[phKey('estadio')])phLoad('estadio');
+  let h=jogoBox();
+  if(e&&e.nome&&n&&!h.includes('class="tag"'))h=h.replace(/(<span class="lbl">[^]*?)(<\/span>)/,`$1 · ${esc(e.nome)}$2`);
+  const cr=e&&e.url?`<a class="cred" href="${esc(e.pag)}" target="_blank" rel="noopener" title="Foto do estádio">Foto: ${esc(e.cred)}</a>`:'';
+  const fu=String(foto).replace(/['"()\\\s<>]/g,encodeURIComponent);
+  return h.replace('<div class="jg ',`<div style="--foto:url('${fu}')" class="jg `).replace(/<\/div>\s*$/,cr+'</div>');
+}
+function centralTc(){
+  const M=msgs(),nl=M.filter(m=>m.n).length;
+  return `<div class="central"><div class="pn-h"><h3>Central${nl?` · ${nl} nova${nl>1?'s':''}`:''}</h3><a href="#mensagens">Ver todas</a></div><div class="mlist">${M.slice(0,40).map(m=>msgRow(m,false)).join('')||'<p class="note" style="padding:10px 14px">Nada novo por enquanto.</p>'}</div></div>`;
+}
+function colDir(){
+  const T=S.tabela?.linhas||[],me=T.find(l=>isMe(l.time));
+  let rows='';
+  if(T.length){const p=me?T.indexOf(me):0,ini=Math.max(0,Math.min(p-3,T.length-7));rows=T.slice(ini,ini+7).map(l=>`<tr class="${l===me?'me':''}"><td class="p">${l.pos||''}</td><td><span class="t">${crestImg(crestByName(l.time),20)}${esc(l.time)}</span></td><td class="n">${l.j}</td><td class="pt">${l.pts}</td></tr>`).join('')}
+  const tab=`<div class="pn"><div class="pn-h"><h3>${esc(S.tabela?.comp||S.game.clube?.liga||'Tabela')}</h3><a href="#importar">${T.length?'Atualizar':'Mandar print'}</a></div>${T.length?`<table class="tb">${rows}</table>`:'<p class="note" style="padding:10px 14px;margin:0">A tabela aparece quando você manda o print da classificação (ou com o modo automático).</p>'}</div>`;
+  const P=proximos(5).slice(1);
+  const prox=P.length?`<div class="pn"><div class="pn-h"><h3>Próximos jogos</h3></div>${P.map(j=>`<button class="pj" data-jogo="${esc(j.adv)}">${crestImg(crestByName(j.adv),22)||'<span style="width:22px"></span>'}<span>${esc(j.adv)}<br><small>${esc(j.comp||'')}</small></span><small>${j.data?fdate(j.data).replace(/\/\d{4}$/,''):''} · ${j.mando==='Casa'?'C':'F'}</small></button>`).join('')}</div>`:'';
+  const ms=sorted('matches').filter(m=>!m.temporada||m.temporada===season()).slice(0,5).reverse(),D=dirScore();
+  const forma=`<div class="pn"><div class="pn-h"><h3>Forma e diretoria</h3><a href="#diretoria">Diretoria</a></div><div class="forma">${[...ms.map(m=>`<span class="${resOf(m)}" title="${esc(m.adv)} ${m.gp}x${m.gc}">${resOf(m)}</span>`),...Array(5-ms.length).fill('<span class="x">–</span>')].join('')}</div><div class="cf">Confiança da diretoria · ${D.total}%<div class="bar"><i style="width:${D.total}%"></i></div></div></div>`;
+  const N=sorted('news').slice(0,10);
+  const nw=`<div class="pn cresce"><div class="pn-h"><h3>Notícias</h3><a href="#noticias">Ver todas</a></div><div class="sc">${N.map(n=>`<a class="nw" href="#noticias">${phImg(photoFor(n),48)}<span><b>${esc(n.titulo)}</b><small>${esc(n.veiculo||'')}${n.t?' · '+ago(n.t):''}</small></span></a>`).join('')||'<p class="note" style="padding:10px 14px;margin:0">As notícias aparecem depois dos jogos e das coletivas.</p>'}</div></div>`;
+  return tab+prox+forma+nw;
+}
 
 /* ---------- épocas: ano real, redes, tom ---------- */
 function redes(a=anoReal()){return a>=2023?['X','Instagram','TikTok']:a>=2020?['Twitter','Instagram','TikTok']:a>=2015?['Twitter','Instagram','Facebook']:['Twitter','Facebook','Instagram']}
@@ -2694,7 +2876,7 @@ function rLinha(){
 
 /* ---------- vinheta e tela de carregamento ---------- */
 function dicas(){
-  const D=['Aperte M para abrir a próxima mensagem da central.','Q e E trocam de aba dentro de cada área, como LB e RB no controle.','Mande o print do resultado logo depois do jogo: a coletiva e a repercussão saem na hora.','Aperte K para o modo compacto e deixe o app ao lado do FIFA.','Mensagens com prazo são decididas por você se o prazo passar.'];
+  const D=['Aperte M para abrir a próxima mensagem da central.','Q e E trocam de aba dentro de cada área, como LB e RB no controle.','Mande o print do resultado logo depois do jogo: a coletiva e a repercussão saem na hora.','Aperte 1 a 6 para trocar de área e Esc para voltar ao início.','Mensagens com prazo são decididas por você se o prazo passar.'];
   const I=clubeInfo();if(I){if(I.fundacao)D.push(`O ${club()} foi fundado em ${I.fundacao}.`);if(I.estadio)D.push(`Casa do ${club()}: ${I.estadio}${I.capacidade?', para cerca de '+I.capacidade+' pessoas':''}.`);for(const r of(I.rivais||[]).slice(0,2))if(r.classico)D.push(`${r.classico}: ${club()} x ${r.nome}${r.jogos?', cerca de '+r.jogos+' jogos na história':''}.`);if(I.apelidos?.[0])D.push(`Apelido do clube: ${I.apelidos[0]}.`)}
   return D;
 }

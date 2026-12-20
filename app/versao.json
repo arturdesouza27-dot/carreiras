@@ -1,16 +1,16 @@
 {
- "versao": 36,
- "notas": "correção do atalho Ctrl+Shift+F depois de recarregar",
+ "versao": 37,
+ "notas": "Tela cheia com abas no topo, foto real do estádio, coluna com tabela e notícias, sem modo compacto; pasta do save dos EA FC",
  "arquivos": {
-  "index.html": "5424092fa12e08fc4d6b8d3e495d9e9bb169a7b8d0eb9e807b59584f56b81e15",
+  "index.html": "261bdcf9493048123fe351ec699efa0689ba6b336ceb415107fe3554c3b272e4",
   "nativo.js": "58b23c293dac07fcec261e86e57e26a6b27ab4476ef7e42bbcc0f71bdf1b3082",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "d3ed5a8ae000cdfda685fa506842c6fd1efe2b4a21a6a85d5bb9cc9d3249ab76",
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
  },
  "exe": {
-  "versao": 4,
+  "versao": 5,
   "arquivo": "programa/Carreira FIFA.exe",
-  "sha256": "ca192e29dffbe4e4cd3655cf796f8449f7a25e09285df2e091f9c835541b40ef"
+  "sha256": "053a5142d80b9a8001357cec685eafa6caf424427d864c1835a85a882c31e0f5"
  }
 }

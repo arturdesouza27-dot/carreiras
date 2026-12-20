@@ -60,6 +60,14 @@ static class Embutido
 
 class JanelaApp : Form
 {
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int val, int size);
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        try { int um = 1; if (DwmSetWindowAttribute(Handle, 20, ref um, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref um, 4); } catch { } // barra de título escura
+    }
+
     WebView2 wv;
 
     public JanelaApp()
