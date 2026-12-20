@@ -1,6 +1,6 @@
 {
- "versao": 35,
- "notas": "janela própria do programa e narrador com vozes naturais",
+ "versao": 36,
+ "notas": "correção do atalho Ctrl+Shift+F depois de recarregar",
  "arquivos": {
   "index.html": "5424092fa12e08fc4d6b8d3e495d9e9bb169a7b8d0eb9e807b59584f56b81e15",
   "nativo.js": "58b23c293dac07fcec261e86e57e26a6b27ab4476ef7e42bbcc0f71bdf1b3082",
@@ -9,8 +9,8 @@
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
  },
  "exe": {
-  "versao": 3,
+  "versao": 4,
   "arquivo": "programa/Carreira FIFA.exe",
-  "sha256": "19635c0280ae30e223d75219c9ce9053a27b599994c5d18461d3ede64b632bf6"
+  "sha256": "ca192e29dffbe4e4cd3655cf796f8449f7a25e09285df2e091f9c835541b40ef"
  }
 }

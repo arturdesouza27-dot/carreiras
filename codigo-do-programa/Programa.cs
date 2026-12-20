@@ -19,11 +19,11 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Carreira FIFA")]
 [assembly: System.Reflection.AssemblyProduct("Carreira FIFA")]
-[assembly: System.Reflection.AssemblyVersion("3.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("4.0.0.0")]
 
 static class Programa
 {
-    public const int VERSAO_EXE = 3;
+    public const int VERSAO_EXE = 4;
     // Endereço da pasta pública com versao.json e os arquivos do app. Vazio = sem atualização.
     public static string UPDATE_URL = "https://raw.githubusercontent.com/arturdesouza27-dot/carreiras/main/app";
 
@@ -282,6 +282,8 @@ class Ui : Form
             }
         }
         if (key == Keys.None) return false;
+        // a página recarregou e pediu o mesmo atalho: ele já é nosso
+        if (nomeAtalho.ContainsValue(accel)) return true;
         int id = prox++;
         bool ok = RegisterHotKey(Handle, id, mod | 0x4000, (uint)key);
         if (ok) { atalhos.Add(id); nomeAtalho[id] = accel; }
