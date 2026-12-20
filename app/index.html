@@ -4981,7 +4981,85 @@ document.addEventListener('click',async e=>{if(e.target.id!=='wdn-go')return;e.t
   h.insertAdjacentHTML('afterend',`<p class="note" style="margin:2px 0 0">${src==='wd'?`Nome achado na <a href="https://www.wikidata.org/wiki/${esc(S.names.byId[id].wd||'')}" target="_blank" rel="noopener">Wikidata</a> pela data de nascimento. `:''}<button class="ghost" id="pf-nome" data-id="${esc(id)}" style="min-height:30px;padding:0 10px;font-size:14px">${fichaInfo(id).nome?'Corrigir nome':'Dar nome'}</button></p>`)}catch(e){console.error(e)}}}
 document.addEventListener('click',async e=>{if(e.target.id!=='pf-nome')return;const id=e.target.dataset.id,I=fichaInfo(id);const n=await dialog('Nome do jogador','Escreva como aparece no jogo.',{input:I.nome||''});if(!n)return;S.names.byId[id]={n,src:'manual'};const pp=pool.find(q=>q.id===+id);if(pp)pp.nome=n;await saveDoc('names');PED=null;abrirFicha(id);render()});
 
-window.__t45={wdn:()=>WDN,alvM:()=>alvosMercado(),nwd:a=>nomesWD(a,false),pool:()=>pool,nb:id=>nameById(id),PN:()=>PN,ocr:b=>readShotOCR(b),txt:(k,c)=>txtPadrao(k,c),ctx:p=>ctxPadrao(p),exp:()=>exportaCarreira(),imp:f=>importaCarreira(f)};
+/* v48 */
+/* ===================== v48: ficha de qualquer clube pela Wikidata (técnico, presidente, estádio, títulos, clássicos) ===================== */
+const DERBY_T='wd:Q3246109 wd:Q13406554 wd:Q40434727 wd:Q63981919 wd:Q116597750';
+const curtoClube=n=>str(n).replace(/\b(Football Club|Futbol Club|Fútbol Club|Club de Fútbol|Club de Futbol|Associazione Calcio|Futebol Clube|Sport Club|Calcio)\b/gi,'').replace(/\b(A\.?F\.?C|F\.?C|C\.?F|S\.?C)\.?(?=\s|$)/g,'').replace(/\s+/g,' ').trim()||str(n);
+const anoDe=(d,l)=>{const a=str(d).match(/^(\d{4})/);if(a&&!/^\d{4}-01-01/.test(d))return +a[1];const m=str(l).match(/(\d{4})\s*[–\/-]\s*(\d{2,4})/);if(m){const b=m[2].length===2?Math.floor(+m[1]/100)*100+ +m[2]:+m[2];return b<+m[1]?b+100:b}const s=str(l).match(/\b(1[89]\d\d|20\d\d)\b/);return s?+s[1]:(a?+a[1]:0)};
+const anoSeason=()=>{const m=str(seasonReal()).match(/(\d{4})/);return m?+m[1]:new Date().getFullYear()};
+async function achaClubeQ(nome){
+  const tenta=async q=>{const s=await fetch(`${WD}?action=wbsearchentities&search=${encodeURIComponent(q)}&language=en&type=item&limit=10&format=json&origin=*`).then(r=>r.json());
+    return (s.search||[]).find(x=>/football|soccer|fútbol|futbol|calcio|fußball/i.test(x.description||'')&&!/women|femen|femin|reserve|youth|under-|U\d\d|\bB team|season|history|vs\b|match|derby|player|stadium|academy/i.test((x.description||'')+' '+(x.label||'')))};
+  return (await tenta(nome))||(await tenta(curtoClube(nome)))||(await tenta(curtoClube(nome).replace(/^(RC|RCD|CD|UD|SD|CA|AC|AS|SS|US|SV|VfB|VfL|TSG|1\. ?FC)\s+/i,'')));
+}
+async function clubeWD(nome){
+  const hit=await achaClubeQ(nome);if(!hit)return null;const q=hit.id,ano=anoSeason(),ref=`${ano}-09-01`;
+  const L='SERVICE wikibase:label { bd:serviceParam wikibase:language "pt,es,en". }';
+  const [A,P,T,D]=await Promise.all([
+    wdPost(`SELECT ?of ?fund ?estLabel ?cap ?cidLabel ?paisLabel ?apel ?corLabel WHERE { BIND(wd:${q} AS ?c) OPTIONAL{?c wdt:P1448 ?of} OPTIONAL{?c wdt:P571 ?fund} OPTIONAL{?c wdt:P115 ?est . OPTIONAL{?est wdt:P1083 ?cap}} OPTIONAL{?c wdt:P159 ?cid} OPTIONAL{?c wdt:P17 ?pais} OPTIONAL{?c wdt:P1449 ?apel} OPTIONAL{?c wdt:P6364 ?cor} ${L} }`),
+    wdPost(`SELECT ?r ?xLabel ?ini ?fim WHERE { { wd:${q} p:P286 ?st . ?st ps:P286 ?x . BIND("t" AS ?r) } UNION { wd:${q} p:P488 ?st . ?st ps:P488 ?x . BIND("p" AS ?r) } OPTIONAL{?st pq:P580 ?ini} OPTIONAL{?st pq:P582 ?fim} ${L} }`),
+    wdPost(`SELECT ?compLabel ?sLabel ?fim ?d WHERE { ?s wdt:P1346 wd:${q} . ?s wdt:P3450 ?comp . OPTIONAL{?s wdt:P582 ?fim} OPTIONAL{?s wdt:P585 ?d} ${L} }`),
+    wdPost(`SELECT DISTINCT ?dLabel ?oLabel ?oEn WHERE { VALUES ?t { ${DERBY_T} } ?d wdt:P31 ?t . ?d wdt:P1923 wd:${q} . ?d wdt:P1923 ?o . FILTER(?o!=wd:${q}) OPTIONAL{?o rdfs:label ?oEn . FILTER(LANG(?oEn)="en")} ${L} }`)
+  ]);
+  const uni=k=>[...new Set(A.map(b=>b[k]?.value).filter(Boolean))];
+  const est=uni('estLabel'),cap=Math.max(0,...A.map(b=>+b.cap?.value||0));
+  const quem=r=>{const L=P.filter(b=>b.r.value===r).map(b=>({n:b.xLabel.value,ini:str(b.ini?.value).slice(0,10),fim:str(b.fim?.value).slice(0,10)})).filter(x=>!/^Q\d+$/.test(x.n));
+    const no=L.find(x=>(!x.ini||x.ini<=ref)&&(!x.fim||x.fim>=ref));if(no)return {...no,certo:true};
+    const ant=L.filter(x=>x.ini&&x.ini<=ref).sort((a,b)=>b.ini.localeCompare(a.ini))[0];return ant?{...ant,certo:false}:null};
+  const tit={};for(const b of T){const c=b.compLabel.value;if(/^Q\d+$/.test(c))continue;const y=anoDe(b.fim?.value||b.d?.value,b.sLabel.value);if(!y||y>ano)continue;(tit[c]=tit[c]||new Set()).add(y)}
+  const rv={};for(const b of D){const o=curtoClube(b.oEn?.value||b.oLabel.value);if(/^Q\d+$/.test(o))continue;const cl=/^Q\d+$/.test(b.dLabel.value)?'':b.dLabel.value;if(!rv[o]||(!rv[o].classico&&cl))rv[o]={nome:o,classico:cl}}
+  const t=quem('t'),p=quem('p');
+  return {wd:q,fonte:'wikidata',nome_oficial:uni('of').find(x=>x.length<45&&!/limited|ltd|plc|s\.a\.d|gmbh/i.test(x))||hit.label,apelidos:uni('apel').slice(0,3),fundacao:uni('fund')[0]?.slice(0,4)||'',cidade:uni('cidLabel').filter(x=>!/^Q\d+$/.test(x))[0]||'',pais:uni('paisLabel')[0]||'',regiao:uni('paisLabel')[0]||'',estadio:est.filter(x=>!/^Q\d+$/.test(x))[0]||'',capacidade:cap?cap.toLocaleString('pt-BR'):'',cores:uni('corLabel').filter(x=>!/^Q\d+$/.test(x)).join(', '),
+    tecnico:t?.n||'',tecnicoDesde:t?.ini?.slice(0,4)||'',tecnicoCerto:!!t?.certo,presidente:p?.n||'',
+    titulos:Object.entries(tit).filter(([c,s])=>!Object.entries(tit).some(([c2,s2])=>c2!==c&&c2.startsWith(c+' ')&&[...s2].filter(y=>s.has(y)).length>=s2.size*0.7)).map(([comp,s])=>({comp,anos:[...s].sort((a,b)=>a-b)})),rivais:Object.values(rv).slice(0,6),historia:'',ano};
+}
+const WDC={busy:{}};
+async function clubeWDcache(nome,force){
+  const k=norm(nome);S.career.wdClubes=S.career.wdClubes||{};const c=S.career.wdClubes[k];
+  if(c&&!force&&c.ano===anoSeason())return c;if(WDC.busy[k])return null;WDC.busy[k]=1;
+  try{const r=await clubeWD(nome);if(r){S.career.wdClubes[k]={...r,t:Date.now()};await saveDoc('career')}return r}catch(e){console.error('clube wikidata',e);return null}finally{delete WDC.busy[k]}
+}
+const wdCredito=q=>`<p class="note wd46" style="margin:6px 0 0">Dados da <a href="https://www.wikidata.org/wiki/${esc(q)}" target="_blank" rel="noopener">Wikidata</a> (CC0), sem IA. Pode faltar alguma informação.</p>`;
+// meu clube: sem IA, a ficha vem da Wikidata; com IA, técnico e presidente da Wikidata entram na ficha
+{const _rc=rClube;rClube=function(){
+  const g=S.game,k=norm(club());
+  if(g&&club()){const W=S.career.wdClubes?.[k];
+    if(!W||W.ano!==anoSeason()){if(!WDC.busy[k])clubeWDcache(club()).then(r=>{if(r)render()})}
+    else if((!ai||semIA())&&(!S.career.clubeInfo||S.career.clubeInfo.clube!==k||S.career.clubeInfo.fonte==='wikidata')&&S.career.clubeInfo?.wd!==W.wd+'@'+W.ano){
+      S.career.clubeInfo={...W,rivais:W.rivais.map(r=>({...r,intensidade:'',origem:''})),clube:k,wd:W.wd+'@'+W.ano,wdq:W.wd};}
+  }
+  _rc.apply(this,arguments);
+  try{const W=S.career.wdClubes?.[k],I=clubeInfo(),fi=$('cl-ficha');if(!W||!fi)return;
+    const f=(a,v)=>v?`<div class="row sp" style="border-bottom:1px solid var(--line);padding:6px 0;gap:10px"><span class="lbl">${a}</span><b style="text-align:right">${esc(v)}</b></div>`:'';
+    fi.insertAdjacentHTML('beforeend',f(W.tecnicoCerto?`Técnico em ${seasonReal()}`:'Último técnico registrado',W.tecnico?W.tecnico+(W.tecnicoDesde?` (desde ${W.tecnicoDesde})`:''):'')+f('Presidente',W.presidente)+wdCredito(W.wd));
+    if(I?.fonte==='wikidata'){
+      $('cl-regiao').hidden=true;
+      const tit=(W.titulos||[]).filter(x=>x.anos.length).sort((a,b)=>b.anos.length-a.anos.length);
+      $('cl-hist').hidden=!tit.length;$('cl-hist').innerHTML=tit.length?`<h3>Títulos até ${esc(seasonReal())}</h3><div class="shelf">${tit.slice(0,12).map(x=>trCard(x.comp,x.anos.length,x.anos.length>6?`${x.anos.slice(0,3).join(', ')} … ${x.anos.slice(-2).join(', ')}`:x.anos.join(', '),false,false,`${x.comp}: ${x.anos.join(', ')}`)).join('')}</div>${wdCredito(W.wd)}`:'';
+      $('cl-rivais')?.querySelectorAll('.lbl').forEach(e=>{if(/^Rivalidade\s*$/.test(e.textContent))e.textContent='Clássico'});
+    }
+  }catch(e){console.error(e)}
+}}
+// técnico real: se não houver outro, usa o da Wikidata
+{const _tr=tecRealNome;tecRealNome=function(){const n=_tr.apply(this,arguments);if(n)return n;const W=S.career.wdClubes?.[norm(club())];return W?.tecnicoCerto?W.tecnico:''}}
+// pesquisa de clube: sem IA, o resumo vem da Wikidata
+{const _dh=dossieHTML;dossieHTML=function(t){
+  const k=norm(t),W=S.career.wdClubes?.[k],temD=(S.career.dossies||{})[k];
+  if(!temD&&!(mesmoTime(t,club())&&clubeInfo()&&clubeInfo().fonte!=='wikidata')){
+    if(W){const tit=(W.titulos||[]).filter(x=>x.anos.length).sort((a,b)=>b.anos.length-a.anos.length);
+      const info=[W.fundacao&&`Fundado em ${W.fundacao}`,[W.cidade,W.pais].filter(Boolean).join(', '),W.estadio&&`${W.estadio}${W.capacidade?` (${W.capacidade} lugares)`:''}`,W.cores&&`Cores: ${W.cores}`].filter(Boolean);
+      const pess=[W.tecnico&&`${W.tecnicoCerto?'Técnico em '+seasonReal():'Último técnico registrado'}: ${W.tecnico}`,W.presidente&&`Presidente: ${W.presidente}`].filter(Boolean);
+      return `<div class="card stack" id="pq-dos"><div class="row sp"><h3>${esc(W.nome_oficial||t)}</h3>${!semIA()&&ai?`<button class="ghost" id="pq-dos-b" data-t="${esc(t)}" style="min-height:34px">História pela IA</button>`:''}</div>
+      ${info.length?`<p class="lbl">${info.map(esc).join(' · ')}</p>`:''}${pess.length?`<p>${pess.map(esc).join(' · ')}</p>`:''}
+      ${tit.length?`<h3>Títulos até ${esc(seasonReal())}</h3><div class="shelf">${tit.slice(0,12).map(x=>trCard(x.comp,x.anos.length,x.anos.length>6?`${x.anos.slice(0,3).join(', ')} … ${x.anos.slice(-2).join(', ')}`:x.anos.join(', '),false,false,`${x.comp}: ${x.anos.join(', ')}`)).join('')}</div>`:'<p class="note">A Wikidata não tem a lista de títulos desse clube.</p>'}
+      ${W.rivais.length?`<h3>Clássicos</h3>${W.rivais.map(r=>`<p style="margin:0 0 6px"><b>${esc(r.nome)}</b>${r.classico?` · <span class="lbl">${esc(r.classico)}</span>`:''}</p>`).join('')}`:''}${wdCredito(W.wd)}</div>`}
+    if(!WDC.busy[k])clubeWDcache(t).then(r=>{if(PQ.time.trim()&&norm(PQ.time.trim())===k)pqTime();else if(!r)0});
+    return `<div class="card stack" id="pq-dos"><h3>Títulos, rivais e história</h3><p class="note">${WDC.busy[k]?'Buscando o '+esc(t)+' na Wikidata…':'Não achei o '+esc(t)+' na Wikidata.'}</p></div>`;
+  }
+  return _dh.apply(this,arguments);
+}}
+
+window.__t45={cwd:(n,f)=>clubeWDcache(n,f),wdn:()=>WDN,alvM:()=>alvosMercado(),nwd:a=>nomesWD(a,false),pool:()=>pool,nb:id=>nameById(id),PN:()=>PN,ocr:b=>readShotOCR(b),txt:(k,c)=>txtPadrao(k,c),ctx:p=>ctxPadrao(p),exp:()=>exportaCarreira(),imp:f=>importaCarreira(f)};
 addEventListener('hashchange',route);route();
 window.__app={S,applyShot,fillById,ensureNames,render:()=>render(),saveDoc};
 boot();

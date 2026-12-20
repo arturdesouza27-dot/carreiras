@@ -1,8 +1,8 @@
 {
- "versao": 47,
- "notas": "v47: nomes dos jogadores pela data de nascimento (Wikidata, sem IA) para EA FC e saves sem nomes; corrigir nome na ficha",
+ "versao": 48,
+ "notas": "v48: ficha de qualquer clube pela Wikidata sem IA: tecnico e presidente da temporada, estadio, fundacao, titulos por ano e classicos",
  "arquivos": {
-  "index.html": "4c1ab7372eb9d1bf5746690858d3d9bdedf9fb8b62e6ac748a9a7f8120a8b637",
+  "index.html": "862929f6e61cf682d3619a44db0e540f73984c5e403b8042384caf665c0f55dc",
   "nativo.js": "64b55afe60c24ccf98f47d613f794c3b6a0194a0727b999aa409529a9c0a2d84",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "9700a969f273972b30b89fdb75b33318f485b45917fb97544cd6e7f841003436",
