@@ -943,8 +943,8 @@ body[data-view=inicio] #fab{display:none}
     <div class="grid">
       <div class="card stack" id="i-savecard">
         <h2>1. Save da carreira</h2>
-        <p>Escolha o arquivo do save. O app só lê o arquivo, nunca muda nada nele.</p>
-        <p class="note">Fica em <code id="i-dir">Documentos\FIFA 17\settings</code>: escolha o arquivo mais recente que começa com <code id="i-pre">Career</code>.</p>
+        <p>O modo automático já acha o save sozinho. Se preferir, escolha o arquivo aqui. O app só lê o arquivo, nunca muda nada nele.</p>
+        <p class="note">Fica em <code id="i-dir">Documentos\FIFA 17\settings</code>: o save de carreira fica assim: <span id="i-pre">arquivos que começam com Career</span>. Escolha o mais recente.</p>
         <div class="drop"><label for="f-save">Arquivo do save</label><input id="f-save" type="file"></div>
         <div id="i-save" class="stack"></div>
       </div>
@@ -1340,14 +1340,14 @@ document.addEventListener('click',async e=>{if(e.target.id!=='a-dir-p')return;de
 $('f-save').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   $('i-save').innerHTML='<p>Lendo o save…</p>';
-  if(isFC()||/^CmMgrC/i.test(f.name)){
+  if(!lerSave()){
     try{const x=await importSave(await f.arrayBuffer(),false);if(x){S.career.lastSaveM=f.lastModified||Date.now();await saveDoc('career');const {r}=x;const nn=r.squad.filter(p=>S.names.byId[p.id]?.n).length;
       $('i-save').innerHTML=`<p><b>Pronto!</b> ${esc(r.label)} · ${esc(r.clube.nome)} · ${r.squad.length} jogadores · ${r.pool.length.toLocaleString('pt-BR')} jogadores no banco para o scouting.</p><p class="note">${nn} de ${r.squad.length} jogadores do elenco já vieram com nome. Os outros nomes não ficam no save do EA FC: mande o print da tela do elenco (item 2) que o app completa.</p>`;e.target.value='';return}}
     catch(err){console.error(err)}
-    const b=new Uint8Array(await f.slice(0,120).arrayBuffer());const fb=String.fromCharCode(...b.subarray(0,8))==='FBCHUNKS';let lb='';{let z=18;while(z<120&&b[z])z++;lb=new TextDecoder().decode(b.subarray(18,z))}
-    if(!fb){$('i-save').innerHTML='<p style="color:var(--red)">Esse arquivo não é um save do jogo.</p>';e.target.value='';return}
+    const b=new Uint8Array(await f.slice(0,120).arrayBuffer());const fb=String.fromCharCode(...b.subarray(0,8))==='FBCHUNKS',sl=b[0]===0x40&&b[1]===0&&b[4]===1;let lb='';{const a0=fb?18:16;let z=a0;while(z<a0+100&&b[z])z++;lb=new TextDecoder().decode(b.subarray(a0,z))}
+    if(!fb&&!sl){$('i-save').innerHTML='<p style="color:var(--red)">Esse arquivo não é um save do jogo.</p>';e.target.value='';return}
     S.career.lastSaveM=f.lastModified||Date.now();await saveDoc('career');
-    $('i-save').innerHTML=`<p><b>Save do ${esc(jogo())} reconhecido</b>${lb?' · '+esc(lb):''}.</p><p class="note">Nos EA FC o app ainda não lê o elenco de dentro do save (o formato é diferente do FIFA 17). Ele usa o save para saber quando você salvou e puxa resultado, tabela e elenco pelos prints. Mande os prints no item 2.</p>`;e.target.value='';return}
+    $('i-save').innerHTML=`<p><b>Save do ${esc(jogo())} reconhecido</b>${lb?' · '+esc(lb):''}.</p><p class="note">Não consegui ler o elenco desse save. O app usa o save para saber quando você salvou e puxa resultado, tabela e elenco pelos prints. Mande os prints no item 2.</p>`;e.target.value='';return}
   try{
     const x=await importSave(await f.arrayBuffer(),false);
     if(!x){$('i-save').innerHTML='';e.target.value='';return}
@@ -2270,8 +2270,8 @@ function rJogo(){
   const ok=lerSave();
   if(isFC()){$('g-info').innerHTML='O app lê do save do EA FC o clube, a liga, o elenco (idade, posição, número e contrato), o técnico e o banco de jogadores para o scouting. A data e parte dos nomes não ficam no save: esses vêm dos <b>prints</b>. No modo automático, cada vez que o jogo salva, o app relê o save e procura o placar na tela.';}else
   $('g-info').innerHTML=ok?'O app lê o save deste jogo: elenco, notícias, transferências e banco de jogadores para o scouting.':`O save do ${esc(jogo())} não é lido pelo app. Ele acompanha a carreira pelos <b>prints</b>: resultado, elenco, tabela e data. No modo automático, cada vez que o jogo salva, ele procura o placar na tela. O scouting usa a IA com jogadores reais, sem o banco do jogo.`;
-  $('g-form').hidden=ok||!!S.game;$('i-savecard').hidden=!ok;
-  $('i-dir').textContent=isFC()?`AppData\\Local\\${jogoPasta()}\\settings`:`Documentos\\${jogoPasta()}\\settings`;{const q=$('i-pre');if(q)q.textContent=savePre()}
+  $('g-form').hidden=ok||!!S.game;$('i-savecard').hidden=false;
+  {const d=fifaDirPadrao().replace(/^.*?\\(Documents|AppData)\\/,(m,x)=>x==='Documents'?'Documentos\\':'AppData\\');$('i-dir').textContent=d;const q=$('i-pre');if(q)q.textContent=saveDesc()}
   if(!$('g-temp').value)$('g-temp').value=tempIni();
   if(!$('g-data').value)$('g-data').value=`${2000+jogoNum()-1}-07-01`;
 }
@@ -2369,9 +2369,41 @@ while($true){
 }`;
 let HOME='';
 const P_=(...a)=>a.join('\\');
-const fifaDirPadrao=()=>isFC()?P_(HOME,'AppData','Local',jogoPasta(),'settings'):P_(HOME,'Documents',jogoPasta(),'settings');
-const fifaDir=()=>S.career.fifaDir||fifaDirPadrao();
-const saveRx=()=>isFC()?/^CmMgrC/i:/^Career/i;const savePre=()=>isFC()?'CmMgrC':'Career';
+/* onde cada jogo guarda a carreira no PC (conferido no PC e nos fóruns da EA):
+   FIFA 14: Documentos\FIFA 14, arquivos "Career …"
+   FIFA 15 e 16: Documentos\FIFA 1x\0\FIFA1x\<pasta>\DATA (uma pasta por save; o nome do save vem dentro do arquivo)
+   FIFA 17 a 23: Documentos\FIFA xx\settings, arquivos "Career…"
+   EA FC 24: Documentos\EA SPORTS FC 24\settings (ou Documentos\FC 24\settings)
+   EA FC 25 a 27: AppData\Local\EA SPORTS FC xx\settings, arquivos "CmMgrC…" (carreira de técnico) */
+const SAVE_RX=/^(Career|CmMgr)/i;
+function saveLocais(){
+  const n=jogoNum(),D=P_(HOME,'Documents'),L=P_(HOME,'AppData','Local'),pj=jogoPasta();
+  if(S.career.fifaDir)return [{dir:S.career.fifaDir,rx:SAVE_RX,slots:'auto'}];
+  if(isFC())return (n>=25?[P_(L,pj,'settings'),P_(D,pj,'settings'),P_(D,'FC '+n,'settings')]:[P_(D,pj,'settings'),P_(D,'FC '+n,'settings'),P_(L,pj,'settings')]).map(dir=>({dir,rx:SAVE_RX}));
+  if(n<=14)return [{dir:P_(D,pj),rx:/^Career/i}];
+  if(n<=16)return [{dir:P_(D,pj,'0','FIFA'+n),slots:true}];
+  return [{dir:P_(D,pj,'settings'),rx:/^Career/i},{dir:P_(L,pj,'settings'),rx:/^Career/i}];
+}
+const fifaDirPadrao=()=>{const f=S.career.fifaDir;delete S.career.fifaDir;const d=saveLocais()[0].dir;if(f)S.career.fifaDir=f;return d};
+const fifaDir=()=>(AUTO.saveDir&&AUTO.saveDir.j===jogo()+'|'+(S.career.fifaDir||'')?AUTO.saveDir.d:'')||saveLocais()[0].dir;
+const saveDesc=()=>{const n=jogoNum();return isFC()?(n>=25?'arquivos que começam com CmMgrC (carreira de técnico)':'arquivos que começam com Career ou CmMgrC'):n<=14?'arquivos que começam com Career':n<=16?'uma pasta por save, com o arquivo DATA dentro; o app pega o save de carreira mais novo':'arquivos que começam com Career'};
+const ROT_CARREIRA=/carreira|career|carrera|karriere|carri[eè]re|kariera|manager/i;
+// acha o save de carreira mais novo entre as pastas possíveis do jogo
+async function achaSave(){
+  AUTO.lbl=AUTO.lbl||{};let best=null,achou=false;
+  for(const loc of saveLocais()){
+    const ents=await DK.fs.readdir(loc.dir).catch(()=>null);if(!ents)continue;achou=true;
+    const subs=ents.filter(e=>e.isDirectory),files=ents.filter(e=>e.isFile&&(loc.rx||SAVE_RX).test(e.name));
+    const slots=loc.slots===true||(loc.slots==='auto'&&!files.length&&subs.length);
+    if(slots){
+      for(const e of subs){const f=P_(loc.dir,e.name,'DATA');const st=await DK.fs.stat(f).catch(()=>null);if(!st||st.size<1e6)continue;
+        const k=f+'|'+st.mtimeMs;if(AUTO.lbl[k]===undefined){try{const u8=await DK.fs.readFile(f);let z=16;while(z<116&&u8[z])z++;AUTO.lbl[k]=new TextDecoder().decode(u8.subarray(16,z))}catch(x){AUTO.lbl[k]=''}}
+        if(!ROT_CARREIRA.test(AUTO.lbl[k]))continue;
+        if(!best||st.mtimeMs>best.m)best={path:f,n:AUTO.lbl[k]||e.name,m:st.mtimeMs,z:st.size,dir:loc.dir}}
+    }else for(const e of files){const st=await DK.fs.stat(P_(loc.dir,e.name)).catch(()=>null);if(st&&(!best||st.mtimeMs>best.m))best={path:P_(loc.dir,e.name),n:e.name,m:st.mtimeMs,z:st.size,dir:loc.dir}}
+  }
+  return {best,achou};
+}
 const facesDir=()=>S.career.facesDir||P_(HOME,'Downloads','heads','png');
 const capDir=()=>S.career.capDir||P_(HOME,'Videos','Captures');
 const workDir=()=>P_(HOME,'FIFA17Carreira');
@@ -2413,29 +2445,27 @@ let saveBusy=false;
 async function pollSave(){
   if(saveBusy)return;saveBusy=true;
   try{
-    const dir=fifaDir();AUTO.saveMsg='';const ents=(await DK.fs.readdir(dir).catch(e=>{AUTO.saveMsg='A pasta não existe. Confira o caminho abaixo.';rAuto();throw e})).filter(e=>e.isFile&&saveRx().test(e.name));
-    if(!ents.length){AUTO.saveMsg=`Nenhum save "${savePre()}…" nessa pasta.`;rAuto();return}
-    let best=null;for(const e of ents){const st=await DK.fs.stat(P_(dir,e.name));if(!best||st.mtimeMs>best.m)best={n:e.name,m:st.mtimeMs,z:st.size}}
-    AUTO.saveMsg=`Save mais novo: ${best.n}`;rAuto();
+    const {best,achou}=await achaSave();AUTO.saveMsg='';
+    if(!achou){AUTO.saveDir=null;AUTO.saveMsg='Não achei a pasta de saves deste jogo. Confira o caminho abaixo ou carregue o save na mão.';rAuto();return}
+    if(!best){AUTO.saveDir=null;AUTO.saveMsg='Nenhum save de carreira nessa pasta ainda.';rAuto();return}
+    AUTO.saveDir={j:jogo()+'|'+(S.career.fifaDir||''),d:best.dir};AUTO.saveMsg=`Save mais novo: ${best.n}`;rAuto();
     if(best.m<=(S.career.lastSaveM||0))return;
     await new Promise(r=>setTimeout(r,4000));
-    const st2=await DK.fs.stat(P_(dir,best.n));if(st2.size!==best.z||st2.mtimeMs!==best.m)return; // ainda gravando
-    if(isFC()){
-      try{const u8=await DK.fs.readFile(P_(dir,best.n));const prevDate=S.game?.gameDate||'';const semAntes=!!S.game?.semSave;
-        await importSave(u8.buffer.slice(u8.byteOffset,u8.byteOffset+u8.byteLength),true);
-        const first=!S.career.lastSaveM;S.career.lastSaveM=best.m;await saveDoc('career');
-        alog(`Save lido: ${best.n} · ${S.game.clube?.nome||''} · ${S.game.squad.length} jogadores`);
-        if(!first&&!semAntes){alog('O jogo salvou. Procurando o placar nos prints.');await findResultInRing(best.m).catch(e=>alog('Procura do placar: '+e.message))}
-        return}
-      catch(e){alog('Save do '+jogo()+': '+e.message+' Seguindo pelos prints.')}
+    const st2=await DK.fs.stat(best.path);if(st2.size!==best.z||st2.mtimeMs!==best.m)return; // ainda gravando
+    const first=!S.career.lastSaveM,semAntes=!S.game||!!S.game.semSave,prevDate=S.game?.gameDate||'';
+    try{
+      const u8=await DK.fs.readFile(best.path);
+      await importSave(u8.buffer.slice(u8.byteOffset,u8.byteOffset+u8.byteLength),true);
+      S.career.lastSaveM=best.m;await saveDoc('career');
+      alog(`Save lido: ${best.n} · ${S.game.clube?.nome||''} · ${S.game.squad.length} jogadores`);autoFaces().catch(()=>{});
+      if(!first&&!semAntes&&(isFC()||!prevDate||S.game.gameDate>=prevDate)){notify('Save novo lido.');await findResultInRing(best.m).catch(e=>alog('Procura do placar: '+e.message))}
+      return;
+    }catch(e){
+      if(lerSave())throw e;
+      alog(`Não consegui ler o save do ${jogo()} (${e.message}). Seguindo pelos prints.`);
     }
-    if(!lerSave()||S.game?.semSave){const first=!S.career.lastSaveM;S.career.lastSaveM=best.m;await saveDoc('career');if(!first){alog(`O jogo salvou (${best.n}). Procurando o placar nos prints.`);await findResultInRing(best.m).catch(e=>alog('Procura do placar: '+e.message))}return}
-    const u8=await DK.fs.readFile(P_(dir,best.n));
-    const prevDate=S.game?.gameDate||'';
-    const x=await importSave(u8.buffer.slice(u8.byteOffset,u8.byteOffset+u8.byteLength),true);
     S.career.lastSaveM=best.m;await saveDoc('career');
-    alog(`Save lido: ${best.n} · ${fdate(S.game.gameDate)}`);autoFaces().catch(()=>{});
-    if(prevDate&&S.game.gameDate>prevDate){notify(`Save novo lido: ${fdate(S.game.gameDate)}.`);await findResultInRing(best.m).catch(e=>alog('Procura do placar: '+e.message))}
+    if(!first){alog(`O jogo salvou (${best.n}). Procurando o placar nos prints.`);await findResultInRing(best.m).catch(e=>alog('Procura do placar: '+e.message))}
   }finally{saveBusy=false}
 }
 async function findResultInRing(saveM){
@@ -2478,7 +2508,7 @@ function rAuto(){if(document.activeElement?.id==='a-dir-v')return;
   if(AUTO.install==='app'){
     if(AUTO.perm!=='granted')h=`<p>Para ler o save, a pasta de prints e a tela do jogo sozinho, o app precisa de acesso aos seus arquivos.</p><button class="pri" id="a-perm">Ativar modo automático</button>${AUTO.perm==='denied'?'<p class="note">Você recusou antes. O botão abre as permissões do app.</p>':''}`;
     else h=`<div class="row sp"><b style="color:var(--ok)">${AUTO.run?'Modo automático ligado':'Modo automático desligado'}</b><button class="ghost" id="a-tog">${AUTO.run?'Desligar':'Ligar'}</button></div>
-<ul style="margin:0;padding-left:20px"><li><b>Save:</b> confere <code>${esc(fifaDir())}</code> a cada 12 s (arquivos que começam com <code>${savePre()}</code>). ${esc(AUTO.saveMsg||'')}<form id="a-dir" class="row" style="gap:6px;flex-wrap:nowrap;margin:6px 0 2px"><input id="a-dir-v" value="${esc(fifaDir())}" aria-label="Pasta do save" style="flex:1"><button class="ghost">Usar esta pasta</button>${S.career.fifaDir?'<button class="ghost" type="button" id="a-dir-p">Voltar ao padrão</button>':''}</form></li><li><b>Placar sozinho:</b> enquanto o ${esc(jogo())} está aberto, guarda uma imagem da tela a cada 4 s (só as dos últimos 3 minutos). Quando o jogo salva depois da partida, a IA procura a tela de fim de jogo nelas.</li><li><b>Tecla Ctrl+Shift+F:</b> tira o print na hora e lê.</li><li><b>Win+Alt+PrtScn:</b> os prints do Windows em <code>${esc(capDir())}</code> são lidos sozinhos.</li></ul>
+<ul style="margin:0;padding-left:20px"><li><b>Save:</b> confere <code>${esc(fifaDir())}</code> a cada 12 s (${esc(saveDesc())}). ${esc(AUTO.saveMsg||'')}<form id="a-dir" class="row" style="gap:6px;flex-wrap:nowrap;margin:6px 0 2px"><input id="a-dir-v" value="${esc(fifaDir())}" aria-label="Pasta do save" style="flex:1"><button class="ghost">Usar esta pasta</button>${S.career.fifaDir?'<button class="ghost" type="button" id="a-dir-p">Voltar ao padrão</button>':''}</form></li><li><b>Placar sozinho:</b> enquanto o ${esc(jogo())} está aberto, guarda uma imagem da tela a cada 4 s (só as dos últimos 3 minutos). Quando o jogo salva depois da partida, a IA procura a tela de fim de jogo nelas.</li><li><b>Tecla Ctrl+Shift+F:</b> tira o print na hora e lê.</li><li><b>Win+Alt+PrtScn:</b> os prints do Windows em <code>${esc(capDir())}</code> são lidos sozinhos.</li></ul>
 <p class="note">Deixe o FIFA em modo janela ou janela sem bordas: em tela cheia exclusiva o Windows pode capturar só preto. O app nunca altera o save nem os arquivos do jogo.</p>
 ${AUTO.log.length?`<details open><summary>Últimos eventos</summary><ul class="note" style="margin:4px 0 0;padding-left:18px">${AUTO.log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`;
   }else if(AUTO.install==='available')h=`<p>Instale este app no seu PC para ele ler o save, os prints e a tela do FIFA sozinho, sem você escolher arquivo nenhum.</p><button class="pri" id="a-inst">Instalar como app do PC</button>`;

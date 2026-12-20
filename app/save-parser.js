@@ -35,9 +35,11 @@
   function parseSave(buf0, opts) {
     opts = opts || {};
     const u0 = new Uint8Array(buf0), td = new TextDecoder('utf-8');
-    if (String.fromCharCode(...u0.subarray(0, 8)) !== 'FBCHUNKS') throw new Error('Esse arquivo não é um save do FIFA (esperava um arquivo "Career..." ou "CmMgrC..." da pasta settings).');
+    // FIFA 17 em diante: arquivo FBCHUNKS (rótulo no byte 18). FIFA 15/16: arquivo DATA da pasta do save (cabeçalho 40 00 00 00 01, rótulo no byte 16)
+    const fb = String.fromCharCode(...u0.subarray(0, 8)) === 'FBCHUNKS', slot = u0[0] === 0x40 && u0[1] === 0 && u0[4] === 1;
+    if (!fb && !slot) { let tem = false; for (let i = 0; i < Math.min(u0.length - 4, 1 << 21); i++) if (u0[i] === 0x44 && u0[i + 1] === 0x42 && u0[i + 2] === 0 && u0[i + 3] === 8) { tem = true; break; } if (!tem) throw new Error('Esse arquivo não é um save do FIFA/EA FC.'); }
     let label = '';
-    { let z = 18; while (z < 120 && u0[z]) z++; label = td.decode(u0.subarray(18, z)); }
+    { const a0 = fb ? 18 : slot ? 16 : 0; let z = a0; while (z < a0 + 100 && u0[z]) z++; try { label = td.decode(u0.subarray(a0, z)); } catch (e) { } }
     const uz = unzstd(u0), fc = !!uz;
     const u = uz || u0, buf = u.buffer, v = new DataView(u.buffer, u.byteOffset, u.byteLength);
     const dbs = [];
@@ -104,7 +106,13 @@
     const news = !C ? [] : rows(C.ulAT, ['AmzQ', 'WrfA', 'HBfc', 'pEuh', 'Xdcs']).map(x => ({
       data: iso(d19(x.HBfc)), titulo: x.AmzQ, texto: x.WrfA, jogadorId: x.pEuh && x.pEuh !== 524287 ? x.pEuh : null, ord: x.Xdcs
     })).sort((a, b) => b.data.localeCompare(a.data) || a.ord - b.ord);
-    const gameDate = news.length ? news[0].data : (opts.dataPadrao || '2016-07-01');
+    let gameDate = news.length ? news[0].data : (opts.dataPadrao || '2016-07-01');
+    // FIFA 15/16 contam os dias do calendário de outro jeito: se a data sair fora do normal, usa a transferência mais recente (AAAAMMDD)
+    if (!(+gameDate.slice(0, 4) >= 1990 && +gameDate.slice(0, 4) <= 2045)) {
+      let mx = ''; if (C && C.QWbR) for (let r = 0; r < C.QWbR.n; r++) { const x = String(g(C.QWbR, r, 'vHhZ') || ''), y = +x.slice(0, 4); if (y >= 1990 && y <= 2045 && x.slice(0, 6) > mx.slice(0, 6)) mx = x; }
+      const mm = +mx.slice(4, 6); gameDate = mx ? `${mx.slice(0, 4)}-${String(mm >= 1 && mm <= 12 ? mm : 7).padStart(2, '0')}-01` : (opts.dataPadrao || '2016-07-01');
+      for (const n of news) n.data = gameDate;
+    }
     const gd = new Date(gameDate + 'T00:00:00Z');
 
     // Jogadores

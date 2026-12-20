@@ -1,11 +1,11 @@
 {
- "versao": 38,
- "notas": "Lê o save dos EA FC (clube, elenco, liga, técnico e banco para o scouting)",
+ "versao": 39,
+ "notas": "Acha o save de cada FIFA/EA FC sozinho, lê saves do FIFA 15/16 e mostra o botão de carregar o save em todos os jogos",
  "arquivos": {
-  "index.html": "be4fdb1d4b24c063f06b2938f5e1d8dd8c6729c79f87510e435212767618d0ff",
+  "index.html": "64f5f009c105456c69a0e34d83c8d9c914f8f4162e4715382195ae8b80516b01",
   "nativo.js": "58b23c293dac07fcec261e86e57e26a6b27ab4476ef7e42bbcc0f71bdf1b3082",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
-  "save-parser.js": "785f3a9cc326681811e80a58873edfe5e335220f530dc06e9def799a54f2ec60",
+  "save-parser.js": "aa41d49cc479584aa989722ef5fc0c91c262f95bf5c96c769fbfc60f7f50fe52",
   "fzstd.js": "505a947edf70b86ab2a480dac7d11dd06e4994ae1c2f24150b7c851aea57dbba",
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
  },
