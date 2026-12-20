@@ -1,4 +1,5 @@
-// Leitor do save de modo carreira do FIFA 17 (PC). Só lê: nunca altera o arquivo.
+// Leitor do save de modo carreira do FIFA 17 e dos EA FC (PC).
+// Nos EA FC os bancos vêm dentro de um bloco Zstandard (descompactado com fzstd.js). Só lê: nunca altera o arquivo.
 // Formato: arquivo FBCHUNKS com bancos internos da EA ("DB\0\x08"), tabelas com campos em bits.
 // Os nomes das tabelas/campos são códigos de 4 letras do FIFA 17, mapeados à mão.
 (function () {
@@ -9,11 +10,36 @@
   const dBirth = v => new Date(Date.UTC(1582, 9, 14) + v * DAY);       // dias desde o calendário gregoriano
   const iso = d => d.toISOString().slice(0, 10);
 
-  function parseSave(buf) {
-    const u = new Uint8Array(buf), v = new DataView(buf), td = new TextDecoder('utf-8');
-    if (String.fromCharCode(...u.subarray(0, 8)) !== 'FBCHUNKS') throw new Error('Esse arquivo não é um save do FIFA (esperava um arquivo "Career..." da pasta settings).');
+  // EA FC: acha o bloco Zstandard (28 B5 2F FD) e descompacta; o tamanho compactado vem 8 bytes antes
+  function unzstd(u0) {
+    let p = -1; for (let i = 0; i < Math.min(u0.length - 4, 1 << 20); i++) if (u0[i] === 0x28 && u0[i + 1] === 0xb5 && u0[i + 2] === 0x2f && u0[i + 3] === 0xfd) { p = i; break; }
+    if (p < 0) return null;
+    if (typeof fzstd === 'undefined') throw new Error('Falta o descompactador (fzstd.js) para ler o save do EA FC.');
+    const csz = p >= 8 ? (u0[p - 8] | u0[p - 7] << 8 | u0[p - 6] << 16 | u0[p - 5] << 24) >>> 0 : 0;
+    if (csz > 0 && p + csz <= u0.length) { try { return fzstd.decompress(u0.subarray(p, p + csz)); } catch (e) { } }
+    const parts = []; let tot = 0; const z = new fzstd.Decompress(c => { parts.push(c); tot += c.length; });
+    try { for (let i = p; i < u0.length; i += 1 << 16) z.push(u0.subarray(i, Math.min(u0.length, i + (1 << 16))), i + (1 << 16) >= u0.length); } catch (e) { if (!tot) throw e; }
+    const out = new Uint8Array(tot); let o = 0; for (const c of parts) { out.set(c, o); o += c.length; } return out;
+  }
+  // nomes que o próprio save traz (jogadores novos das atualizações): registros [código u32][1][tamanho u32][texto]
+  function saveNames(u, v) {
+    const td = new TextDecoder('utf-8', { fatal: true }), N = {};
+    const rec = j => { if (j + 9 > u.length || u[j + 4] !== 1) return 0; const L = v.getUint32(j + 5, true); if (L < 1 || L > 60 || j + 9 + L > u.length) return 0; for (let k = j + 9; k < j + 9 + L; k++) if (u[k] < 0x20) return 0; return 9 + L; };
+    let i = 0;
+    while (i < u.length - 9) {
+      let n = 0, p = i; for (;;) { const r = rec(p); if (!r) break; p += r; n++; }
+      if (n >= 5) { let q = i; while (q < p) { const L = v.getUint32(q + 5, true); try { N[v.getUint32(q, true)] = td.decode(u.subarray(q + 9, q + 9 + L)); } catch (e) { } q += 9 + L; } i = p; } else i++;
+    }
+    return N;
+  }
+  function parseSave(buf0, opts) {
+    opts = opts || {};
+    const u0 = new Uint8Array(buf0), td = new TextDecoder('utf-8');
+    if (String.fromCharCode(...u0.subarray(0, 8)) !== 'FBCHUNKS') throw new Error('Esse arquivo não é um save do FIFA (esperava um arquivo "Career..." ou "CmMgrC..." da pasta settings).');
     let label = '';
-    { let z = 18; while (z < 120 && u[z]) z++; label = td.decode(u.subarray(18, z)); }
+    { let z = 18; while (z < 120 && u0[z]) z++; label = td.decode(u0.subarray(18, z)); }
+    const uz = unzstd(u0), fc = !!uz;
+    const u = uz || u0, buf = u.buffer, v = new DataView(u.buffer, u.byteOffset, u.byteLength);
     const dbs = [];
     for (let i = 0; i < u.length - 24; i++) {
       if (u[i] === 0x44 && u[i + 1] === 0x42 && u[i + 2] === 0 && u[i + 3] === 8) {
@@ -53,7 +79,9 @@
     const rows = (T, keys) => { const out = []; for (let r = 0; r < T.n; r++) { const o = {}; for (const k of keys) o[k] = g(T, r, k); out.push(o); } return out; };
 
     const G = dbs.find(t => t.CZUM && t.RrqT && t.lyxL), C = dbs.find(t => t.ulAT && t.mPrV);
-    if (!G || !C) throw new Error('Não reconheci esse save. Ele precisa ser de modo carreira do FIFA 17 para PC.');
+    // EA FC: não tem as tabelas de notícias/contratos do FIFA 17; o clube do usuário vem da tabela de configuração da carreira
+    const FCc = !C && dbs.find(t => t !== G && t.emmj && t.emmj.F.mCXg);
+    if (!G || (!C && !FCc)) throw new Error(fc ? 'Não reconheci as tabelas desse save do EA FC.' : 'Não reconheci esse save. Ele precisa ser de modo carreira do FIFA 17 ou de um EA FC para PC.');
 
     // Ligas e times
     const leagues = {}; for (const l of rows(G.onMQ, ['aQrQ', 'HEQX'])) leagues[l.aQrQ] = (l.HEQX || '').replace(/\s*\(\d\)\s*$/, '').trim();
@@ -67,16 +95,16 @@
     const isClub = id => { const lg = teamLeague[id]; return lg != null && ![77, 381, 383, 1999, 2027, 110].includes(lg) && leagues[lg]; };
 
     // Contratos do clube do usuário: o clube com mais contratos na tabela de contratos da carreira
-    const contr = rows(C.DvsP, ['ykFq', 'cmGX', 'mCXg']);
+    const contr = C ? rows(C.DvsP, ['ykFq', 'cmGX', 'mCXg']) : [];
     const cnt = {}; for (const c of contr) cnt[c.mCXg + 1] = (cnt[c.mCXg + 1] || 0) + 1;
-    const clubId = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+    const clubId = C ? +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] : g(FCc.emmj, 0, 'mCXg') + 1;
     const wage = {}; for (const c of contr) wage[c.ykFq] = c.cmGX;
 
     // Notícias geradas pelo próprio jogo
-    const news = rows(C.ulAT, ['AmzQ', 'WrfA', 'HBfc', 'pEuh', 'Xdcs']).map(x => ({
+    const news = !C ? [] : rows(C.ulAT, ['AmzQ', 'WrfA', 'HBfc', 'pEuh', 'Xdcs']).map(x => ({
       data: iso(d19(x.HBfc)), titulo: x.AmzQ, texto: x.WrfA, jogadorId: x.pEuh && x.pEuh !== 524287 ? x.pEuh : null, ord: x.Xdcs
     })).sort((a, b) => b.data.localeCompare(a.data) || a.ord - b.ord);
-    const gameDate = news.length ? news[0].data : '2016-07-01';
+    const gameDate = news.length ? news[0].data : (opts.dataPadrao || '2016-07-01');
     const gd = new Date(gameDate + 'T00:00:00Z');
 
     // Jogadores
@@ -103,7 +131,7 @@
 
     // Transferências registradas no save
     const ymd = x => { const s = String(x); return s.length >= 8 ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : ''; };
-    const transfers = rows(C.QWbR, ['ykFq', 'gtzA', 'mCXg', 'bmPU', 'vHhZ']).map(x => {
+    const transfers = !C ? [] : rows(C.QWbR, ['ykFq', 'gtzA', 'mCXg', 'bmPU', 'vHhZ']).map(x => {
       const p = player(x.ykFq);
       return { jogadorId: x.ykFq, para: teams[x.gtzA + 1]?.nome || '', de: teams[x.mCXg + 1]?.nome || '', paraId: x.gtzA + 1, deId: x.mCXg + 1, valor: x.bmPU, data: ymd(x.vHhZ), pos: p?.pos || '', ovr: p?.ovr || null, idade: p?.idade || null };
     }).sort((a, b) => b.data.localeCompare(a.data) || b.valor - a.valor);
@@ -114,13 +142,20 @@
       const full = [x.HdeP, x.rREd].filter(Boolean).join(' ').trim(), cn = (x.xnfZ || '').trim() || (x.kRfb || '').trim();
       const n = cn && !/^[A-Z .'-]+$/.test(cn) ? cn : full || cn; if (x.ykFq && n) editados[x.ykFq] = n;
     }
-    const m = rows(C.mPrV, ['HdeP', 'rREd'])[0] || {};
+    const m = C ? rows(C.mPrV, ['HdeP', 'rREd'])[0] || {} : (FCc.zlrC ? (o => ({ HdeP: o.HdeP, rREd: o.QbMR }))(rows(FCc.zlrC, ['HdeP', 'QbMR'])[0] || {}) : {});
+    if (fc) {
+      // nomes: os que o save traz; os demais ficam para os prints
+      const SN = saveNames(u, v);
+      const nmOf = p => { if (!p.nm) return ''; const [f, l, j, c] = p.nm; return (c && SN[c]) || (SN[f] && SN[l] ? SN[f] + ' ' + SN[l] : SN[l] || ''); };
+      for (const p of squad) { const n = nmOf(p); if (n && !editados[p.id]) editados[p.id] = n; }
+      for (const p of pool) { const n = nmOf(p); if (n && !editados[p.id]) editados[p.id] = n; }
+    }
     const club = teams[clubId] || { id: clubId, nome: '?' };
     const liga = Object.values(teams).filter(t => t.id !== clubId && teamLeague[t.id] != null && teamLeague[t.id] === teamLeague[clubId]).map(t => ({ id: t.id, nome: t.nome, ovr: t.ovr, cores: t.cores }));
     return {
       label, gameDate, temporada: (() => { const y = gd.getUTCFullYear() - (gd.getUTCMonth() < 6 ? 1 : 0); return `${y}/${String(y + 1).slice(2)}`; })(),
       tecnico: [m.HdeP, m.rREd].filter(Boolean).join(' '),
-      clube: club, liga, squad, news, transfers, pool, editados
+      clube: club, liga, squad, news, transfers, pool, editados, fc
     };
   }
 

@@ -731,7 +731,7 @@ body[data-view=inicio] #fab{display:none}
     <img class="fph ban" data-ph="elenco" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
     <div class="stack">
       <div class="row sp"><h2>Elenco</h2><div class="row"><button id="b-names" class="y">Identificar nomes com IA</button><button id="b-seq" class="pri">Pôr fotos em sequência</button><label for="e-faces" class="ghost" style="display:inline-grid;place-items:center;min-height:44px;margin:0;padding:0 16px;border-radius:10px;border:2px solid var(--line);color:var(--ink);font-weight:600;font-size:16px;cursor:pointer">Importar rostos do jogo</label><input id="e-faces" type="file" accept="image/png,image/jpeg,image/webp" multiple style="position:absolute;width:1px;height:1px;opacity:0"></div></div>
-      <p class="note">Os números vêm direto do save, e os nomes vêm do banco de dados do jogo (o do FIFA 17 original já vem no app; o do patch, pela aba Patch). Se algum jogador ficar sem nome, a IA sugere e você confirma com um print do elenco ou editando na mão. <b>✓</b> = confirmado. Clique na foto do jogador para trocar a <b>foto</b> e no nome para corrigir o <b>nome</b>.</p>
+      <p class="note" id="e-nota-fc" hidden>No EA FC o save traz os números do elenco, mas só parte dos nomes. Mande o print da tela do elenco (Ajustes › Importar) ou clique no nome para escrever: quem está sem nome aparece com o número do jogador.</p><p class="note" id="e-nota">Os números vêm direto do save, e os nomes vêm do banco de dados do jogo (o do FIFA 17 original já vem no app; o do patch, pela aba Patch). Se algum jogador ficar sem nome, a IA sugere e você confirma com um print do elenco ou editando na mão. <b>✓</b> = confirmado. Clique na foto do jogador para trocar a <b>foto</b> e no nome para corrigir o <b>nome</b>.</p>
       <div class="kpis" id="e-kpi"></div>
       <div class="card" id="e-campo" hidden></div>
       <div class="card" id="e-kits" hidden></div>
@@ -1037,6 +1037,7 @@ body[data-view=inicio] #fab{display:none}
 <dialog id="fdj"><div id="fdj-c" class="stack"></div></dialog>
 <dialog id="dlg"><form method="dialog" class="stack"><h3 id="dlg-t"></h3><p id="dlg-p" class="note"></p><div id="dlg-in" hidden><label for="dlg-nome">Nome</label><input id="dlg-nome"></div><div class="row"><button class="pri" value="ok" id="dlg-ok">Confirmar</button><button class="ghost" value="cancel">Cancelar</button></div></form></dialog>
 
+<script src="fzstd.js"></script>
 <script src="save-parser.js"></script>
 <script>
 {
@@ -1310,10 +1311,15 @@ function rTec(){
 
 /* ---------- importar save ---------- */
 async function importSave(buf,auto){
-  const r=FifaSave.parseSave(buf);
-  pool=r.pool;
+  const r=FifaSave.parseSave(buf,{dataPadrao:isFC()?`${2000+jogoNum()-1}-07-01`:undefined});
   const prev=S.game;
-  if(prev&&prev.clube?.id!==r.clube.id){if(auto)throw new Error(`O save mais novo é do ${r.clube.nome}, não do ${prev.clube?.nome}. Importe na mão para trocar de clube.`);const ok=await dialog('Outro clube',`Este save é do ${r.clube.nome}, mas o app estava acompanhando o ${prev.clube?.nome}. Trocar para o ${r.clube.nome}?`);if(!ok)return null;S.names={byId:{},mood:{}};await saveDoc('names')}
+  if(r.fc){
+    // EA FC: o save não guarda a data do calendário; mantém a que o app já sabia (prints) e o nome do técnico que você digitou
+    if(prev?.gameDate&&(prev.semSave||prev.clube?.id===r.clube.id)&&prev.gameDate>r.gameDate){r.gameDate=prev.gameDate;const y=+prev.gameDate.slice(0,4)-(+prev.gameDate.slice(5,7)<7?1:0);r.temporada=`${y}/${String(y+1).slice(2)}`}
+    if(prev?.semSave&&prev.tecnico)r.tecnico=prev.tecnico;
+  }
+  pool=r.pool;
+  if(prev&&!prev.semSave&&prev.clube?.id!==r.clube.id){if(auto)throw new Error(`O save mais novo é do ${r.clube.nome}, não do ${prev.clube?.nome}. Importe na mão para trocar de clube.`);const ok=await dialog('Outro clube',`Este save é do ${r.clube.nome}, mas o app estava acompanhando o ${prev.clube?.nome}. Trocar para o ${r.clube.nome}?`);if(!ok)return null;S.names={byId:{},mood:{}};await saveDoc('names')}
   const oldNews=(prev?.clube?.id===r.clube.id?prev.news:[])||[];
   const seen=new Set(r.news.map(n=>n.data+n.titulo));
   const news=[...r.news.map(n=>({data:n.data,titulo:n.titulo,texto:n.texto.slice(0,1800),jogadorId:n.jogadorId})),...oldNews.filter(n=>!seen.has(n.data+n.titulo))].slice(0,60);
@@ -1335,6 +1341,9 @@ $('f-save').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   $('i-save').innerHTML='<p>Lendo o save…</p>';
   if(isFC()||/^CmMgrC/i.test(f.name)){
+    try{const x=await importSave(await f.arrayBuffer(),false);if(x){S.career.lastSaveM=f.lastModified||Date.now();await saveDoc('career');const {r}=x;const nn=r.squad.filter(p=>S.names.byId[p.id]?.n).length;
+      $('i-save').innerHTML=`<p><b>Pronto!</b> ${esc(r.label)} · ${esc(r.clube.nome)} · ${r.squad.length} jogadores · ${r.pool.length.toLocaleString('pt-BR')} jogadores no banco para o scouting.</p><p class="note">${nn} de ${r.squad.length} jogadores do elenco já vieram com nome. Os outros nomes não ficam no save do EA FC: mande o print da tela do elenco (item 2) que o app completa.</p>`;e.target.value='';return}}
+    catch(err){console.error(err)}
     const b=new Uint8Array(await f.slice(0,120).arrayBuffer());const fb=String.fromCharCode(...b.subarray(0,8))==='FBCHUNKS';let lb='';{let z=18;while(z<120&&b[z])z++;lb=new TextDecoder().decode(b.subarray(18,z))}
     if(!fb){$('i-save').innerHTML='<p style="color:var(--red)">Esse arquivo não é um save do jogo.</p>';e.target.value='';return}
     S.career.lastSaveM=f.lastModified||Date.now();await saveDoc('career');
@@ -2259,6 +2268,7 @@ function rJogo(){
   const sel=$('g-jogo');if(!sel.options.length)sel.innerHTML=JOGOS.map(j=>`<option>${j}</option>`).join('');
   if(document.activeElement!==sel)sel.value=jogo();
   const ok=lerSave();
+  if(isFC()){$('g-info').innerHTML='O app lê do save do EA FC o clube, a liga, o elenco (idade, posição, número e contrato), o técnico e o banco de jogadores para o scouting. A data e parte dos nomes não ficam no save: esses vêm dos <b>prints</b>. No modo automático, cada vez que o jogo salva, o app relê o save e procura o placar na tela.';}else
   $('g-info').innerHTML=ok?'O app lê o save deste jogo: elenco, notícias, transferências e banco de jogadores para o scouting.':`O save do ${esc(jogo())} não é lido pelo app. Ele acompanha a carreira pelos <b>prints</b>: resultado, elenco, tabela e data. No modo automático, cada vez que o jogo salva, ele procura o placar na tela. O scouting usa a IA com jogadores reais, sem o banco do jogo.`;
   $('g-form').hidden=ok||!!S.game;$('i-savecard').hidden=!ok;
   $('i-dir').textContent=isFC()?`AppData\\Local\\${jogoPasta()}\\settings`:`Documentos\\${jogoPasta()}\\settings`;{const q=$('i-pre');if(q)q.textContent=savePre()}
@@ -2410,6 +2420,15 @@ async function pollSave(){
     if(best.m<=(S.career.lastSaveM||0))return;
     await new Promise(r=>setTimeout(r,4000));
     const st2=await DK.fs.stat(P_(dir,best.n));if(st2.size!==best.z||st2.mtimeMs!==best.m)return; // ainda gravando
+    if(isFC()){
+      try{const u8=await DK.fs.readFile(P_(dir,best.n));const prevDate=S.game?.gameDate||'';const semAntes=!!S.game?.semSave;
+        await importSave(u8.buffer.slice(u8.byteOffset,u8.byteOffset+u8.byteLength),true);
+        const first=!S.career.lastSaveM;S.career.lastSaveM=best.m;await saveDoc('career');
+        alog(`Save lido: ${best.n} · ${S.game.clube?.nome||''} · ${S.game.squad.length} jogadores`);
+        if(!first&&!semAntes){alog('O jogo salvou. Procurando o placar nos prints.');await findResultInRing(best.m).catch(e=>alog('Procura do placar: '+e.message))}
+        return}
+      catch(e){alog('Save do '+jogo()+': '+e.message+' Seguindo pelos prints.')}
+    }
     if(!lerSave()||S.game?.semSave){const first=!S.career.lastSaveM;S.career.lastSaveM=best.m;await saveDoc('career');if(!first){alog(`O jogo salvou (${best.n}). Procurando o placar nos prints.`);await findResultInRing(best.m).catch(e=>alog('Procura do placar: '+e.message))}return}
     const u8=await DK.fs.readFile(P_(dir,best.n));
     const prevDate=S.game?.gameDate||'';
@@ -2679,7 +2698,7 @@ function rAreas(v){
   const A=areaOf(v),cur=v==='inicio'?'inicio':A?.k;
   el.innerHTML=`<a href="#inicio" class="${cur==='inicio'?'on':''}">Início</a>`+AREAS.filter(a=>a.k!=='ajustes').map(a=>{const n=cnt(a.k);return `<a href="#${a.tabs[0][0]}" class="${cur===a.k?'on':''}">${a.n}${n?`<i>${n}</i>`:''}</a>`}).join('')+`<a href="#importar" class="aj ${cur==='ajustes'?'on':''}" title="Ajustes (6)" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>`;
 }
-function rBrand(){const b=document.querySelector('.brand b');if(b)b.textContent=S.game?club():'Carreira';
+function rBrand(){{const a=$('e-nota-fc'),b=$('e-nota');if(a&&b){a.hidden=!isFC();b.hidden=isFC()}}const b=document.querySelector('.brand b');if(b)b.textContent=S.game?club():'Carreira';
   const sm=$('b-jogo');if(sm&&S.game)sm.textContent=[S.game.clube?.liga,season()].filter(Boolean).join(' · ')||jogo()}
 {const _nf=navFor;navFor=function(v){_nf(v);rAreas(v);rKeys();rBrand();
   const c=document.querySelector('.content');if(c&&navFor.last!==v)c.scrollTop=0;navFor.last=v;contornoTopo()}}
