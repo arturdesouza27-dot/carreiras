@@ -1,8 +1,8 @@
 {
- "versao": 54,
- "notas": "Nova logo AC com o gramado ao fundo",
+ "versao": 55,
+ "notas": "Visual novo, parte 1: fundo e faixas com as cores do clube, seis abas no topo e a tela Hoje, com o próximo jogo na cor da competição e os passos do dia. Escolha das cores em Ajustes.",
  "arquivos": {
-  "index.html": "e3150cd349e6df3ca0d86f58701143b0fd1eee46076226a33211b788add2f5c7",
+  "index.html": "92c4bc849bfacfc900cfb2b764a2b4ed87ce2d06776c46780e7b519ab7d7ca01",
   "nativo.js": "457c70292626625dd13a6a879e863e82393913e35b664e76964ec5f582e740ed",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "a31ba07d9d0f961297f219d93dd80954bf08e51d7023386244dded2991930ebb",
