@@ -72,7 +72,7 @@ class JanelaApp : Form
 
     public JanelaApp()
     {
-        Text = "Carreira FIFA 17";
+        Text = "Auxiliar de Carreira";
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
         BackColor = Color.FromArgb(12, 12, 14);
         StartPosition = FormStartPosition.CenterScreen;
@@ -121,7 +121,7 @@ class JanelaApp : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Não consegui abrir a janela do app:\n" + ex.Message + "\n\nVou abrir pelo Microsoft Edge.", "Carreira FIFA", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show("Não consegui abrir a janela do app:\n" + ex.Message + "\n\nVou abrir pelo Microsoft Edge.", "Auxiliar de Carreira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             Programa.AbrirNoNavegador();
             Hide();
         }

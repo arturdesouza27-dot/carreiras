@@ -17,13 +17,13 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: System.Reflection.AssemblyTitle("Carreira FIFA")]
-[assembly: System.Reflection.AssemblyProduct("Carreira FIFA")]
-[assembly: System.Reflection.AssemblyVersion("8.0.0.0")]
+[assembly: System.Reflection.AssemblyTitle("Auxiliar de Carreira")]
+[assembly: System.Reflection.AssemblyProduct("Auxiliar de Carreira")]
+[assembly: System.Reflection.AssemblyVersion("9.0.0.0")]
 
 static class Programa
 {
-    public const int VERSAO_EXE = 8;
+    public const int VERSAO_EXE = 9;
     // Endereço da pasta pública com versao.json e os arquivos do app. Vazio = sem atualização.
     public static string UPDATE_URL = "https://raw.githubusercontent.com/arturdesouza27-dot/carreiras/main/app";
 
@@ -67,7 +67,7 @@ static class Programa
         var tm = new Thread(() => { while (true) { mostrar.WaitOne(); try { UI.BeginInvoke(new Action(Janela.Focar)); } catch { } } });
         tm.IsBackground = true; tm.Start();
         Atualizador.IniciarEmSegundoPlano();
-        if (!semJanela) { var ta = new Thread(() => { try { Instalar.Atalho(false); } catch { } }); ta.IsBackground = true; ta.Start(); }
+        if (!semJanela) { var ta = new Thread(() => { try { Instalar.Atalho(false); } catch { } try { Instalar.Renomear(); } catch { } }); ta.IsBackground = true; ta.Start(); }
         Application.Run(UI);
         Processos.MatarTodos();
         Voz.Parar();
@@ -79,7 +79,7 @@ static class Programa
     {
         if (!Directory.Exists(AppDir) || !File.Exists(Path.Combine(AppDir, "index.html")))
         {
-            MessageBox.Show("A pasta \"app\" não está ao lado do programa.\nExtraia o .zip inteiro antes de abrir.", "Carreira FIFA", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show("A pasta \"app\" não está ao lado do programa.\nExtraia o .zip inteiro antes de abrir.", "Auxiliar de Carreira", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Application.Exit(); return;
         }
         // janela própria com o motor do Edge embutido (WebView2); se faltar, abre pelo Edge
@@ -102,7 +102,7 @@ static class Programa
         string nav = Navegador();
         if (nav == null)
         {
-            MessageBox.Show("Não achei o Microsoft Edge nem o Google Chrome neste PC.", "Carreira FIFA", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show("Não achei o Microsoft Edge nem o Google Chrome neste PC.", "Auxiliar de Carreira", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Application.Exit(); return;
         }
         string perfil = Path.Combine(Dados, "janela");
@@ -256,7 +256,7 @@ class Ui : Form
         Opacity = 0; Size = new Size(1, 1);
         Tray = new NotifyIcon();
         try { Tray.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { Tray.Icon = SystemIcons.Application; }
-        Tray.Text = "Carreira FIFA";
+        Tray.Text = "Auxiliar de Carreira";
         Tray.Visible = true;
         Tray.DoubleClick += (s, e) => Janela.Focar();
         // clicar no aviso abre o app na aba certa
@@ -329,7 +329,7 @@ class Ui : Form
     public void Aviso(string titulo, string texto, string link)
     {
         linkAviso = link ?? "";
-        Tray.BalloonTipTitle = string.IsNullOrEmpty(titulo) ? "Carreira FIFA" : titulo;
+        Tray.BalloonTipTitle = string.IsNullOrEmpty(titulo) ? "Auxiliar de Carreira" : titulo;
         Tray.BalloonTipText = string.IsNullOrEmpty(texto) ? " " : (texto.Length > 250 ? texto.Substring(0, 250) : texto);
         Tray.ShowBalloonTip(6000);
         // por cima do jogo (janela sem bordas), sem tirar o foco dele
@@ -355,7 +355,7 @@ class Faixa : Form
     {
         var g = e.Graphics; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         using (var b = new SolidBrush(Color.FromArgb(76, 208, 125))) g.FillRectangle(b, 0, 0, 6, Height);
-        using (var f1 = new Font("Segoe UI", 8.5f, FontStyle.Bold)) TextRenderer.DrawText(g, "CARREIRA", f1, new Point(18, 9), Color.FromArgb(150, 160, 172));
+        using (var f1 = new Font("Segoe UI", 8.5f, FontStyle.Bold)) TextRenderer.DrawText(g, "AUXILIAR DE CARREIRA", f1, new Point(18, 9), Color.FromArgb(150, 160, 172));
         using (var f2 = new Font("Segoe UI", 10.5f, FontStyle.Bold)) TextRenderer.DrawText(g, txt, f2, new Rectangle(18, 27, Width - 30, Height - 32), Color.White, TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
     }
     public static void Mostrar(string t)
@@ -393,7 +393,7 @@ static class Janela
         {
             if (!IsWindowVisible(h)) return true;
             var sb = new StringBuilder(256); GetWindowText(h, sb, 256);
-            if (sb.ToString().StartsWith("Carreira FIFA")) { achou = h; return false; }
+            if (sb.ToString().StartsWith("Auxiliar de Carreira")) { achou = h; return false; }
             return true;
         }, IntPtr.Zero);
         if (achou != IntPtr.Zero) { if (IsIconic(achou)) ShowWindow(achou, 9); SetForegroundWindow(achou); }
@@ -479,18 +479,36 @@ static class Processos
 // "instalação": atalhos no Menu Iniciar (sozinho) e na Área de trabalho (quando pedir)
 static class Instalar
 {
-    static string Lnk(bool mesa)
+    static string Lnk(bool mesa) { return Lnk(mesa, "Auxiliar de Carreira.lnk"); }
+    static string Lnk(bool mesa, string nome)
     {
         var dir = mesa ? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
                        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "");
-        return Path.Combine(dir, "Carreira FIFA.lnk");
+        return Path.Combine(dir, nome);
     }
+    static string Alvo(string lnk)
+    {
+        object sh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+        try
+        {
+            object a = sh.GetType().InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, sh, new object[] { lnk });
+            try { return a.GetType().InvokeMember("TargetPath", System.Reflection.BindingFlags.GetProperty, null, a, null) as string; }
+            finally { Marshal.FinalReleaseComObject(a); }
+        }
+        finally { Marshal.FinalReleaseComObject(sh); }
+    }
+    // área de trabalho: só atualiza se a pessoa já tinha o atalho antigo
+    public static void Renomear() { var v = Lnk(true, "Carreira FIFA.lnk"); if (File.Exists(v) && string.Equals(Alvo(v), Application.ExecutablePath, StringComparison.OrdinalIgnoreCase)) Atalho(true); }
     public static bool Existe(bool mesa) { return File.Exists(Lnk(mesa)); }
     public static void Atalho(bool mesa)
     {
         var lnk = Lnk(mesa);
         var exe = Application.ExecutablePath;
         if (File.Exists(lnk) && !mesa) return;
+        // atalho com o nome antigo: troca pelo novo, só se ele abre este mesmo programa
+        var velho = Lnk(mesa, "Carreira FIFA.lnk");
+        var trocar = File.Exists(velho) && string.Equals(Alvo(velho), exe, StringComparison.OrdinalIgnoreCase);
+        if (File.Exists(velho) && !trocar && !mesa) return;
         var tipo = Type.GetTypeFromProgID("WScript.Shell");
         object sh = Activator.CreateInstance(tipo);
         try
@@ -500,8 +518,9 @@ static class Instalar
             ta.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, a, new object[] { exe });
             ta.InvokeMember("WorkingDirectory", System.Reflection.BindingFlags.SetProperty, null, a, new object[] { Programa.Base });
             ta.InvokeMember("IconLocation", System.Reflection.BindingFlags.SetProperty, null, a, new object[] { exe + ",0" });
-            ta.InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, a, new object[] { "Carreira FIFA - companheiro do modo carreira" });
+            ta.InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, a, new object[] { "Auxiliar de Carreira - companheiro do modo carreira" });
             ta.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, a, null);
+            if (trocar && File.Exists(lnk)) File.Delete(velho);
             Marshal.FinalReleaseComObject(a);
         }
         finally { Marshal.FinalReleaseComObject(sh); }

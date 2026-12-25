@@ -88,7 +88,7 @@ const DK={
     async set(o){handlers.tray=(o.menu||[]).map(m=>m.click);await api('tray/menu',{menu:(o.menu||[]).map(m=>m.label)})},
     async remove(){handlers.tray=[];await api('tray/menu',{menu:null})}
   },
-  notification:{show:o=>api('aviso',{title:o.title||'Carreira FIFA',body:o.body||'',link:o.link||''})},
+  notification:{show:o=>api('aviso',{title:o.title||'Auxiliar de Carreira',body:o.body||'',link:o.link||''})},
   ditado:()=>api('ditado'),
   window:{show:()=>api('focar')},
   permissions:{state:async()=> 'granted',request:async l=>Object.fromEntries((l||[]).map(k=>[k,'granted'])),manage:async()=>{}},
@@ -147,7 +147,7 @@ NATIVO.voz=VZ;
         else if(e.tipo==='aviso'&&e.link){if(location.hash!==e.link)location.hash=e.link}
         else if(e.tipo==='tray'){const f=handlers.tray[e.i];if(f)try{f()}catch(x){}}
         else if(e.tipo==='atualizado')faixa(`Chegou a versão ${e.versao} do app${e.notas?': '+e.notas:''}.`,'Recarregar agora',()=>location.reload());
-        else if(e.tipo==='programa')faixa('O programa foi atualizado. Feche e abra o Carreira FIFA para terminar.','Ok',null);
+        else if(e.tipo==='programa')faixa('O programa foi atualizado. Para terminar: botão direito no ícone da bandeja, Sair, e abra o Auxiliar de Carreira de novo.','Ok',null);
       }
     }catch(x){await new Promise(r=>setTimeout(r,3000))}
   }

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Carreira FIFA 17</title>
+<title>Auxiliar de Carreira</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2088%2088%22%20width%3D%2288%22%20height%3D%2288%22%20aria-hidden%3D%22true%22%20style%3D%22flex%3Anone%22%3E%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2218%22%20fill%3D%22%2304342c%22/%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%227%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%2064L30%2024L46%2064M20%2051H40%22%20stroke%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M74%2034A16%2016%200%201%200%2074%2058%22%20stroke%3D%22%23fac775%22/%3E%3Cpath%20d%3D%22M58%2022L70%2012L73%2025%22%20stroke%3D%22%23fac775%22%20stroke-width%3D%224%22/%3E%3C/g%3E%3C/svg%3E">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access","shortcuts","notifications","menu-bar"]}</script>
 <meta name="claude:search" content="Companheiro de modo carreira do FIFA 17 para PC: lê o arquivo de save da carreira e prints das telas do jogo, mostra elenco, notícias, tabela e jogos, e usa IA para escrever notícias, coletivas de imprensa e relatórios de olheiro. Visual de jornal esportivo em verde gramado e amarelo placar. Também chamado de diário de carreira, gerenciador de time, RPG de técnico de futebol.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2706,7 +2707,7 @@ async function startAuto(){
   try{AUTO.cap=DK.childProcess.spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',P_(workDir(),'captura.ps1'),'-out',P_(workDir(),'ring'),'-proc',jogoProc()]);AUTO.cap.on('error',e=>alog('Captura parou: '+e.message));AUTO.cap.on('exit',()=>{AUTO.cap=null})}catch(e){alog('Captura indisponível: '+e.message)}
   // tecla de atalho
   if((await DK.permissions.state('shortcuts').catch(()=>''))!=='denied')regAtalho().catch(()=>{});
-  DK.tray?.set({icon:(()=>{const c=document.createElement('canvas');c.width=c.height=32;const k=c.getContext('2d');k.fillStyle='#000';k.beginPath();k.arc(16,16,13,0,7);k.fill();return c.toDataURL('image/png')})(),title:'Carreira FIFA 17',toolTip:'Lendo o save e os prints automaticamente',menu:[{label:'Tirar print agora ('+atalhoTxt()+')',click:()=>captureNow().catch(()=>{})},{label:'Abrir o app',click:()=>DK.window.show()}]}).catch(()=>{});
+  DK.tray?.set({icon:(()=>{const c=document.createElement('canvas');c.width=c.height=32;const k=c.getContext('2d');k.fillStyle='#000';k.beginPath();k.arc(16,16,13,0,7);k.fill();return c.toDataURL('image/png')})(),title:'Auxiliar de Carreira',toolTip:'Lendo o save e os prints automaticamente',menu:[{label:'Tirar print agora ('+atalhoTxt()+')',click:()=>captureNow().catch(()=>{})},{label:'Abrir o app',click:()=>DK.window.show()}]}).catch(()=>{});
   if(!S.career.seenCap)S.career.seenCap=Date.now();
   AUTO.timers.push(setInterval(()=>pollSave().catch(e=>alog('Save: '+e.message)),12000));
   AUTO.timers.push(setInterval(()=>pollCaptures().catch(()=>{}),8000));
@@ -2795,7 +2796,7 @@ document.addEventListener('click',async e=>{
   const id=e.target.id;
   if(id==='sc-real'){try{const n=await realTargets(true,e.target);toast(n?`${n} nomes novos na lista de observação.`:'Nenhum nome novo encontrado no banco do jogo.')}catch(x){}return}
   if(id==='c-go'){const pp=S.career.pressPend;if(pp)startPress(pp.tipo,pp.tema,4,e.target);return}
-  if(id==='a-inst'){const r=await DK.install.request().catch(()=>'failed');if(r==='installed')toast('Instalando. Depois abra o app "Carreira FIFA 17".');return}
+  if(id==='a-inst'){const r=await DK.install.request().catch(()=>'failed');if(r==='installed')toast('Instalando. Depois abra o app "Auxiliar de Carreira".');return}
   if(id==='a-open'){DK.install.open?.().catch(()=>{});return}
   if(id==='a-perm'){try{const st=await DK.permissions.request(['full-access','shortcuts','notifications','menu-bar']);AUTO.perm=st['full-access'];if(AUTO.perm==='denied')await DK.permissions.manage();AUTO.perm=await DK.permissions.state('full-access');rAuto();if(AUTO.perm==='granted'){S.career.autoOff=false;await saveDoc('career');startAuto()}}catch(x){toast('Não consegui pedir a permissão: '+x.message)}return}
   if(id==='a-tog'){if(AUTO.run){stopAuto();S.career.autoOff=true}else{S.career.autoOff=false;startAuto()}await saveDoc('career');rAuto();return}
@@ -4653,7 +4654,7 @@ function txtV45(k,c){
 
 // ---------- v45: backup da carreira (exportar e importar) ----------
 async function exportaCarreira(){
-  const pacote={app:'Carreira FIFA',v:1,em:new Date().toISOString(),jogo:jogo(),clube:S.game?.clube?.nome||'',
+  const pacote={app:'Auxiliar de Carreira',v:1,em:new Date().toISOString(),jogo:jogo(),clube:S.game?.clube?.nome||'',
     docs:{career:S.career,game:S.game,names:S.names,tabela:S.tabela},lists:{}};
   for(const k of LISTS)if(k!=='fotos'&&k!=='escudos')pacote.lists[k]=S[k]||[];
   const nome=`carreira-${norm(jogo()).replace(/ /g,'')}-${norm(S.game?.clube?.nome||'clube').replace(/ /g,'-')}-${new Date().toISOString().slice(0,10)}.json`;
@@ -4663,8 +4664,8 @@ async function exportaCarreira(){
   toast(`Backup baixado: ${nome}`,5000);
 }
 async function importaCarreira(file){
-  let p;try{p=JSON.parse(await file.text())}catch(e){toast('Esse arquivo não é um backup do Carreira FIFA.');return}
-  if(p?.app!=='Carreira FIFA'||!p.docs?.career){toast('Esse arquivo não é um backup do Carreira FIFA.');return}
+  let p;try{p=JSON.parse(await file.text())}catch(e){toast('Esse arquivo não é um backup do Auxiliar de Carreira.');return}
+  if(!['Auxiliar de Carreira','Carreira FIFA'].includes(p?.app)||!p.docs?.career){toast('Esse arquivo não é um backup do Auxiliar de Carreira.');return}
   if(!await confirmar(`Importar a carreira ${p.jogo||''} · ${p.clube||''}? Ela entra como uma carreira nova; as outras continuam como estão.`))return;
   const id=uid(),J=x=>JSON.parse(JSON.stringify(x));
   for(const k of ['career','game','names','tabela'])if(p.docs[k])await slotDoc(id,k).set(J(p.docs[k]));
@@ -4748,9 +4749,9 @@ function desenhaMenu(pre){
       <div><label for="m46-h">História do técnico</label><select id="m46-h"><option value="">Começar do zero (não levar nada)</option>${L.filter(x=>x.clube).map(x=>`<option value="${x.id}"${M46.herdar===x.id?' selected':''}>Levar de: ${esc(x.jogo)} · ${esc(x.clube)}</option>`).join('')}</select></div>
       <p class="note" style="color:#9aa6b2;margin:0">${esc(j)} · ${M46.save?'save escolhido':'sem save por enquanto'}. Cada carreira tem elenco, mensagens, notícias, jogos, olheiros e troféus próprios. Levar a história só copia a linha do tempo, os troféus e a reputação do técnico.</p>
       <div class="nav46"><button type="button" class="ghost" data-m46-passo="2">‹ Voltar</button><button class="pri">Começar carreira ▶</button></div></form>`;
-    corpo=`${primeiraVez()?`<div class="bv46"><h3>Bem-vindo ao Carreira FIFA</h3><ol><li>Escolha o FIFA e o save da sua carreira.</li><li>Jogue normalmente: o app lê o save e os prints sozinho.</li><li>Notícias, coletivas, diretoria e olheiros acompanham o que acontece.</li></ol></div>`:''}<div class="wz"><div class="wz-s">${passos.map((p,i)=>`<span class="${i+1===P?'on':''}">${p}</span>`).join('')}</div>${w}</div>`;
+    corpo=`${primeiraVez()?`<div class="bv46"><h3>Bem-vindo ao Auxiliar de Carreira</h3><ol><li>Escolha o FIFA e o save da sua carreira.</li><li>Jogue normalmente: o app lê o save e os prints sozinho.</li><li>Notícias, coletivas, diretoria e olheiros acompanham o que acontece.</li></ol></div>`:''}<div class="wz"><div class="wz-s">${passos.map((p,i)=>`<span class="${i+1===P?'on':''}">${p}</span>`).join('')}</div>${w}</div>`;
   }
-  el.innerHTML=`<div class="m46" role="dialog" aria-modal="true" aria-labelledby="m46-t"><div class="m46-h"><div><small>Carreira FIFA</small><h2 id="m46-t">${pre?esc(pre)+' aberto':'Modo carreira'}</h2></div>${tem?'<button class="x46" id="cm-x">Fechar (Esc)</button>':''}</div>
+  el.innerHTML=`<div class="m46" role="dialog" aria-modal="true" aria-labelledby="m46-t"><div class="m46-h"><div><small style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><svg viewBox="0 0 88 88" width="34" height="34" aria-hidden="true" style="flex:none"><rect width="88" height="88" rx="18" fill="#04342c"/><g fill="none" stroke-width="7" stroke-linejoin="round"><path d="M14 64L30 24L46 64M20 51H40" stroke="#fff"/><path d="M74 34A16 16 0 1 0 74 58" stroke="#fac775"/><path d="M58 22L70 12L73 25" stroke="#fac775" stroke-width="4"/></g></svg>Auxiliar de Carreira</small><h2 id="m46-t">${pre?esc(pre)+' aberto':'Modo carreira'}</h2></div>${tem?'<button class="x46" id="cm-x">Fechar (Esc)</button>':''}</div>
     <div class="m46-t" role="tablist">${abas.map(a=>`<button role="tab" data-m46-aba="${a[0]}" aria-selected="${M46.aba===a[0]}">${a[1]}</button>`).join('')}</div><div class="m46-b">${corpo}</div></div>`;
 }
 async function carregaSaves46(){const j=M46.jogo;M46.saves=null;desenhaMenu();let L=[];
