@@ -1,8 +1,8 @@
 {
- "versao": 60,
- "notas": "v60: cara de jogo. Menu inicial em blocos, campo inclinado no Elenco, abertura do dia de jogo, setas e controle, sons, botão Início, print no F8 e fotos maiores para quem tem os pacotes no PC",
+ "versao": 61,
+ "notas": "v61: Jogos, Mercado, Mídia e Clube com cara de jogo; amistoso da pré-temporada aparece no calendário; estante com os títulos reais do clube",
  "arquivos": {
-  "index.html": "d648317692b98fc55956520343a85c0468e0d5b190cb064407946a5817fd7fb2",
+  "index.html": "548f3db18318b9c6489e0a3f7f2514b4f6940463889885d9cb93f2f26b465bcd",
   "nativo.js": "457c70292626625dd13a6a879e863e82393913e35b664e76964ec5f582e740ed",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "4af079dad97f2c5b1aba91aaf36eb528f3dece46e842320e71b7bcd1846e2491",
