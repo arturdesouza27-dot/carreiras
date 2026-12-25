@@ -1,4 +1,4 @@
-// Carreira FIFA - programa de PC
+﻿// Carreira FIFA - programa de PC
 // Servidor local (127.0.0.1) que serve o app, guarda os dados em arquivos,
 // fala com a IA (chave do usuário), tira prints por atalho e se atualiza sozinho.
 using System;
@@ -19,11 +19,11 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Carreira FIFA")]
 [assembly: System.Reflection.AssemblyProduct("Carreira FIFA")]
-[assembly: System.Reflection.AssemblyVersion("7.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("8.0.0.0")]
 
 static class Programa
 {
-    public const int VERSAO_EXE = 7;
+    public const int VERSAO_EXE = 8;
     // Endereço da pasta pública com versao.json e os arquivos do app. Vazio = sem atualização.
     public static string UPDATE_URL = "https://raw.githubusercontent.com/arturdesouza27-dot/carreiras/main/app";
 
@@ -47,8 +47,11 @@ static class Programa
         try { var old = Application.ExecutablePath + ".old"; if (File.Exists(old)) File.Delete(old); } catch { }
 
         bool novo;
-        mtx = new Mutex(true, "CarreiraFIFA_" + Base.GetHashCode().ToString("x"), out novo);
-        if (!novo) { Janela.Focar(); return; }
+        var id = "CarreiraFIFA_" + Base.GetHashCode().ToString("x");
+        mtx = new Mutex(true, id, out novo);
+        // já está aberto (talvez na bandeja): pede para o que está rodando mostrar a janela
+        var mostrar = new EventWaitHandle(false, EventResetMode.AutoReset, id + "_mostrar");
+        if (!novo) { mostrar.Set(); return; }
 
         Config.Ler();
         if (!string.IsNullOrEmpty(Config.UpdateUrl)) UPDATE_URL = Config.UpdateUrl;
@@ -57,9 +60,12 @@ static class Programa
 
         Application.EnableVisualStyles();
         UI = new Ui();
+        var pronta = UI.Handle; // cria a janela interna já: os outros trechos dependem dela
         bool semJanela = Array.IndexOf(args, "--sem-janela") >= 0; // usado só em testes
         var t = new Thread(() => { Thread.Sleep(300); if (!semJanela) UI.BeginInvoke(new Action(AbrirJanela)); });
         t.IsBackground = true; t.Start();
+        var tm = new Thread(() => { while (true) { mostrar.WaitOne(); try { UI.BeginInvoke(new Action(Janela.Focar)); } catch { } } });
+        tm.IsBackground = true; tm.Start();
         Atualizador.IniciarEmSegundoPlano();
         if (!semJanela) { var ta = new Thread(() => { try { Instalar.Atalho(false); } catch { } }); ta.IsBackground = true; ta.Start(); }
         Application.Run(UI);
@@ -196,6 +202,7 @@ static class Programa
 static class Config
 {
     public static string Provedor = "", Modelo = "", UpdateUrl = "";
+    public static bool Bandeja = true, AvisouBandeja = false;
     static byte[] chaveCifrada;
     static string Arq { get { return Path.Combine(Programa.Dados, "config.json"); } }
 
@@ -206,6 +213,7 @@ static class Config
             if (!File.Exists(Arq)) return;
             var d = Programa.J.Deserialize<Dictionary<string, object>>(File.ReadAllText(Arq, Encoding.UTF8));
             Provedor = S(d, "provedor"); Modelo = S(d, "modelo"); UpdateUrl = S(d, "updateUrl");
+            Bandeja = S(d, "bandeja") != "nao"; AvisouBandeja = S(d, "avisouBandeja") == "sim";
             var c = S(d, "chave"); if (c != "") chaveCifrada = Convert.FromBase64String(c);
         }
         catch { }
@@ -214,7 +222,7 @@ static class Config
 
     public static void Salvar()
     {
-        var d = Programa.D("provedor", Provedor, "modelo", Modelo, "updateUrl", UpdateUrl, "chave", chaveCifrada == null ? "" : Convert.ToBase64String(chaveCifrada));
+        var d = Programa.D("provedor", Provedor, "modelo", Modelo, "updateUrl", UpdateUrl, "bandeja", Bandeja ? "sim" : "nao", "avisouBandeja", AvisouBandeja ? "sim" : "nao", "chave", chaveCifrada == null ? "" : Convert.ToBase64String(chaveCifrada));
         File.WriteAllText(Arq, Programa.J.Serialize(d), Encoding.UTF8);
     }
 
@@ -266,6 +274,9 @@ class Ui : Form
         m.Items.Add("Abrir o app", null, (s, e) => Janela.Focar());
         m.Items.Add("Procurar atualização", null, (s, e) => ThreadPool.QueueUserWorkItem(_ => Atualizador.Verificar(true)));
         m.Items.Add("Abrir pasta dos dados", null, (s, e) => Process.Start("explorer.exe", "\"" + Programa.Dados + "\""));
+        var bj = new ToolStripMenuItem("Continuar na bandeja ao fechar") { Checked = Config.Bandeja };
+        bj.Click += (s, e) => { Config.Bandeja = !Config.Bandeja; bj.Checked = Config.Bandeja; try { Config.Salvar(); } catch { } };
+        m.Items.Add(bj);
         m.Items.Add("Sair", null, (s, e) => { try { if (Programa.Edge != null && !Programa.Edge.HasExited) Programa.Edge.CloseMainWindow(); } catch { } Application.Exit(); });
         Tray.ContextMenuStrip = m;
     }
@@ -321,6 +332,35 @@ class Ui : Form
         Tray.BalloonTipTitle = string.IsNullOrEmpty(titulo) ? "Carreira FIFA" : titulo;
         Tray.BalloonTipText = string.IsNullOrEmpty(texto) ? " " : (texto.Length > 250 ? texto.Substring(0, 250) : texto);
         Tray.ShowBalloonTip(6000);
+        // por cima do jogo (janela sem bordas), sem tirar o foco dele
+        if (Tray.BalloonTipText.Trim() != "" && !Janela.AppNaFrente()) Faixa.Mostrar(Tray.BalloonTipText);
+    }
+}
+
+/* ---------------- faixa de aviso por cima do jogo ---------------- */
+class Faixa : Form
+{
+    static Faixa atual;
+    string txt;
+    protected override bool ShowWithoutActivation { get { return true; } }
+    protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x08000000 | 0x80 | 0x20 | 0x8; return c; } } // não ativa, fora do Alt+Tab, deixa o clique passar, sempre no topo
+    Faixa(string t)
+    {
+        txt = t; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; DoubleBuffered = true;
+        BackColor = Color.FromArgb(14, 17, 22); Opacity = 0.94; Size = new Size(460, 78);
+        var a = Screen.PrimaryScreen.Bounds; Location = new Point(a.Right - Width - 24, a.Top + 24);
+        var tm = new System.Windows.Forms.Timer { Interval = 5000 }; tm.Tick += (s, e) => { tm.Stop(); Close(); }; tm.Start();
+    }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        using (var b = new SolidBrush(Color.FromArgb(76, 208, 125))) g.FillRectangle(b, 0, 0, 6, Height);
+        using (var f1 = new Font("Segoe UI", 8.5f, FontStyle.Bold)) TextRenderer.DrawText(g, "CARREIRA", f1, new Point(18, 9), Color.FromArgb(150, 160, 172));
+        using (var f2 = new Font("Segoe UI", 10.5f, FontStyle.Bold)) TextRenderer.DrawText(g, txt, f2, new Rectangle(18, 27, Width - 30, Height - 32), Color.White, TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+    }
+    public static void Mostrar(string t)
+    {
+        try { if (atual != null && !atual.IsDisposed) atual.Close(); atual = new Faixa(t); atual.Show(); } catch { }
     }
 }
 
@@ -334,8 +374,20 @@ static class Janela
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
 
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    public static bool AppNaFrente() { var p = Programa.Principal; return p != null && !p.IsDisposed && p.Visible && GetForegroundWindow() == p.Handle; }
+
     public static void Focar()
     {
+        var pr = Programa.Principal;
+        if (pr != null && !pr.IsDisposed)
+        {
+            // pode estar escondida na bandeja
+            if (pr.InvokeRequired) { pr.BeginInvoke(new Action(Focar)); return; }
+            if (!pr.Visible) pr.Show();
+            if (pr.WindowState == FormWindowState.Minimized) ShowWindow(pr.Handle, 9);
+            pr.Activate(); SetForegroundWindow(pr.Handle); return;
+        }
         IntPtr achou = IntPtr.Zero;
         EnumWindows((h, p) =>
         {

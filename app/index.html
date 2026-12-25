@@ -709,6 +709,27 @@ body[data-view=inicio] #fab{display:none}
 :root[data-corfifa][data-era] #areas a.on,:root[data-corfifa][data-era] #areas a[aria-current]{background:var(--g)!important;color:var(--on)!important}
 :root[data-corfifa][data-era] #areas a.on *,:root[data-corfifa][data-era] #areas a[aria-current] *{color:var(--on)!important}
 :root[data-corfifa="claro"][data-era] main button:not(.pri),:root[data-corfifa="claro"][data-era] .cm button:not(.pri){color:var(--ink)!important;border-color:var(--line)!important;background:var(--paper)!important}
+/* v52: prancheta do elenco */
+.prc{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:18px;align-items:start}
+@media(max-width:1000px){.prc{grid-template-columns:minmax(0,1fr)}}
+.prc .campo{max-width:none;aspect-ratio:68/70;margin:0}
+.prc .cp-pj{width:88px;cursor:grab;touch-action:none;user-select:none;background:none;border:0;padding:0;min-height:0;color:#fff;box-shadow:none;text-transform:none;letter-spacing:0}
+.prc .cp-pj img{pointer-events:none}
+.prc .cp-pj img,.prc .cp-ini{width:54px;height:54px;border-width:3px}
+.prc .f1 img,.prc .f1 .cp-ini{border-color:#4cd07d}.prc .f2 img,.prc .f2 .cp-ini{border-color:#ffc83d}.prc .f3 img,.prc .f3 .cp-ini{border-color:#ff5d52}
+.prc .cp-pj small{background:rgba(0,0,0,.55);border-radius:4px;padding:1px 6px;font-weight:700;opacity:1}
+.prc .sel img,.prc .sel .cp-ini{outline:3px solid #fff;outline-offset:2px}.prc .alvo{filter:brightness(1.35)}
+.prc .cp-pj.mov{opacity:.35}
+#pr-fant{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;overflow:hidden;border:3px solid #fff;background:#222;display:grid;place-items:center;color:#fff;font-weight:800}#pr-fant img{width:100%;height:100%;object-fit:cover}
+.prc-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px}
+.prc-j{display:flex;gap:8px;align-items:center;text-align:left;min-height:46px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--soft,rgba(255,255,255,.05));color:var(--ink);cursor:grab;touch-action:none;user-select:none;font-weight:600;text-transform:none;letter-spacing:0;box-shadow:none;overflow:hidden}
+.prc-j img,.prc-j .cp-ini{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;border:0;background:rgba(0,0,0,.3);pointer-events:none;display:grid;place-items:center}
+.prc-j span.n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.15}.prc-j span.n small{display:block;opacity:.75;font-size:12px}
+.prc-j.sel{outline:3px solid var(--y,#ffd21f)}.prc-j.alvo{border-color:var(--y,#ffd21f)}.prc-j.les{opacity:.55}
+.prc-s{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.prc-s div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.prc-s b{display:block;font-size:16px}
+.prc-f{display:flex;flex-direction:column;gap:6px}.prc-f button{display:grid;grid-template-columns:118px 1fr auto;gap:10px;align-items:center;min-height:38px;padding:4px 10px;text-align:left;font-size:14px}
+.prc-f i{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:block}.prc-f i u{display:block;height:100%;background:var(--y,#ffd21f)}
+.prc-t{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.prc-t button{min-height:38px;padding:0 14px}
 </style>
 <style id="v46css">
 /* ===== v46: cor do time em todos os formatos + traços de cada FIFA ===== */
@@ -1342,7 +1363,7 @@ const anoReal=()=>+String(seasonReal()).slice(0,4)||+String(gd()).slice(0,4)||20
 const PN={N:null,fonte:'',qtd:0,patchN:null,baseN:null};
 const nameOf=p=>S.names.byId?.[p.id]?.n||'';
 const label=p=>nameOf(p)||`Jogador #${p.id}`;
-const fotoOf=id=>S.fotos.find(f=>f.pid==id)?.img||(lerSave()&&id<9000000&&(patchOn()?(PK.rostos[id]||(pack('rostos',id),'')):rosto2016(id)))||'';
+const fotoOf=id=>S.fotos.find(f=>f.pid==id)?.img||(lerSave()&&id<9000000&&(patchOn()?(PK.rostos[id]||(pack('rostos',id),'')):rosto2016(id)))||(!lerSave()&&packOk()&&id<9000000&&(PK.rostos[id]||(pack('rostos',id),'')))||'';
 // sem patch: foto real do pacote do Football Manager 2017 (se existir e estiver ligada); senão a miniface do FIFA 17
 function rosto2016(id){if(S.career?.rostoFM!==false){const f=PK.rostosfm[id];if(f)return f;if(!PK.load['rostosfm'+(id%32)])pack('rostosfm',id)}return PK.rostos2016[id]||(pack('rostos2016',id),'')}
 // escudos e uniformes tirados dos arquivos do jogo/patch (pacotes por time em pack/), carregados sob demanda
@@ -1354,11 +1375,13 @@ function tidByName(n){const a=norm(n);if(!a||!packOk())return 0;const L=times();
 const myTid=()=>S.game?.clube?.id||tidByName(S.game?.clube?.nome);let PKt=0;
 function pack(kind,tid){tid=+tid;if(!tid||tid>=9000000||!packOk())return;const s=tid%(kind.startsWith('rostos')?32:8),k=kind+s;if(PK.load[k])return;PK.load[k]=fetch(`pack/${kind}-${s}.json`).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(PK[kind],j);PK.ok[k]=1;clearTimeout(PKt);PKt=setTimeout(()=>{render()},60)}).catch(()=>{})}
 // sem patch: escudo de 2016 tirado do jogo original (identificado por comparação); se não houver, o do patch
-// clubes que trocaram de escudo depois de 2016 e cujo escudo da época não está nos arquivos do jogo: na carreira de 2016 mostram o genérico, nunca o atual
-const CREST_MUDOU=new Set([2,45,62,68,71,143,231,379,436,605,687,691,693,820,1330,1356,1367,1473,1477,1478,1796,1809,1843,1848,1862,1925,2038,10032,110062,110374,110915,112391]);
-function crestOf(tid){const own=S.escudos.find(e=>e.tid==tid)?.img;if(own)return own;
-  if(lerSave()&&!patchOn()){const e=PK.escudos2016[tid];if(e)return e;pack('escudos2016',tid);if(packOk()&&+tid<9000000&&!PK.ok['escudos2016'+(+tid%8)])return '';if(CREST_MUDOU.has(+tid))return ''}
-  return PK.escudos[tid]||(pack('escudos',tid),'')}
+// imagens do pacote atual que são logos de campeonato, não de clube
+const CREST_RUIM=new Set([39,203,210,212,224,226,330,820]);
+function crestOf(tid){const own=S.escudos.find(e=>e.tid==tid)?.img;if(own)return own;const E=t=>PK.ok[t+(+tid%8)],epoca=lerSave()&&!patchOn();
+  if(epoca){const e=PK.escudos2016[tid];if(e)return e;pack('escudos2016',tid);if(packOk()&&+tid<9000000&&!E('escudos2016'))return ''}
+  const a=CREST_RUIM.has(+tid)?'':PK.escudos[tid]||(pack('escudos',tid),'');if(a)return a;
+  // clube fora do pacote atual: usa o escudo que existir em vez do genérico
+  if(!epoca&&(CREST_RUIM.has(+tid)||E('escudos')))return PK.escudos2016[tid]||(pack('escudos2016',tid),'');return ''}
 const kitsOf=tid=>lerSave()&&!patchOn()?(PK.uniformes2016[tid]||(pack('uniformes2016',tid),null)):(PK.uniformes[tid]||(pack('uniformes',tid),null));
 const knownTeams=()=>{const g=S.game;return g?[{id:g.clube?.id,nome:g.clube?.nome},...(g.liga||[])]:[]};
 const crestByName=n=>{const a=norm(n);if(!a)return'';const t=knownTeams().find(t=>{const b=norm(t.nome);return b&&(a===b||a.includes(b)||b.includes(a))});const id=t?.id||tidByName(n);return id?crestOf(id):''};
@@ -1372,7 +1395,7 @@ function ctx(){
   const g=S.game||{},c=S.career||{},sq=(g.squad||[]).slice(0,20);
   const L=[];
   L.push(`Clube do usuário: ${club()} (${g.clube?.liga||'liga ?'}), temporada ${season()}, data atual no jogo ${fdate(g.gameDate)}.`);
-  L.push(`Técnico: ${c.nome||g.tecnico||'?'}${c.idade?', '+c.idade+' anos':''}${c.nac?', '+c.nac:''}. Estilo: ${c.estilo||'?'}. ${c.hist?'História: '+c.hist:''}`);
+  L.push(`Técnico: ${c.nome||g.tecnico||'?'}${c.idade?', '+c.idade+' anos':''}${c.nac?', '+c.nac:''}. Estilo: ${c.estilo||'?'}. ${histTec(c)?'História: '+histTec(c):''}`);
   if(c.obj)L.push(`Objetivo da diretoria: ${c.obj}.`);
   if(sq.length)L.push('Elenco (nome ou id, posição, overall/potencial, idade):\n'+sq.map(p=>`- ${label(p)} | ${p.pos} | ${p.ovr}/${p.pot} | ${p.idade} anos${p.titular?' | titular':''}${S.names.mood?.[p.id]?' | vestiário: '+S.names.mood[p.id]:''}`).join('\n'));
   if(sq.length)L.push('Personalidades no vestiário: '+sq.slice(0,18).map(p=>label(p)+' ('+traco(p)+')').join(', ')+'.');
@@ -1554,7 +1577,7 @@ function rImport(){
 function rTec(){
   const c=S.career;
   if(document.activeElement?.closest?.('#t-form'))return;
-  $('t-nome').value=c.nome||S.game?.tecnico||'';$('t-idade').value=c.idade||'';$('t-nac').value=c.nac||'';if(c.estilo)$('t-estilo').value=c.estilo;$('t-obj').value=c.obj||'';$('t-hist').value=c.hist||'';
+  $('t-nome').value=c.nome||S.game?.tecnico||'';$('t-idade').value=c.idade||'';$('t-nac').value=c.nac||'';if(c.estilo)$('t-estilo').value=c.estilo;$('t-obj').value=c.obj||'';$('t-hist').value=histTec(c);
   $('t-info').textContent=`${S.matches.length} jogos, ${S.news.length} notícias do app, ${S.pressers.length} coletivas, ${S.scout.length} jogadores observados. ${mode==='db'?(window.NATIVO?'Salvo na pasta "dados" do programa.':'Salvo na sua conta do Claude.'):'Salvo só neste navegador.'}`;
 }
 
@@ -2779,7 +2802,7 @@ document.addEventListener('click',async e=>{
 });
 
 /* ---------- técnico ---------- */
-$('t-form').addEventListener('submit',async e=>{e.preventDefault();Object.assign(S.career,{nome:$('t-nome').value.trim(),idade:$('t-idade').value,nac:$('t-nac').value.trim(),estilo:$('t-estilo').value,obj:$('t-obj').value.trim(),hist:$('t-hist').value.trim()});await saveDoc('career');document.activeElement.blur();render();toast('Técnico salvo.')});
+$('t-form').addEventListener('submit',async e=>{e.preventDefault();Object.assign(S.career,{nome:$('t-nome').value.trim(),idade:$('t-idade').value,nac:$('t-nac').value.trim(),estilo:$('t-estilo').value,obj:$('t-obj').value.trim(),histTec:$('t-hist').value.trim(),hist:typeof S.career.hist==='string'?{}:S.career.hist||{}});await saveDoc('career');document.activeElement.blur();render();toast('Técnico salvo.')});
 $('t-tema').onchange=async e=>{S.career.temaOff=!e.target.checked;await saveDoc('career');render()};
 $('t-copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup copiado. Guarde num bloco de notas.')}catch(e){toast('Não consegui copiar.')}};
 $('t-impb').onclick=async()=>{try{const v=JSON.parse($('t-imp').value);if(!(await dialog('Restaurar backup?','Isso substitui os dados atuais do app.')))return;S.career=v.career||{};S.game=v.game||null;S.names=v.names||{byId:{},mood:{}};S.tabela=v.tabela||null;for(const k of['career','game','names','tabela'])await saveDoc(k);for(const k of LISTS){for(const it of S[k])await delItem(k,it.id);for(const it of(v[k]||[]))await putItem(k,it)}$('t-imp').value='';render();toast('Backup restaurado.')}catch(e){toast('Esse backup não é válido.')}};
@@ -2873,7 +2896,7 @@ document.addEventListener('click',e=>{
   const u=e.target.closest('[data-uiv]');if(u){S.career.uiVer=+u.dataset.uiv;saveLater();render();return}
   if(e.target.closest('[data-compacto]')){toggleCompact();return}
   if(e.target.closest('[data-cal]')){loadCal(e.target.closest('[data-cal]')).catch(()=>{});return}
-  const pj=e.target.closest('[data-jogo]');if(pj){location.hash='clube';previa(pj.dataset.jogo,pj).catch(()=>{});return}
+  const pj=e.target.closest('button[data-jogo]');if(pj){location.hash='clube';previa(pj.dataset.jogo,pj).catch(()=>{});return}
 });
 
 /* prazos que passaram: a decisão é tomada por você */
@@ -3122,6 +3145,7 @@ document.addEventListener('click',e=>{
 $('vdlg').addEventListener('close',stopVideo);
 /* ---------- ficha do jogador (estilo Transfermarkt) ---------- */
 const hist=id=>S.career.hist?.[id];
+function histTec(c){return typeof c.hist==='string'?c.hist:c.histTec||''} // texto do técnico; c.hist é o histórico dos jogadores
 function statsCarreira(nome){
   const sob=norm(str(nome)).split(' ').filter(w=>w.length>2).pop();if(!sob)return null;
   let j=0,g=0;const notas=[];
@@ -4471,7 +4495,7 @@ const CORES_FIFA={
 const corFifaOn=()=>S.career.corFifa===true;
 {const _at=applyTheme;applyTheme=function(){
   _at();const de=document.documentElement,r=de.style,C=CORES_FIFA[jogo()];
-  de.dataset.jogo=jogo().replace(/\D/g,'')+(isFC()?'fc':'');
+  de.dataset.edicao=jogo().replace(/\D/g,'')+(isFC()?'fc':'');
   const time=getComputedStyle(de).getPropertyValue('--g').trim()||'#0b5d3b';r.setProperty('--time',time);
   if(!C||!corFifaOn()){delete de.dataset.corfifa;r.removeProperty('color-scheme');return}
   let [bg,pn,nav,ac,on,claro]=C;if(ac==='CLUBE'){ac=time;const m=(time.match(/[0-9a-f]{2}/gi)||['00','00','00']).map(h=>parseInt(h,16));on=(m[0]*.3+m[1]*.59+m[2]*.11)>150?'#111':'#fff'}de.dataset.corfifa=claro?'claro':'escuro';
@@ -4672,7 +4696,7 @@ const onDe=h=>lumHex(h)>.36?'#111':'#fff';
 // texto sobre a cor do time
 {const _at=applyTheme;applyTheme=function(){_at();try{const de=document.documentElement,g=getComputedStyle(de).getPropertyValue('--g').trim();if(g&&/^#/.test(g))de.style.setProperty('--on',onDe(g))}catch(e){}}}
 // guarda a cor do time na lista de carreiras (para o menu)
-let reg46=0;{const _r=render;render=function(){const x=_r.apply(this,arguments);try{const m=$('cm-menu');if(m&&!m.hidden&&m.classList.contains('cm46')&&M46.aba==='continuar'&&!m.querySelector('.cr46')&&!$('b-crest')?.hidden)desenhaMenu()}catch(e){}try{const e=regAtual(),c=getComputedStyle(document.documentElement).getPropertyValue('--time').trim();const bc=$('b-crest'),esc0=bc&&!bc.hidden&&bc.src&&bc.src.length<40000?bc.src:'';if(e&&c&&S.game?.clube&&(e.cor!==c||(esc0&&e.escudo!==esc0))&&mode==='db'){e.cor=c;if(esc0)e.escudo=esc0;clearTimeout(reg46);reg46=setTimeout(()=>regRef().set(REG).catch(()=>{}),1500)}}catch(e){}return x}}
+let reg46=0;{const _r=render;render=function(){const x=_r.apply(this,arguments);try{const m=$('cm-menu');if(m&&!m.hidden&&m.classList.contains('cm46')&&M46.aba==='continuar'&&!m.querySelector('.cr46')&&!$('b-crest')?.hidden)desenhaMenu()}catch(e){}try{const e=regAtual(),c=getComputedStyle(document.documentElement).getPropertyValue('--time').trim();const bc=$('b-crest'),esc0=bc&&!bc.hidden&&bc.src&&bc.src.length<120000?bc.src:'';if(e&&c&&S.game?.clube&&(e.cor!==c||(esc0&&e.escudo!==esc0))&&mode==='db'){e.cor=c;if(esc0)e.escudo=esc0;clearTimeout(reg46);reg46=setTimeout(()=>regRef().set(REG).catch(()=>{}),1500)}}catch(e){}return x}}
 
 // ---------- menu de carreiras, estilo modo carreira ----------
 let M46={aba:'continuar',passo:1,jogo:'',save:'',saves:null,tec:'',herdar:''};
@@ -4700,16 +4724,16 @@ function desenhaMenu(pre){
   const abas=[['continuar','Continuar',tem],['carregar',`Carregar carreira (${L.length})`,true],['nova','Nova carreira',true]].filter(a=>a[2]);
   let corpo='';
   if(M46.aba==='continuar'){
-    const bc=$('b-crest'),r=resumos46[at.id],src=crestByName(at.clube||club())||(at.id===REG.atual&&bc&&!bc.hidden&&bc.src)||at.escudo||'';
+    const bc=$('b-crest'),r=resumos46[at.id],src=at.id===REG.atual?crestOf(S.game?.clube?.id||0)||crestReg(at):crestReg(at);
     const outras=L.filter(x=>x.id!==at.id).slice(0,3);
     corpo=`<div class="m46-g"><button class="hero46" data-cm-abre="${at.id}">${src?`<img class="cr46" src="${esc(src)}" alt="">`:''}<span class="k">${esc(at.jogo)} · ${esc(r?.temp||season()||'')}</span><b>${esc(at.clube||club()||'Sua carreira')}</b><span class="k" style="letter-spacing:.06em;text-transform:none">${esc(at.tecnico||S.career.nome||'')}${at.ult?' · última vez em '+fData(at.ult):''}</span>
       <span class="st"><span><b>${r?r.v:'–'}</b>vitórias</span><span><b>${r?r.e:'–'}</b>empates</span><span><b>${r?r.d:'–'}</b>derrotas</span><span><b>${r?r.t:'–'}</b>títulos</span></span><span class="go">Continuar ▶</span></button>
-      <div class="side46">${outras.map(x=>`<button class="t46" data-cm-abre="${x.id}" style="--c:${esc(x.cor||'#556')}">${crestImg(crestByName(x.clube||'')||x.escudo||'',48)||`<span class="mav">${esc((x.clube||'?').slice(0,2).toUpperCase())}</span>`}<span><b>${esc(x.clube||'Clube ainda não lido')}</b><small>${esc(x.jogo)}${x.tecnico?' · '+esc(x.tecnico):''}</small><small>${x.ult?'usada em '+fData(x.ult):''}</small></span></button>`).join('')}
+      <div class="side46">${outras.map(x=>`<button class="t46" data-cm-abre="${x.id}" style="--c:${esc(x.cor||'#556')}">${crestImg(crestReg(x),48)||`<span class="mav">${esc((x.clube||'?').slice(0,2).toUpperCase())}</span>`}<span><b>${esc(x.clube||'Clube ainda não lido')}</b><small>${esc(x.jogo)}${x.tecnico?' · '+esc(x.tecnico):''}</small><small>${x.ult?'usada em '+fData(x.ult):''}</small></span></button>`).join('')}
       <button class="t46 add" data-m46-aba="nova"><span class="mav" style="background:#fff;color:#0b0e13;font-size:26px">+</span><span><b>Nova carreira</b><small>Outro jogo, outro clube ou outro save</small></span></button>
       ${L.length>4?`<button class="t46 add" data-m46-aba="carregar"><span class="mav">≡</span><span><b>Todas as carreiras</b><small>${L.length} salvas</small></span></button>`:''}</div></div>`;
     if(!r)resumo46(at.id).then(()=>{if(M46.aba==='continuar'&&!$('cm-menu').hidden)desenhaMenu()});
   }else if(M46.aba==='carregar'){
-    corpo=`<div class="l46">${L.map(x=>{const r=resumos46[x.id];if(!r)resumo46(x.id).then(()=>{if(M46.aba==='carregar'&&!$('cm-menu').hidden)desenhaMenu()});return `<div class="c46${x.id===REG.atual?' on':''}" style="--c:${esc(x.cor||'#556')}"><button class="c46-in" data-cm-abre="${x.id}">${crestImg(crestByName(x.clube||'')||x.escudo||'',56)||`<span class="mav" style="width:56px;height:56px">${esc((x.clube||'?').slice(0,2).toUpperCase())}</span>`}<span><b>${esc(x.clube||'Clube ainda não lido')}</b><small>${x.tecnico?esc(x.tecnico):'Técnico sem nome'}</small><span class="chip46" style="--e:${esc(corJogo(x.jogo))};--eon:${onDe(corJogo(x.jogo))}">${esc(x.jogo)}</span><span class="rec">${r?`${r.v}V ${r.e}E ${r.d}D${r.t?' · 🏆 '+r.t:''}`:'…'}</span><small>${x.id===REG.atual?'Aberta agora · ':''}${x.ult?'usada em '+fData(x.ult):''}</small></span></button>
+    corpo=`<div class="l46">${L.map(x=>{const r=resumos46[x.id];if(!r)resumo46(x.id).then(()=>{if(M46.aba==='carregar'&&!$('cm-menu').hidden)desenhaMenu()});return `<div class="c46${x.id===REG.atual?' on':''}" style="--c:${esc(x.cor||'#556')}"><button class="c46-in" data-cm-abre="${x.id}">${crestImg(crestReg(x),56)||`<span class="mav" style="width:56px;height:56px">${esc((x.clube||'?').slice(0,2).toUpperCase())}</span>`}<span><b>${esc(x.clube||'Clube ainda não lido')}</b><small>${x.tecnico?esc(x.tecnico):'Técnico sem nome'}</small><span class="chip46" style="--e:${esc(corJogo(x.jogo))};--eon:${onDe(corJogo(x.jogo))}">${esc(x.jogo)}</span><span class="rec">${r?`${r.v}V ${r.e}E ${r.d}D${r.t?' · 🏆 '+r.t:''}`:'…'}</span><small>${x.id===REG.atual?'Aberta agora · ':''}${x.ult?'usada em '+fData(x.ult):''}</small></span></button>
       <div class="c46-a"><button data-cm-abre="${x.id}">${x.id===REG.atual?'Continuar':'Abrir'}</button><button class="del" data-m46-del="${x.id}" title="Apagar esta carreira" aria-label="Apagar a carreira ${esc(x.clube||x.jogo)}">🗑 Apagar</button></div></div>`}).join('')}</div>
       <p class="note" style="color:#9aa6b2;margin-top:12px">Apagar tira a carreira do menu. Os arquivos continuam guardados na pasta de dados do programa, e o save do jogo nunca é tocado.</p>`;
   }else{
@@ -5108,6 +5132,215 @@ async function aplicaNomesFC(){
   else if(isFC()){if(FCN.jogo!==jogo())carregaNomesFC();else if(FCN.n&&pool.length!==poolK){poolK=pool.length;aplicaNomesFC()}}
 }catch(e){console.error(e)}return x}}
 
+/* v52 */
+/* ===================== v52: times certos no EA FC, prancheta, aviso do print, visual único ===================== */
+// Antes da v52 o número dos times do EA FC saía com 2 a mais (o United virava o Newcastle). Conserta uma vez cada carreira já gravada.
+async function migraTimeFC(){
+  if(!S.career||!isFC()||S.career.idTimeFc===1||mode!=='db')return;
+  S.career.idTimeFc=1;const g=S.game,sh=v=>+v>2&&+v<9000000?+v-2:v;
+  if(g?.clube?.id&&!g.semSave){
+    g.clube.id=sh(g.clube.id);for(const t of g.liga||[])t.id=sh(t.id);
+    for(const t of g.transfers||[]){if(t.paraId)t.paraId=sh(t.paraId);if(t.deId)t.deId=sh(t.deId)}
+    g.kits={};if(g.comps)g.comps=null;
+    await saveDoc('game');S.career.lastSaveM=0; // relê o save com os números certos
+  }
+  await saveDoc('career');console.info('v52: números dos times do EA FC corrigidos');
+}
+{const _r=render;let ocup=false;render=function(){const x=_r.apply(this,arguments);try{
+  if(S.career&&isFC()&&S.career.idFc===1&&S.career.idTimeFc!==1&&!ocup){ocup=true;migraTimeFC().then(()=>{ocup=false;render()}).catch(()=>{ocup=false})}
+}catch(e){console.error(e)}return x}}
+{const _is=importSave;importSave=async function(){if(S.career&&isFC()){if(S.career.idFc!==1)await migraIdFC();if(S.career.idTimeFc!==1)await migraTimeFC()}return _is.apply(this,arguments)}}
+
+/* ---------- som e aviso do print ---------- */
+let SOMC=null;
+function som(q){
+  if(S.career?.semSom)return;
+  try{SOMC=SOMC||new (window.AudioContext||window.webkitAudioContext)();SOMC.resume?.();
+    const N={clique:[[1400,0,.05],[900,.06,.06]],ok:[[660,0,.12],[880,.12,.12],[1175,.24,.22]],erro:[[330,0,.18],[247,.2,.28]],jogo:[[587,0,.12],[784,.14,.2]]}[q]||[];
+    for(const [f,t,d] of N){const o=SOMC.createOscillator(),v=SOMC.createGain(),i=SOMC.currentTime+.02+t;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,i);v.gain.linearRampToValueAtTime(.28,i+.012);v.gain.exponentialRampToValueAtTime(.001,i+d);o.connect(v).connect(SOMC.destination);o.start(i);o.stop(i+d+.03)}
+  }catch(e){}
+}
+const maiusc=t=>{t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1)};
+let tirando=false;
+captureNow=async function(){
+  if(!DK?.childProcess||tirando)return;tirando=true;
+  try{
+    const f=P_(workDir(),`print-${Date.now()}.jpg`);
+    await DK.childProcess.exec(`powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${P_(workDir(),'captura.ps1')}" -once "${f}"`,{timeout:20000});
+    som('clique');alog('Print tirado. Lendo…');notify('📸 Print tirado. Lendo a tela…');
+    try{const msg=await readShot(b64Blob(await DK.fs.readFile(f,'base64')));alog(msg);som('ok');notify('✔ Print registrado: '+maiusc(msg))}
+    catch(e){som('erro');alog('Print não lido: '+(e.pt||e.message));notify('✖ O print foi tirado, mas não consegui ler essa tela. Tente de novo na tela do placar final.')}
+    DK.fs.rm(f).catch(()=>{});render();
+  }catch(e){som('erro');notify('✖ Não consegui tirar o print.');throw e}
+  finally{tirando=false}
+};
+// placar achado sozinho depois que o jogo salva (com ou sem IA) e prints da pasta do Windows
+{let auto=0;const _a=applyShot,_f=findResultInRing;findResultInRing=async function(){auto++;try{return await _f.apply(this,arguments)}finally{auto--}};
+ applyShot=async function(r){const m=await _a.apply(this,arguments);if(auto&&!tirando&&r?.tipo==='resultado'){som('ok');notify('✔ Registrado sozinho: '+maiusc(m))}return m}}
+// avisa quando o jogo abre, para saber que os prints estão valendo
+{const _v=vigiaJogo;let ant=null;const novo=async function(){await _v();if(jogoAberto&&!ant&&AUTO.run){som('jogo');notify(`🎮 Jogo aberto. Os prints estão sendo registrados sozinhos. Para tirar um na hora: ${atalhoTxt()}.`)}ant=jogoAberto};setInterval(novo,16000)}
+function somCard(){const c=$('ia-card');if(!c||$('sem-som'))return;
+  c.insertAdjacentHTML('beforeend',`<div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:10px;align-items:center;margin:0"><input type="checkbox" id="sem-som" style="width:22px;min-height:22px;flex:none"${S.career.semSom?'':' checked'}><b>Tocar um som quando o print for registrado</b></label><button type="button" class="ghost" id="som-teste">Testar o som e o aviso</button></div>`)}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{somCard()}catch(e){console.error(e)}return x}}
+document.addEventListener('change',e=>{if(e.target.id==='sem-som'){S.career.semSom=!e.target.checked;saveLater()}});
+document.addEventListener('click',e=>{if(e.target.id==='som-teste'){som('clique');setTimeout(()=>som('ok'),700);notify('✔ Assim é o aviso quando um print for registrado.')}});
+
+/* ---------- visual único: some a troca de visual por FIFA ---------- */
+{const _at=applyTheme;applyTheme=function(){if(S.career){S.career.uiEra=16;S.career.corFifa=false}return _at.apply(this,arguments)}}
+{const _rk=rKeys;rKeys=function(){_rk.apply(this,arguments);$('ui-era')?.remove();const u=$('ui-era2');if(u){const l=document.querySelector('label[for=ui-era2]')||u.closest('label')||u.previousElementSibling;if(l&&/visual/i.test(l.textContent))l.remove();u.remove()}}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{$('cor-fifa')?.closest('label')?.remove()}catch(e){}return x}}
+
+/* ---------- prancheta: formação livre com o elenco inteiro ---------- */
+const FM_L=(y,ps,passo)=>{const n=ps.length,st=passo||[0,0,30,27,25.5,21][n]||18;return ps.map((p,i)=>[p,50+(i-(n-1)/2)*st,y])};
+const Z2=['ZAG','ZAG'],Z3=['ZAG','ZAG','ZAG'],D4=['LE','ZAG','ZAG','LD'],D5=['ALE','ZAG','ZAG','ZAG','ALD'];
+const FORMS={
+ '4-3-3':[FM_L(73,D4),FM_L(48,['MC','MC','MC']),FM_L(20,['PE','ATA','PD'],34)],
+ '4-3-3 defensivo':[FM_L(74,D4),FM_L(59,['VOL']),FM_L(44,['MC','MC']),FM_L(20,['PE','ATA','PD'],34)],
+ '4-3-3 ofensivo':[FM_L(73,D4),FM_L(53,['MC','MC']),FM_L(37,['MEI']),FM_L(17,['PE','ATA','PD'],34)],
+ '4-3-3 falso 9':[FM_L(73,D4),FM_L(50,['MC','MC','MC']),FM_L(30,['SA']),FM_L(17,['PE','PD'],66)],
+ '4-2-3-1':[FM_L(74,D4),FM_L(56,['VOL','VOL']),FM_L(35,['MEI','MEI','MEI'],31),FM_L(14,['ATA'])],
+ '4-2-3-1 aberto':[FM_L(74,D4),FM_L(56,['VOL','VOL']),FM_L(35,['ME','MEI','MD'],36),FM_L(14,['ATA'])],
+ '4-2-1-3':[FM_L(74,D4),FM_L(56,['VOL','VOL']),FM_L(38,['MEI']),FM_L(17,['PE','ATA','PD'],34)],
+ '4-2-2-2':[FM_L(74,D4),FM_L(56,['VOL','VOL']),FM_L(35,['MEI','MEI'],54),FM_L(14,['ATA','ATA'])],
+ '4-2-4':[FM_L(73,D4),FM_L(49,['MC','MC']),FM_L(18,['PE','ATA','ATA','PD'])],
+ '4-4-2':[FM_L(73,D4),FM_L(46,['ME','MC','MC','MD']),FM_L(17,['ATA','ATA'])],
+ '4-4-2 recuado':[FM_L(74,D4),FM_L(57,['VOL','VOL']),FM_L(43,['ME','MD'],76),FM_L(17,['ATA','ATA'])],
+ '4-4-1-1':[FM_L(74,D4),FM_L(50,['ME','MC','MC','MD']),FM_L(32,['SA']),FM_L(13,['ATA'])],
+ '4-5-1':[FM_L(75,D4),FM_L(56,['MC']),FM_L(37,['ME','MEI','MEI','MD']),FM_L(14,['ATA'])],
+ '4-5-1 em linha':[FM_L(74,D4),FM_L(46,['ME','MC','MC','MC','MD']),FM_L(15,['ATA'])],
+ '4-1-4-1':[FM_L(75,D4),FM_L(59,['VOL']),FM_L(41,['ME','MC','MC','MD']),FM_L(15,['ATA'])],
+ '4-1-3-2':[FM_L(75,D4),FM_L(58,['VOL']),FM_L(41,['ME','MC','MD'],37),FM_L(16,['ATA','ATA'])],
+ '4-1-2-1-2':[FM_L(75,D4),FM_L(60,['VOL']),FM_L(47,['ME','MD'],64),FM_L(33,['MEI']),FM_L(14,['ATA','ATA'])],
+ '4-1-2-1-2 fechado':[FM_L(75,D4),FM_L(60,['VOL']),FM_L(47,['MC','MC'],42),FM_L(33,['MEI']),FM_L(14,['ATA','ATA'])],
+ '4-3-1-2':[FM_L(74,D4),FM_L(53,['MC','MC','MC']),FM_L(34,['MEI']),FM_L(14,['ATA','ATA'])],
+ '4-3-2-1':[FM_L(74,D4),FM_L(52,['MC','MC','MC']),FM_L(30,['SA','SA'],36),FM_L(13,['ATA'])],
+ '3-4-3':[FM_L(74,Z3),FM_L(48,['ME','MC','MC','MD']),FM_L(19,['PE','ATA','PD'],33)],
+ '3-4-1-2':[FM_L(74,Z3),FM_L(52,['ME','MC','MC','MD']),FM_L(34,['MEI']),FM_L(14,['ATA','ATA'])],
+ '3-4-2-1':[FM_L(74,Z3),FM_L(51,['ME','MC','MC','MD']),FM_L(30,['SA','SA'],40),FM_L(13,['ATA'])],
+ '3-5-2':[FM_L(75,Z3),FM_L(57,['VOL','VOL']),FM_L(43,['ME','MEI','MD'],37),FM_L(16,['ATA','ATA'])],
+ '3-1-4-2':[FM_L(75,Z3),FM_L(59,['VOL']),FM_L(42,['ME','MC','MC','MD']),FM_L(16,['ATA','ATA'])],
+ '5-3-2':[FM_L(70,D5),FM_L(45,['MC','MC','MC']),FM_L(16,['ATA','ATA'])],
+ '5-2-1-2':[FM_L(71,D5),FM_L(50,['MC','MC']),FM_L(33,['MEI']),FM_L(14,['ATA','ATA'])],
+ '5-2-3':[FM_L(71,D5),FM_L(47,['MC','MC']),FM_L(19,['PE','ATA','PD'],33)],
+ '5-4-1':[FM_L(71,D5),FM_L(44,['ME','MC','MC','MD']),FM_L(15,['ATA'])]
+};
+const vagas=f=>[['GOL',50,90],...(FORMS[f]||FORMS['4-3-3']).flat()];
+const SETOR=p=>p==='GOL'||/^(ZAG|LIB|LD|LE|ALD|ALE)$/.test(p)?0:/^(VOL|MC|ME|MD|MEI)$/.test(p)?1:2;
+const PERTO={LIB:['ZAG'],LD:['ALD','MD','ZAG'],ALD:['LD','MD'],LE:['ALE','ME','ZAG'],ALE:['LE','ME'],ZAG:['LIB','VOL','LD','LE'],VOL:['MC','ZAG'],MC:['VOL','MEI'],MEI:['MC','SA','ME','MD'],MD:['PD','ALD','LD','ME','MEI'],ME:['PE','ALE','LE','MD','MEI'],PD:['MD','PE','SA'],PE:['ME','PD','SA'],SA:['ATA','MEI','PE','PD'],ATA:['SA','PE','PD']};
+const IGUAL={LD:'ALD',ALD:'LD',LE:'ALE',ALE:'LE',ZAG:'LIB',LIB:'ZAG'};
+const posDe=p=>[posCampo(p.pos),...(p.pos2||[]).map(posCampo)];
+// 1 = posição dele, .85 = consegue fazer, .6 = improvisado
+function encaixe(p,v){const L=posDe(p);if(v==='GOL'||L[0]==='GOL')return v==='GOL'&&L[0]==='GOL'?1:.1;if(L.includes(v)||L.includes(IGUAL[v]))return 1;return L.some(x=>(PERTO[v]||[]).includes(x))?.85:.6}
+const forca=(p,v)=>(+p.ovr||60)*encaixe(p,v);
+const machucados=()=>new Set(lesoes().filter(l=>l.status!=='liberado').map(l=>String(l.pid)));
+function melhorXI(f,fora){
+  const V=vagas(f),H=machucados(),P=(S.game?.squad||[]).filter(p=>!H.has(String(p.id))&&!(fora&&fora.has(p.id))),uso=new Set(),X=Array(11).fill(null);
+  const ord=V.map((v,i)=>[i,P.filter(p=>encaixe(p,v[0])===1).length]).sort((a,b)=>a[1]-b[1]);
+  for(const [i] of ord){let b=null,bs=-1;for(const p of P){if(uso.has(p.id))continue;const s=forca(p,V[i][0]);if(s>bs){bs=s;b=p}}if(b){X[i]=b;uso.add(b.id)}}
+  for(let k=0,mud=true;k<8&&mud;k++){mud=false;
+    for(let i=0;i<11;i++)for(let j=i+1;j<11;j++)if(X[i]&&X[j]&&forca(X[i],V[j][0])+forca(X[j],V[i][0])>forca(X[i],V[i][0])+forca(X[j],V[j][0])+.01){[X[i],X[j]]=[X[j],X[i]];mud=true}
+    for(let i=0;i<11;i++)for(const p of P)if(X[i]&&!uso.has(p.id)&&forca(p,V[i][0])>forca(X[i],V[i][0])+.01){uso.delete(X[i].id);uso.add(p.id);X[i]=p;mud=true}}
+  return X.map(p=>p?p.id:null);
+}
+const nBanco=()=>isFC()?9:7;
+function bancoDe(xi){const u=new Set(xi),R=(S.game?.squad||[]).filter(p=>!u.has(p.id)).sort((a,b)=>(+b.ovr||0)-(+a.ovr||0)),g=R.find(p=>p.pos==='GOL'),B=g?[g]:[];for(const p of R)if(B.length<nBanco()&&p!==g&&p.pos!=='GOL')B.push(p);return B.map(p=>p.id)}
+function doJogo(){ // escalação gravada no save: acha a formação mais parecida e encaixa os 11 nela
+  const XI=(S.game?.squad||[]).filter(p=>p.titular&&p.escalacao&&CAMPO_POS[posCampo(p.escalacao)]).slice(0,11);if(XI.length<11)return null;
+  let best=null;for(const f of Object.keys(FORMS)){const L=vagas(f).map(v=>v[0]);let r=[...L],n=0;for(const p of XI){const e=posCampo(p.escalacao);let k=r.indexOf(e);if(k<0)k=r.indexOf(IGUAL[e]);if(k>=0){r.splice(k,1);n++}}if(!best||n>best.n)best={f,n}}
+  const V=vagas(best.f),xi=Array(11).fill(null),rest=[];
+  for(const p of XI){const e=posCampo(p.escalacao);let k=V.findIndex((v,i)=>!xi[i]&&v[0]===e);if(k<0)k=V.findIndex((v,i)=>!xi[i]&&v[0]===IGUAL[e]);if(k>=0)xi[k]=p.id;else rest.push(p)}
+  for(const p of rest){let b=-1,s=-1;V.forEach((v,i)=>{if(!xi[i]&&forca(p,v[0])>s){s=forca(p,v[0]);b=i}});if(b>=0)xi[b]=p.id}
+  return{form:best.f,xi};
+}
+const PRN=['Time A','Time B','Time C'];
+function tat(){
+  const T=S.career.tatica||(S.career.tatica={at:0,l:[]});let t=T.l[T.at];
+  if(!t){const j=doJogo();t=j||{form:'4-3-3',xi:melhorXI('4-3-3')};t.banco=bancoDe(t.xi);T.l[T.at]=t}
+  if(!FORMS[t.form])t.form='4-3-3';
+  const ok=new Set((S.game?.squad||[]).map(p=>p.id));t.xi=Array.from({length:11},(_,i)=>ok.has(t.xi[i])?t.xi[i]:null);t.banco=(t.banco||[]).filter(x=>ok.has(x)&&!t.xi.includes(x)).slice(0,nBanco());return t;
+}
+let prSel=null,prArr=null,prRank={k:'',l:[]};
+const pjDe=id=>(S.game?.squad||[]).find(p=>p.id===id);
+const curtoN=p=>nameOf(p)?nameOf(p).split(' ').slice(-1)[0]:'#'+p.id;
+function rankForms(){
+  const k=(S.game?.squad||[]).map(p=>p.id+':'+p.ovr+(p.pos2||'')).join()+[...machucados()].join();if(prRank.k===k)return prRank.l;
+  const L=Object.keys(FORMS).map(f=>{const V=vagas(f),X=melhorXI(f).map(pjDe);return{f,s:X.reduce((s,p,i)=>s+(p?forca(p,V[i][0]):0),0),n:X.filter((p,i)=>p&&encaixe(p,V[i][0])===1).length}}).sort((a,b)=>b.s-a.s);
+  prRank={k,l:L};return L;
+}
+function setores(t){
+  const V=vagas(t.form),a=[[],[],[]];t.xi.forEach((id,i)=>{const p=pjDe(id);a[SETOR(V[i][0])].push(p?forca(p,V[i][0]):40)});
+  const m=x=>x.reduce((s,y)=>s+y,0)/(x.length||1),g=m(a.flat());return a.map(x=>{const d=m(x)-g;return d>1.2?'Ponto forte':d<-1.2?'Ponto fraco':'Equilibrado'});
+}
+rCampo=function(){
+  const sq=S.game?.squad||[],el=$('e-campo');if(!el||prArr)return;
+  el.hidden=sq.length<11;if(sq.length<11)return;
+  const T0=S.career.tatica,t=tat(),T=S.career.tatica,V=vagas(t.form),H=machucados(),R=rankForms(),smax=R[0].s,smin=R[R.length-1].s;
+  const img=p=>{const f=fotoOf(p.id);return f?`<img src="${esc(f)}" alt="" draggable="false">`:`<span class="cp-ini">${esc((curtoN(p)||'?').replace('#','')[0]||'?')}</span>`};
+  const fora=t.xi.filter((id,i)=>{const p=pjDe(id);return p&&encaixe(p,V[i][0])<.85}).length,nat=t.xi.filter((id,i)=>{const p=pjDe(id);return p&&encaixe(p,V[i][0])===1}).length;
+  const res=sq.filter(p=>!t.xi.includes(p.id)&&!t.banco.includes(p.id)).sort((a,b)=>SETOR(posCampo(a.pos))-SETOR(posCampo(b.pos))||(a.pos||'').localeCompare(b.pos||''));
+  const item=(p,k)=>`<button type="button" class="prc-j ${prSel===k?'sel':''} ${H.has(String(p.id))?'les':''}" data-pr="${k}" title="${esc(label(p))}${H.has(String(p.id))?' (machucado)':''}">${img(p)}<span class="n">${esc(curtoN(p))}<small>${esc([p.pos,...(p.pos2||[])].join(' · '))}${H.has(String(p.id))?' · machucado':''}</small></span></button>`;
+  const vago=k=>`<button type="button" class="prc-j" data-pr="${k}"><span class="cp-ini">+</span><span class="n">Vaga livre</span></button>`;
+  const S3=setores(t),s=prSel&&pjDe(prId(prSel));
+  el.innerHTML=`<div class="row sp" style="margin-bottom:10px"><h3>Prancheta</h3><div class="prc-t">${PRN.map((n,i)=>`<button type="button" class="${T.at===i?'pri':'ghost'}" data-prt="${i}">${n}</button>`).join('')}</div></div>
+  <div class="prc"><div><div class="campo"><i class="cp-meio"></i><i class="cp-circ"></i><i class="cp-area cp-a1"></i><i class="cp-area cp-a2"></i>${V.map((v,i)=>{const p=pjDe(t.xi[i]),e=p?encaixe(p,v[0]):0;return `<button type="button" class="cp-pj ${p?(e===1?'f1':e>.8?'f2':'f3'):''} ${prSel==='x'+i?'sel':''}" data-pr="x${i}" style="left:${v[1]}%;top:${v[2]}%" title="${p?esc(label(p))+(e===1?' · na posição dele':e>.8?' · consegue fazer':' · improvisado'):'Vaga livre'}">${p?img(p):'<span class="cp-ini">+</span>'}<b>${p?esc(curtoN(p)):'Vaga'}</b><small>${v[0]}</small></button>`}).join('')}</div>
+  <p class="note" style="margin:8px 0 0"><b style="color:#4cd07d">●</b> na posição dele &nbsp;<b style="color:#ffc83d">●</b> consegue fazer &nbsp;<b style="color:#ff5d52">●</b> improvisado. Arraste um jogador sobre outro para trocar, ou clique em um e depois no outro. Vale só aqui no app: a escalação do jogo não muda.</p></div>
+  <div class="stack"><div class="prc-t"><label style="margin:0;flex:1 1 180px">Formação<select id="pr-form">${Object.keys(FORMS).map(f=>`<option${f===t.form?' selected':''}>${f}</option>`).join('')}</select></label></div>
+  <div class="prc-t"><button type="button" class="pri" data-pra="melhor">Melhor time</button><button type="button" class="ghost" data-pra="misto">Time misto</button><button type="button" class="ghost" data-pra="jogo">Escalação do save</button>${s?`<button type="button" class="ghost" data-ficha="${s.id}">Ficha de ${esc(curtoN(s))}</button>`:''}</div>
+  <div class="prc-s">${['Defesa','Meio','Ataque'].map((n,i)=>`<div><span class="lbl">${n}</span><b style="color:${S3[i]==='Ponto forte'?'#4cd07d':S3[i]==='Ponto fraco'?'#ff7b70':'inherit'}">${S3[i]}</b></div>`).join('')}</div>
+  <p style="margin:0"><b>${nat} de 11</b> na posição de origem${fora?`, <b>${fora}</b> improvisado${fora>1?'s':''}`:''}.</p>
+  <div><h3 style="margin:0 0 8px">O que combina com o seu elenco</h3><div class="prc-f">${R.slice(0,6).map(r=>`<button type="button" class="${r.f===t.form?'pri':'ghost'}" data-prf="${esc(r.f)}"><b>${esc(r.f)}</b><i><u style="width:${Math.round(30+70*(r.s-smin)/((smax-smin)||1))}%"></u></i><span>${r.n}/11 na posição</span></button>`).join('')}</div></div></div></div>
+  <h3 style="margin:16px 0 8px">Banco</h3><div class="prc-l">${Array.from({length:nBanco()},(_,i)=>{const p=pjDe(t.banco[i]);return p?item(p,'b'+i):vago('b'+i)}).join('')}</div>
+  <h3 style="margin:16px 0 8px">Fora da relação <span class="lbl">${res.length}</span></h3><div class="prc-l" data-pr-res="1">${res.map(p=>item(p,'r'+p.id)).join('')||'<p class="note">Todo mundo foi relacionado.</p>'}</div>`;
+  if(!T0)saveLater();
+};
+const prId=k=>{const t=S.career.tatica?.l?.[S.career.tatica.at];if(!t||!k)return null;return k[0]==='x'?t.xi[+k.slice(1)]:k[0]==='b'?t.banco[+k.slice(1)]:+k.slice(1)};
+function prTroca(a,b){
+  if(!a||!b||a===b)return;const t=tat(),A=prId(a)??null,B=prId(b)??null;if(a[0]==='r'&&b[0]==='r')return;
+  const poe=(k,v)=>{if(k[0]==='x')t.xi[+k.slice(1)]=v;else if(k[0]==='b')t.banco[+k.slice(1)]=v};
+  poe(a,B);poe(b,A);t.banco=t.banco.filter(x=>x!=null);saveLater();
+}
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest?.('#e-campo [data-pr]');if(!b||e.button)return;const k=b.dataset.pr;prArr={k,b,x:e.clientX,y:e.clientY,on:false,vz:prId(k)==null};
+});
+document.addEventListener('pointermove',e=>{
+  if(!prArr)return;if(!prArr.on){if(prArr.vz||Math.hypot(e.clientX-prArr.x,e.clientY-prArr.y)<7)return;prArr.on=true;const p=pjDe(prId(prArr.k)),f=p&&fotoOf(p.id),g=document.createElement('div');g.id='pr-fant';g.innerHTML=f?`<img src="${esc(f)}" alt="">`:esc(p?curtoN(p)[0]:'?');document.body.appendChild(g);prArr.b.classList.add('mov')}
+  const g=$('pr-fant');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';
+  document.querySelectorAll('#e-campo .alvo').forEach(x=>x.classList.remove('alvo'));document.elementFromPoint(e.clientX,e.clientY)?.closest('#e-campo [data-pr]')?.classList.add('alvo');
+});
+const prSolta=e=>{
+  if(!prArr)return;const A=prArr;prArr=null;$('pr-fant')?.remove();
+  if(!A.on){if(e.type==='pointercancel')return;if(!prSel)prSel=prId(A.k)==null?null:A.k;else{if(prSel!==A.k)prTroca(prSel,A.k);prSel=null}rCampo();return}
+  const alvo=e.type==='pointerup'&&document.elementFromPoint(e.clientX,e.clientY);const d=alvo&&alvo.closest('#e-campo [data-pr]');
+  if(d)prTroca(A.k,d.dataset.pr);else if(alvo&&alvo.closest('[data-pr-res]')&&A.k[0]==='b'){const t=tat();t.banco.splice(+A.k.slice(1),1);saveLater()}
+  prSel=null;rCampo();
+};
+document.addEventListener('pointerup',prSolta);document.addEventListener('pointercancel',prSolta);
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('#e-campo [data-pr]');if(!b||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const k=b.dataset.pr;if(!prSel)prSel=prId(k)==null?null:k;else{prTroca(prSel,k);prSel=null}rCampo();document.querySelector(`#e-campo [data-pr="${k}"]`)?.focus()});
+function mudaForm(f){const t=tat(),ids=[...t.xi],ps=ids.map(pjDe).filter(Boolean),V=vagas(f),X=Array(11).fill(null);t.form=f;
+  // mantém os mesmos 11 e só rearruma nas vagas novas
+  const c=[];V.forEach((v,i)=>ps.forEach(p=>c.push([forca(p,v[0])+encaixe(p,v[0])*50,i,p])));c.sort((a,b)=>b[0]-a[0]);const u=new Set();for(const [,i,p] of c)if(!X[i]&&!u.has(p.id)){X[i]=p;u.add(p.id)}
+  for(let k=0,m=true;k<8&&m;k++){m=false;for(let i=0;i<11;i++)for(let j=i+1;j<11;j++)if(X[i]&&X[j]&&forca(X[i],V[j][0])+forca(X[j],V[i][0])>forca(X[i],V[i][0])+forca(X[j],V[j][0])+.01){[X[i],X[j]]=[X[j],X[i]];m=true}}
+  t.xi=X.map(p=>p?p.id:null);prSel=null;saveLater();rCampo()}
+document.addEventListener('change',e=>{if(e.target.id==='pr-form')mudaForm(e.target.value)});
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-prf]');if(f){const t=tat();t.form=f.dataset.prf;t.xi=melhorXI(t.form);t.banco=bancoDe(t.xi);prSel=null;saveLater();rCampo();return}
+  const n=e.target.closest('[data-prt]');if(n){tat();S.career.tatica.at=+n.dataset.prt;if(!S.career.tatica.l[S.career.tatica.at]){const f=rankForms()[0].f,xi=melhorXI(f);S.career.tatica.l[S.career.tatica.at]={form:f,xi,banco:bancoDe(xi)}}prSel=null;saveLater();rCampo();return}
+  const a=e.target.closest('[data-pra]');if(!a)return;const t=tat();
+  if(a.dataset.pra==='melhor')t.xi=melhorXI(t.form);
+  else if(a.dataset.pra==='misto')t.xi=melhorXI(t.form,new Set(melhorXI(t.form).filter((_,i)=>i%2)));
+  else{const j=doJogo();if(!j){toast('O save não tem os 11 titulares gravados.');return}t.form=j.form;t.xi=j.xi}
+  t.banco=bancoDe(t.xi);prSel=null;saveLater();rCampo();
+});
+
+// escudo de uma carreira do menu, na época do jogo dela (os pacotes são locais)
+function crestReg(x){
+  const j=x.jogo||'',f17=j==='FIFA 17',fc=PACK_FC.includes(j);if(!f17&&!fc)return x.escudo||'';
+  const a=norm(x.clube);if(!a||a==='clube ainda nao lido')return x.escudo||'';const L=times();if(!L.length){if(!crestReg.t)crestReg.t=setInterval(()=>{if(times().length){clearInterval(crestReg.t);if($('cm-menu')&&!$('cm-menu').hidden&&M46.aba!=='nova')desenhaMenu()}},300);return x.escudo||''}const t=L.find(t=>t.k===a)||L.find(t=>t.k.length>3&&(a.includes(t.k)||t.k.includes(a))),id=t?.id||(/manchester united/.test(a)?11:0);if(!id)return x.escudo||'';
+  const k=f17?'escudos2016':'escudos',v=PK[k][id];if(v)return v;const s=k+id%8;
+  if(!PK.load[s]){PK.load[s]=fetch(`pack/${k}-${id%8}.json`).then(r=>r.ok?r.json():{}).then(o=>{Object.assign(PK[k],o);PK.ok[s]=1}).catch(()=>{})}
+  if(!PK.ok[s])PK.load[s].then(()=>{if($('cm-menu')&&!$('cm-menu').hidden&&M46.aba!=='nova')desenhaMenu()});
+  return x.escudo||'';
+}
 window.__t45={cwd:(n,f)=>clubeWDcache(n,f),wdn:()=>WDN,alvM:()=>alvosMercado(),nwd:a=>nomesWD(a,false),pool:()=>pool,nb:id=>nameById(id),PN:()=>PN,ocr:b=>readShotOCR(b),txt:(k,c)=>txtPadrao(k,c),ctx:p=>ctxPadrao(p),exp:()=>exportaCarreira(),imp:f=>importaCarreira(f)};
 addEventListener('hashchange',route);route();
 window.__app={S,applyShot,fillById,ensureNames,render:()=>render(),saveDoc};

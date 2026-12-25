@@ -1,17 +1,17 @@
 {
- "versao": 51,
- "notas": "v51: no FIFA 17 sem patch, 65 escudos de 2016 a mais e nada de escudo atual para clubes que trocaram de escudo",
+ "versao": 52,
+ "notas": "Times certos no EA FC, prancheta com 29 formações, aviso e som do print, app na bandeja ao fechar, escudos de 2016/17 e visual único",
  "arquivos": {
-  "index.html": "1dddd6b762da859b149aaf01f89d592442ecc2844f92b66b3d34e57c1e6bede1",
+  "index.html": "80736c14b867f2be6126cd9e09067b74ea7716968dc040262213c63c129934c8",
   "nativo.js": "64b55afe60c24ccf98f47d613f794c3b6a0194a0727b999aa409529a9c0a2d84",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
-  "save-parser.js": "9ce6f650b4d625efb92b4378547f78a4d58a3462d539bfcc68b793cd38ae3bcc",
+  "save-parser.js": "a31ba07d9d0f961297f219d93dd80954bf08e51d7023386244dded2991930ebb",
   "fzstd.js": "505a947edf70b86ab2a480dac7d11dd06e4994ae1c2f24150b7c851aea57dbba",
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
  },
  "exe": {
-  "versao": 7,
+  "versao": 8,
   "arquivo": "programa/Carreira FIFA.exe",
-  "sha256": "6058dd3b59a4adce6157900e113b4daf63859c4bd374b1f6b722daf290b76a1c"
+  "sha256": "d0654a8878d6530b4eaf2be0dab7d2eeea21cac34e7a02cebef5eb19d5fe577d"
  }
 }

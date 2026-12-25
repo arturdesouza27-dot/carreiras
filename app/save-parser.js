@@ -87,19 +87,21 @@
 
     // Ligas e times
     const leagues = {}; for (const l of rows(G.onMQ, ['aQrQ', 'HEQX'])) leagues[l.aQrQ] = (l.HEQX || '').replace(/\s*\(\d\)\s*$/, '').trim();
-    const teamLeague = {}; for (const x of rows(G.qdZF, ['aQrQ', 'mCXg'])) teamLeague[x.mCXg + 1] = x.aQrQ;
+    // número do time: no FIFA 17 vem 1 a menos que o oficial; no EA FC vem 1 a mais (conferido: Man United 11, Liverpool 9, Málaga 573)
+    const TID = v => fc ? v - 1 : v + 1;
+    const teamLeague = {}; for (const x of rows(G.qdZF, ['aQrQ', 'mCXg'])) teamLeague[TID(x.mCXg)] = x.aQrQ;
     const teams = {};
     const CK = [['lWTE', 'UrDD', 'EVjc'], ['Tsda', 'Olxh', 'Gzty'], ['PcIL', 'KzYP', 'rags']];
     for (const t of rows(G.lyxL, ['mCXg', 'AUsv', 'UERs', 'SnDr', ...CK.flat()])) {
       const cores = CK.map(k => k.map(x => t[x])).filter(c => c.every(v => v != null));
-      teams[t.mCXg + 1] = { id: t.mCXg + 1, nome: t.AUsv, ovr: t.UERs, orcamento: t.SnDr, liga: leagues[teamLeague[t.mCXg + 1]] || '', cores };
+      teams[TID(t.mCXg)] = { id: TID(t.mCXg), nome: t.AUsv, ovr: t.UERs, orcamento: t.SnDr, liga: leagues[teamLeague[TID(t.mCXg)]] || '', cores };
     }
     const isClub = id => { const lg = teamLeague[id]; return lg != null && ![77, 381, 383, 1999, 2027, 110].includes(lg) && leagues[lg]; };
 
     // Contratos do clube do usuário: o clube com mais contratos na tabela de contratos da carreira
     const contr = C ? rows(C.DvsP, ['ykFq', 'cmGX', 'mCXg']) : [];
-    const cnt = {}; for (const c of contr) cnt[c.mCXg + 1] = (cnt[c.mCXg + 1] || 0) + 1;
-    const clubId = C ? +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] : g(FCc.emmj, 0, 'mCXg') + 1;
+    const cnt = {}; for (const c of contr) cnt[TID(c.mCXg)] = (cnt[TID(c.mCXg)] || 0) + 1;
+    const clubId = C ? +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] : TID(g(FCc.emmj, 0, 'mCXg'));
     // EA FC: o número do jogador vem gravado com 1 a mais que o número oficial da EA (conferido com Mbappé 231747, Messi 158023)
     const PID = v => fc && v > 0 ? v - 1 : v;
     const wage = {}; for (const c of contr) wage[PID(c.ykFq)] = c.cmGX;
@@ -120,22 +122,24 @@
     // Jogadores
     const P = G.CZUM, pidx = new Map();
     for (let r = 0; r < P.n; r++) pidx.set(PID(g(P, r, 'ykFq')), r);
+    // outras posições do jogador: gravadas com 1 a mais (0 = nenhuma)
+    const pos2 = r => { const a = [], p1 = POS[g(P, r, 'wZQU')]; for (const k of ['NgVS', 'OblE', 'YnYz']) { if (!P.F[k]) continue; const v = POS[(g(P, r, k) | 0) - 1]; if (v && v !== p1 && !a.includes(v)) a.push(v); } return a; };
     const player = id => {
       const r = pidx.get(id); if (r == null) return null;
       const b = dBirth(g(P, r, 'WVIU'));
       let age = gd.getUTCFullYear() - b.getUTCFullYear();
       if (gd.getUTCMonth() < b.getUTCMonth() || (gd.getUTCMonth() === b.getUTCMonth() && gd.getUTCDate() < b.getUTCDate())) age--;
       const nac = g(P, r, 'enmm');
-      return { id, nm: [g(P, r, 'tHlO'), g(P, r, 'QCfa'), g(P, r, 'Vqpv'), g(P, r, 'HDYx')], ovr: g(P, r, 'UERs'), pot: g(P, r, 'mpuH'), idade: age, nasc: iso(b), pos: POS[g(P, r, 'wZQU')] || '?', nacId: nac, nac: NAT[nac] || '', contrato: g(P, r, 'qvmK') };
+      return { id, nm: [g(P, r, 'tHlO'), g(P, r, 'QCfa'), g(P, r, 'Vqpv'), g(P, r, 'HDYx')], ovr: g(P, r, 'UERs'), pot: g(P, r, 'mpuH'), idade: age, nasc: iso(b), pos: POS[g(P, r, 'wZQU')] || '?', pos2: pos2(r), nacId: nac, nac: NAT[nac] || '', contrato: g(P, r, 'qvmK') };
     };
     const links = rows(G.RrqT, ['mCXg', 'ykFq', 'JFiY', 'vjla']); for (const l of links) l.ykFq = PID(l.ykFq);
-    const squad = links.filter(l => l.mCXg + 1 === clubId).map(l => Object.assign(player(l.ykFq) || { id: l.ykFq }, {
+    const squad = links.filter(l => TID(l.mCXg) === clubId).map(l => Object.assign(player(l.ykFq) || { id: l.ykFq }, {
       camisa: l.JFiY + 1, escalacao: POS[l.vjla] || '', titular: l.vjla < 28, salario: wage[l.ykFq] || null
     })).sort((a, b) => b.ovr - a.ovr);
 
     // Banco completo para o scouting (clube de cada jogador)
     const clubOf = new Map();
-    for (const l of links) { const t = l.mCXg + 1; if (isClub(t) && !clubOf.has(l.ykFq)) clubOf.set(l.ykFq, t); }
+    for (const l of links) { const t = TID(l.mCXg); if (isClub(t) && !clubOf.has(l.ykFq)) clubOf.set(l.ykFq, t); }
     const pool = [];
     for (const [id, t] of clubOf) { if (t === clubId) continue; const p = player(id); if (p) { p.time = teams[t]?.nome || ''; p.liga = teams[t]?.liga || ''; pool.push(p); } }
 
@@ -143,7 +147,7 @@
     const ymd = x => { const s = String(x); return s.length >= 8 ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : ''; };
     const transfers = !C ? [] : rows(C.QWbR, ['ykFq', 'gtzA', 'mCXg', 'bmPU', 'vHhZ']).map(x => { x.ykFq = PID(x.ykFq);
       const p = player(x.ykFq);
-      return { jogadorId: x.ykFq, para: teams[x.gtzA + 1]?.nome || '', de: teams[x.mCXg + 1]?.nome || '', paraId: x.gtzA + 1, deId: x.mCXg + 1, valor: x.bmPU, data: ymd(x.vHhZ), pos: p?.pos || '', ovr: p?.ovr || null, idade: p?.idade || null };
+      return { jogadorId: x.ykFq, para: teams[TID(x.gtzA)]?.nome || '', de: teams[TID(x.mCXg)]?.nome || '', paraId: TID(x.gtzA), deId: TID(x.mCXg), valor: x.bmPU, data: ymd(x.vHhZ), pos: p?.pos || '', ovr: p?.ovr || null, idade: p?.idade || null };
     }).sort((a, b) => b.data.localeCompare(a.data) || b.valor - a.valor);
 
     // Nomes editados (patches costumam guardar aqui os jogadores novos): nome, sobrenome, apelido, camisa

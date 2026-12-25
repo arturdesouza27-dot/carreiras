@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -13,6 +13,8 @@ static class Atualizador
     static string estado = "ainda não verifiquei", notas = "";
     static int versaoNova = 0; static bool reiniciar = false, ocupado = false;
     static object trava = new object();
+
+    public static bool PrecisaReabrir { get { return reiniciar; } }
 
     public static int VersaoLocal()
     {

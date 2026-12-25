@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -84,11 +84,26 @@ class JanelaApp : Form
         Load += Iniciar;
     }
 
+    // fechar no X guarda o app na bandeja: ele continua lendo o save e os prints
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (e.CloseReason == CloseReason.UserClosing && Config.Bandeja && !Atualizador.PrecisaReabrir && Programa.Edge == null)
+        {
+            e.Cancel = true; Hide();
+            if (!Config.AvisouBandeja)
+            {
+                Config.AvisouBandeja = true; try { Config.Salvar(); } catch { }
+                Programa.UI.Aviso("", "O app continua aberto aqui na bandeja, lendo o save e os prints. Para fechar de vez: botão direito no ícone › Sair.", "");
+            }
+        }
+        base.OnFormClosing(e);
+    }
+
     async void Iniciar(object sender, EventArgs e)
     {
         try
         {
-            var op = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
+            var op = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows");
             op.Language = "pt-BR";
             var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Programa.Dados, "webview"), op);
             await wv.EnsureCoreWebView2Async(env);
