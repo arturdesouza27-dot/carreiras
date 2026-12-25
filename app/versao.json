@@ -1,11 +1,11 @@
 {
- "versao": 55,
- "notas": "Visual novo, parte 1: fundo e faixas com as cores do clube, seis abas no topo e a tela Hoje, com o próximo jogo na cor da competição e os passos do dia. Escolha das cores em Ajustes.",
+ "versao": 56,
+ "notas": "Elenco novo: prancheta em tela cheia e aba Jogadores com as habilidades de cada um. Jogos novo: calendário do mês, tabela, confrontos e resultados.",
  "arquivos": {
-  "index.html": "92c4bc849bfacfc900cfb2b764a2b4ed87ce2d06776c46780e7b519ab7d7ca01",
+  "index.html": "dabb32e3202981b7ddece80115dd3075c666fba3fb92301ed78e4c00a014989d",
   "nativo.js": "457c70292626625dd13a6a879e863e82393913e35b664e76964ec5f582e740ed",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
-  "save-parser.js": "a31ba07d9d0f961297f219d93dd80954bf08e51d7023386244dded2991930ebb",
+  "save-parser.js": "15892def8d8f71b3a1fc065414a6147ea51c5aee99ce032c0bc69b8676b22d6d",
   "fzstd.js": "505a947edf70b86ab2a480dac7d11dd06e4994ae1c2f24150b7c851aea57dbba",
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
  },

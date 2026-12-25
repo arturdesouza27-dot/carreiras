@@ -132,8 +132,19 @@
       const nac = g(P, r, 'enmm');
       return { id, nm: [g(P, r, 'tHlO'), g(P, r, 'QCfa'), g(P, r, 'Vqpv'), g(P, r, 'HDYx')], ovr: g(P, r, 'UERs'), pot: g(P, r, 'mpuH'), idade: age, nasc: iso(b), pos: POS[g(P, r, 'wZQU')] || '?', pos2: pos2(r), nacId: nac, nac: NAT[nac] || '', contrato: g(P, r, 'qvmK') };
     };
+    // habilidades (só do elenco): notas de 1 a 99 na ordem HAB, dribles e perna ruim de 1 a 5, estilos de jogo do EA FC em dois mapas de bits
+    const HAB = ['SPge', 'NrcP', 'xJZL', 'ohpV', 'CsBG', 'Dydz', 'AGsE', 'vObb', 'kerE', 'ZoOK', 'wGOH', 'VgKc', 'YFaA', 'nEbM', 'MgwU', 'RRQB', 'onkY', 'jlQJ', 'SJKz', 'CsyD', 'PhuM', 'wWzG', 'aReg', 'XjDq', 'nmgT', 'URGo', 'iTce', 'xrSG', 'GBGj', 'eYFI', 'yfhq', 'kqda'];
+    const habil = id => {
+      const r = pidx.get(id); if (r == null) return {};
+      const v = HAB.map(k => { const x = P.F[k] ? g(P, r, k) : 0; return x >= 1 && x <= 99 ? x : 0; });
+      if (v.filter(Boolean).length < 20) return {};
+      const e5 = k => { const x = P.F[k] ? g(P, r, k) + 1 : 0; return x >= 1 && x <= 5 ? x : 0; };
+      const o = { hab: v, dri: e5('BAPc'), pr: e5('aOBn') };
+      if (P.F.juxV && P.F.OjQY && fc) o.est = [g(P, r, 'juxV') >>> 0, g(P, r, 'OjQY') >>> 0];
+      return o;
+    };
     const links = rows(G.RrqT, ['mCXg', 'ykFq', 'JFiY', 'vjla']); for (const l of links) l.ykFq = PID(l.ykFq);
-    const squad = links.filter(l => TID(l.mCXg) === clubId).map(l => Object.assign(player(l.ykFq) || { id: l.ykFq }, {
+    const squad = links.filter(l => TID(l.mCXg) === clubId).map(l => Object.assign(player(l.ykFq) || { id: l.ykFq }, habil(l.ykFq), {
       camisa: l.JFiY + 1, escalacao: POS[l.vjla] || '', titular: l.vjla < 28, salario: wage[l.ykFq] || null
     })).sort((a, b) => b.ovr - a.ovr);
 
