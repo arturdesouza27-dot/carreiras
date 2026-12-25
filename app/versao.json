@@ -1,8 +1,8 @@
 {
- "versao": 58,
- "notas": "v58: telas novas de Mercado, Mídia e Clube; importe rostos, escudos e uniformes de uma pasta, com links de onde baixar; rostos do Football Manager ligados sozinhos ao FIFA",
+ "versao": 59,
+ "notas": "v59: menu de carreiras novo, com fundo de gramado, carreiras em abas e a faixa inteira nas cores do time; escudos e temporada corrigidos no menu",
  "arquivos": {
-  "index.html": "1a0f0bbc8fb80c5e0eefa4bddbf7b64dabee8fdf5883969295e5e3c4c5568a63",
+  "index.html": "ceef8441da4dde53423f79a50706b5867069e93fc7962b04e8194a6c20f41d94",
   "nativo.js": "457c70292626625dd13a6a879e863e82393913e35b664e76964ec5f582e740ed",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "4af079dad97f2c5b1aba91aaf36eb528f3dece46e842320e71b7bcd1846e2491",
