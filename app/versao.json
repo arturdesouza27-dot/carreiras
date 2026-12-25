@@ -1,18 +1,13 @@
 {
- "versao": 59,
- "notas": "v59: menu de carreiras novo, com fundo de gramado, carreiras em abas e a faixa inteira nas cores do time; escudos e temporada corrigidos no menu",
+ "versao": 60,
+ "notas": "v60: cara de jogo. Menu inicial em blocos, campo inclinado no Elenco, abertura do dia de jogo, setas e controle, sons, botão Início, print no F8 e fotos maiores para quem tem os pacotes no PC",
  "arquivos": {
-  "index.html": "ceef8441da4dde53423f79a50706b5867069e93fc7962b04e8194a6c20f41d94",
+  "index.html": "d648317692b98fc55956520343a85c0468e0d5b190cb064407946a5817fd7fb2",
   "nativo.js": "457c70292626625dd13a6a879e863e82393913e35b664e76964ec5f582e740ed",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "4af079dad97f2c5b1aba91aaf36eb528f3dece46e842320e71b7bcd1846e2491",
   "fzstd.js": "505a947edf70b86ab2a480dac7d11dd06e4994ae1c2f24150b7c851aea57dbba",
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35",
   "fm-ids.json": "d60f0fbe09d805b1afd8cfbfc561e8d621d975f395c76e516b7e7fd87b3fd12f"
- },
- "exe": {
-  "versao": 10,
-  "arquivo": "programa/Carreira FIFA.exe",
-  "sha256": "243d4ca501123fea978b952c5bdb310d33b079a18d84ad0686cbbb816d7a7b21"
  }
 }
