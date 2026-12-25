@@ -1,8 +1,8 @@
 {
- "versao": 53,
- "notas": "O app agora se chama Auxiliar de Carreira, com a logo AC",
+ "versao": 54,
+ "notas": "Nova logo AC com o gramado ao fundo",
  "arquivos": {
-  "index.html": "65c239373079bab0885c9679d01c044a8c9e72db37d18ee552fc618c73c2a033",
+  "index.html": "e3150cd349e6df3ca0d86f58701143b0fd1eee46076226a33211b788add2f5c7",
   "nativo.js": "457c70292626625dd13a6a879e863e82393913e35b664e76964ec5f582e740ed",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "a31ba07d9d0f961297f219d93dd80954bf08e51d7023386244dded2991930ebb",
@@ -10,8 +10,8 @@
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
  },
  "exe": {
-  "versao": 9,
+  "versao": 10,
   "arquivo": "programa/Carreira FIFA.exe",
-  "sha256": "8edd2d8ec607c727ac63b1dde35a24d33c8bce023d11b7b573edf0cf338e0ac6"
+  "sha256": "243d4ca501123fea978b952c5bdb310d33b079a18d84ad0686cbbb816d7a7b21"
  }
 }

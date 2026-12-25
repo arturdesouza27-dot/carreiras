@@ -19,11 +19,11 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Auxiliar de Carreira")]
 [assembly: System.Reflection.AssemblyProduct("Auxiliar de Carreira")]
-[assembly: System.Reflection.AssemblyVersion("9.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("10.0.0.0")]
 
 static class Programa
 {
-    public const int VERSAO_EXE = 9;
+    public const int VERSAO_EXE = 10;
     // Endereço da pasta pública com versao.json e os arquivos do app. Vazio = sem atualização.
     public static string UPDATE_URL = "https://raw.githubusercontent.com/arturdesouza27-dot/carreiras/main/app";
 
