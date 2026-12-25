@@ -1,13 +1,14 @@
 {
- "versao": 57,
- "notas": "EA FC 27: o calendário, a data, os resultados e a tabela agora vêm do save, sem print.",
+ "versao": 58,
+ "notas": "v58: telas novas de Mercado, Mídia e Clube; importe rostos, escudos e uniformes de uma pasta, com links de onde baixar; rostos do Football Manager ligados sozinhos ao FIFA",
  "arquivos": {
-  "index.html": "4cddfd5834560e326d281c28c8eb6c2f77000ed1b2a50bbe341ccf4f39e7962b",
+  "index.html": "1a0f0bbc8fb80c5e0eefa4bddbf7b64dabee8fdf5883969295e5e3c4c5568a63",
   "nativo.js": "457c70292626625dd13a6a879e863e82393913e35b664e76964ec5f582e740ed",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "4af079dad97f2c5b1aba91aaf36eb528f3dece46e842320e71b7bcd1846e2491",
   "fzstd.js": "505a947edf70b86ab2a480dac7d11dd06e4994ae1c2f24150b7c851aea57dbba",
-  "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
+  "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35",
+  "fm-ids.json": "d60f0fbe09d805b1afd8cfbfc561e8d621d975f395c76e516b7e7fd87b3fd12f"
  },
  "exe": {
   "versao": 10,
