@@ -117,6 +117,12 @@
       const mm = +mx.slice(4, 6); gameDate = mx ? `${mx.slice(0, 4)}-${String(mm >= 1 && mm <= 12 ? mm : 7).padStart(2, '0')}-01` : (opts.dataPadrao || '2016-07-01');
       for (const n of news) n.data = gameDate;
     }
+    // EA FC: a data de hoje da carreira é a 4ª data do bloco "mdlc" (início, virada, fim da temporada, hoje)
+    let dataSave = '';
+    if (fc) for (let i = 0; i < u.length - 28; i++) if (u[i] === 0x6d && u[i + 1] === 0x64 && u[i + 2] === 0x6c && u[i + 3] === 0x63 && u[i + 4] === 1) {
+      const D = [6, 11, 16, 21].map(k => v.getUint32(i + k, true)); if (!D.every(d => d >= 20200101 && d <= 20601231 && (d % 100) >= 1 && (d % 100) <= 31 && (d / 100 | 0) % 100 >= 1 && (d / 100 | 0) % 100 <= 12)) continue;
+      const s = String(D[3]); if (D[3] >= D[0] && D[3] <= D[2]) { dataSave = `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`; gameDate = dataSave; } break;
+    }
     const gd = new Date(gameDate + 'T00:00:00Z');
 
     // Jogadores
@@ -188,10 +194,10 @@
     const club = teams[clubId] || { id: clubId, nome: '?' };
     const liga = Object.values(teams).filter(t => t.id !== clubId && teamLeague[t.id] != null && teamLeague[t.id] === teamLeague[clubId]).map(t => ({ id: t.id, nome: t.nome, ovr: t.ovr, cores: t.cores }));
     return {
-      label, gameDate, temporada: (() => { const y = gd.getUTCFullYear() - (gd.getUTCMonth() < 6 ? 1 : 0); return `${y}/${String(y + 1).slice(2)}`; })(),
+      label, gameDate, dataSave, temporada: (() => { const y = gd.getUTCFullYear() - (gd.getUTCMonth() < 6 ? 1 : 0); return `${y}/${String(y + 1).slice(2)}`; })(),
       tecnico: [m.HdeP, m.rREd].filter(Boolean).join(' '),
       clube: club, liga, squad, news, transfers, pool, editados, fc, kits,
-      comps: (() => { try { return competicoes(u, teams, leagues, clubId); } catch (e) { return null; } })()
+      comps: (() => { try { return competicoes(u, teams, leagues, clubId, fc); } catch (e) { return null; } })()
     };
   }
 
@@ -201,39 +207,47 @@
   // jogos: registros de 21 bytes [n u16][01][competição u16][rodada][AAAAMMDD u32][HHMM u16][vaga casa u16][gols][x][vaga fora u16][gols][x]
   // vagas: registros de 21 bytes [vaga u16][01][grupo u16][time u32][pos][casa V E D GP GC][fora V E D GP GC][pontos]
   const COPAS = { 223: 'UEFA Champions League', 224: 'UEFA Europa League', 232: 'Supercopa da UEFA', 201: 'Copa da Inglaterra (FA Cup)', 202: 'Copa da Liga Inglesa', 203: 'EFL Trophy', 228: 'Community Shield', 204: 'Copa da França', 205: 'Copa da Liga Francesa', 233: 'Supercopa da França', 206: 'Copa da Alemanha', 230: 'Supercopa da Alemanha', 211: 'Copa da Itália', 210: 'Supercopa da Itália', 208: 'Copa do Rei', 225: 'Supercopa da Espanha', 212: 'Copa da Áustria', 213: 'Copa da Bélgica', 215: 'Copa da Dinamarca', 314: 'Copa da Holanda', 217: 'Copa da Noruega', 366: 'Copa da Polônia', 218: 'Taça de Portugal', 219: 'Copa da Escócia', 220: 'Copa da Suécia', 221: 'Copa da Suíça', 189: 'Copa da Turquia', 234: 'Copa dos EUA', 414: 'Playoff de acesso', 360: 'Playoff de acesso', 361: 'Playoff de acesso', 354: 'Playoff de acesso' };
-  function competicoes(u, teams, leagues, clubId) {
+  // EA FC (conferido no FC 27): os mesmos blocos, com a marca 01 antes do índice: nós de 49 bytes, jogos de 22 (com os pênaltis) e vagas de 23
+  const COPAS_FC = { 226: 'UEFA Conference League', 227: 'UEFA Champions League', 207: 'Supercopa da Alemanha', 210: 'Copa da Itália', 211: 'Supercopa da Itália' };
+  function competicoes(u, teams, leagues, clubId, fc) {
+    const I = fc ? 1 : 0, M = fc ? 0 : 2, RJ = fc ? 22 : 21, RV = fc ? 23 : 21; // posição do índice, da marca e tamanho dos registros
     const u16 = o => u[o] | u[o + 1] << 8, u32 = o => (u[o] | u[o + 1] << 8 | u[o + 2] << 16 | u[o + 3] << 24) >>> 0;
     // nós
-    let r0 = -1; for (let i = 0; i < u.length - 12; i++) if (u[i] === 0x46 && u[i + 1] === 0x49 && u[i + 2] === 0x46 && u[i + 3] === 0x41 && u[i + 4] === 0 && u[i + 5] === 0 && u[i + 6] === 0x46 && u[i + 9] === 0x41) { r0 = i - 6; break; }
-    if (r0 < 0 || u16(r0) !== 0) return null;
-    let L = 0; for (let k = 20; k < 120; k++) if (u16(r0 + k) === 1 && u[r0 + k + 2] === 1 && u16(r0 + k + 3) === 1) { L = k; break; }
+    const str = (a, b) => { let z = a; while (z < b && u[z]) z++; return String.fromCharCode(...u.subarray(a, z)); };
+    const Z = fc ? 3 : 2; let r0 = -1; for (let i = 8; i < u.length - 12; i++) if (u[i] === 0x46 && u[i + 1] === 0x49 && u[i + 2] === 0x46 && u[i + 3] === 0x41 && u[i + 4] === 0 && u[i + 5] === 0 && u[i + 4 + Z] === 0x46 && u[i + 7 + Z] === 0x41) { r0 = i - (fc ? 8 : 6); break; }
+    if (r0 < 0 || u16(r0 + I) !== 0) return null;
+    let L = 0; for (let k = 20; k < 120; k++) if (u16(r0 + k + I) === 1 && u[r0 + k + M] === 1 && u16(r0 + k + 3) === 1) { L = k; break; }
     if (!L) return null;
-    const nos = []; const str = (a, b) => { let z = a; while (z < b && u[z]) z++; return String.fromCharCode(...u.subarray(a, z)); };
-    for (let o = r0, k = 0; o + L <= u.length && u16(o) === k && u16(o + 3) === k; o += L, k++) nos.push({ nivel: u[o + 5], sigla: str(o + 6, o + 14), desc: str(o + 12, o + 46) });
+    const nos = [];
+    if (fc) for (let o = r0, k = 0; o + L <= u.length && u16(o + 1) === k && u[o] <= 1; o += L, k++) nos.push({ nivel: u[o + 5], sigla: str(o + 8, o + 15), desc: str(o + 15, o + 47) });
+    else for (let o = r0, k = 0; o + L <= u.length && u16(o) === k && u16(o + 3) === k; o += L, k++) nos.push({ nivel: u[o + 5], sigla: str(o + 6, o + 14), desc: str(o + 12, o + 46) });
     const fimNos = r0 + nos.length * L;
     const compDe = []; { let atual = -1; nos.forEach((n, i) => { if (n.nivel === 3) atual = i; compDe[i] = n.nivel >= 3 ? atual : -1; }); }
     const nomeComp = i => { const n = nos[i]; if (!n) return ''; const s = n.sigla, a = /^C(\d+)$/.exec(s);
       if (LIGA[i]) return LIGA[i];
-      if (a) { const id = +a[1]; if (COPAS[id]) return COPAS[id]; if (id === 900) return 'Amistoso'; if (id >= 940) return 'Torneio de pré-temporada'; return 'Copa'; }
+      if (a) { const id = +a[1]; if (fc && id >= 900 && id < 940) return 'Amistoso'; if (fc && COPAS_FC[id]) return COPAS_FC[id]; if (COPAS[id]) return COPAS[id]; if (id === 900) return 'Amistoso'; if (id >= 940) return 'Torneio de pré-temporada'; return 'Copa'; }
       if (/invitational|pst_/i.test(n.desc)) return 'Torneio de pré-temporada'; return n.desc.replace(/^.*Name_/, '') || s; };
-    // corrida de registros de 21 bytes com índice crescente
-    const corrida = (de, ok) => { for (let p = de; p < u.length - 21 * 60; p++) { if (u16(p) !== 0 || u16(p + 21) !== 1 || u16(p + 42) !== 2 || u16(p + 21 * 50) !== 50 || !ok(p)) continue; let n = 0; while (p + 21 * (n + 1) <= u.length && u16(p + 21 * n) === (n & 0xffff)) n++; return { p, n }; } return null; };
-    const fx = corrida(fimNos, p => { for (let k = 0; k < 60; k++) { const d = u32(p + 21 * k + 6); if (d >= 19900101 && d <= 20601231) return true; } return false; });
+    // corrida de registros de tamanho fixo com índice crescente
+    const corrida = (de, R, ok) => { for (let p = de; p < u.length - R * 60; p++) { const q = p + I; if (u16(q) !== 0 || u16(q + R) !== 1 || u16(q + 2 * R) !== 2 || u16(q + R * 50) !== 50 || !ok(p)) continue; let n = 0; while (p + R * (n + 1) <= u.length && u16(q + R * n) === (n & 0xffff)) n++; return { p, n }; } return null; };
+    const fx = corrida(fimNos, RJ, p => { if (fc && u[p] > 1) return false; for (let k = 0; k < (fc ? 3000 : 60) && p + RJ * k + 10 < u.length; k++) { const d = u32(p + RJ * k + 6); if (d >= 19900101 && d <= 20601231) return true; } return false; });
     if (!fx) return null;
-    const vg = corrida(fx.p + 21 * fx.n, p => u[p + 2] <= 1);
+    const vg = corrida(fx.p + RJ * fx.n, RV, p => u[p + M] <= 1);
     const vaga = {}, tab = {};
-    if (vg) for (let k = 0; k < vg.n; k++) { const o = vg.p + 21 * k; if (u[o + 2] !== 1) continue; const tid = u32(o + 5); if (tid > 5e6) continue;
+    if (vg) for (let k = 0; k < vg.n; k++) { const o = vg.p + RV * k; if (u[o + M] !== 1) continue; const tid = u32(o + 5); if (tid > 5e6) continue;
       const grp = u16(o + 3); vaga[k] = tid; const b = o + 10;
       (tab[grp] = tab[grp] || []).push({ id: tid, j: u[b] + u[b + 1] + u[b + 2] + u[b + 5] + u[b + 6] + u[b + 7], v: u[b] + u[b + 5], e: u[b + 1] + u[b + 6], d: u[b + 2] + u[b + 7], gp: u[b + 3] + u[b + 8], gc: u[b + 4] + u[b + 9], pts: u[b + 10] }); }
     // liga = competição com um grupo só, de 8 times ou mais; o nome vem da liga dos times
     const LIGA = {}; { const gpc = {}; for (const g of Object.keys(tab)) { const c = compDe[g]; if (c >= 0) (gpc[c] = gpc[c] || []).push(g); }
       for (const [c, gs] of Object.entries(gpc)) if (gs.length === 1 && tab[gs[0]].length >= 8) { const cnt = {}; for (const t of tab[gs[0]]) { const l = teams[t.id]?.liga; if (l) cnt[l] = (cnt[l] || 0) + 1; } const best = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0]; LIGA[c] = best && best[1] >= tab[gs[0]].length / 2 ? best[0] : 'Liga'; } }
+    // EA FC: copa e torneio com fase de liga (Champions) também têm grupo único; não são campeonato
+    if (fc) for (const c of Object.keys(LIGA)) { const m = /^C(\d+)$/.exec(nos[c].sigla); if (LIGA[c] === 'Liga' || (m && (+m[1] >= 900 || COPAS[m[1]] || COPAS_FC[m[1]]))) delete LIGA[c]; }
     const ehLiga = i => !!LIGA[i];
     const jogos = [], porComp = {};
-    for (let k = 0; k < fx.n; k++) { const o = fx.p + 21 * k; if (u[o + 2] !== 1) continue; const comp = u16(o + 3); if (comp === 0xffff) continue;
+    for (let k = 0; k < fx.n; k++) { const o = fx.p + RJ * k; if (u[o + M] !== 1) continue; const comp = u16(o + 3); if (comp === 0xffff) continue;
       const d = u32(o + 6); if (d < 19900101 || d > 20601231) continue; const hm = u16(o + 10), h = vaga[u16(o + 12)], a = vaga[u16(o + 16)]; if (h == null || a == null) continue;
       const gh = u[o + 14], ga = u[o + 18], c = compDe[comp] >= 0 ? compDe[comp] : comp;
       const j = { data: `${String(d).slice(0, 4)}-${String(d).slice(4, 6)}-${String(d).slice(6, 8)}`, hora: hm ? `${String(Math.floor(hm / 100)).padStart(2, '0')}:${String(hm % 100).padStart(2, '0')}` : '', comp: nomeComp(c), compId: c, rodada: u[o + 5], casaId: h, foraId: a, casa: teams[h]?.nome || '', fora: teams[a]?.nome || '', gc: gh === 255 ? null : gh, gf: ga === 255 ? null : ga };
+      if (fc && u[o + 15] !== 255 && u[o + 19] !== 255) { j.pc = u[o + 15]; j.pf = u[o + 19]; }
       (porComp[c] = porComp[c] || []).push(j); if (h === clubId || a === clubId) jogos.push(j); }
     jogos.sort((x, y) => (x.data + x.hora).localeCompare(y.data + y.hora));
     // campeões: competição com todos os jogos feitos
@@ -241,7 +255,7 @@
     for (const [c, js] of Object.entries(porComp)) { if (!js.length || js.some(j => j.gc == null)) continue; const nm = nomeComp(+c); if (/Amistoso/.test(nm)) continue;
       let w = null;
       if (ehLiga(+c)) { const gs = Object.keys(tab).filter(g => compDe[g] === +c); if (gs.length === 1) { const t = tab[gs[0]].slice().sort((x, y) => y.pts - x.pts || (y.gp - y.gc) - (x.gp - x.gc) || y.gp - x.gp)[0]; if (t && t.j) w = t.id; } }
-      else { const f = js.slice().sort((x, y) => (y.data + y.hora).localeCompare(x.data + x.hora))[0]; if (f.gc !== f.gf) w = f.gc > f.gf ? f.casaId : f.foraId; }
+      else { const f = js.slice().sort((x, y) => (y.data + y.hora).localeCompare(x.data + x.hora))[0]; if (f.gc !== f.gf) w = f.gc > f.gf ? f.casaId : f.foraId; else if (f.pc != null && f.pc !== f.pf) w = f.pc > f.pf ? f.casaId : f.foraId; }
       if (w) campeoes.push({ comp: nm, compId: +c, timeId: w, time: teams[w]?.nome || '', data: js.reduce((m, j) => j.data > m ? j.data : m, '') }); }
     // tabela da liga do clube
     let tabela = null; { const g = Object.keys(tab).find(g => ehLiga(compDe[g]) && tab[g].some(t => t.id === clubId)); if (g) tabela = { comp: nomeComp(compDe[g]), linhas: tab[g].slice().sort((x, y) => y.pts - x.pts || (y.gp - y.gc) - (x.gp - x.gc) || y.gp - x.gp).map(t => ({ ...t, nome: teams[t.id]?.nome || '' })) }; }

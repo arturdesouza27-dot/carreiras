@@ -1,11 +1,11 @@
 {
- "versao": 56,
- "notas": "Elenco novo: prancheta em tela cheia e aba Jogadores com as habilidades de cada um. Jogos novo: calendário do mês, tabela, confrontos e resultados.",
+ "versao": 57,
+ "notas": "EA FC 27: o calendário, a data, os resultados e a tabela agora vêm do save, sem print.",
  "arquivos": {
-  "index.html": "dabb32e3202981b7ddece80115dd3075c666fba3fb92301ed78e4c00a014989d",
+  "index.html": "4cddfd5834560e326d281c28c8eb6c2f77000ed1b2a50bbe341ccf4f39e7962b",
   "nativo.js": "457c70292626625dd13a6a879e863e82393913e35b664e76964ec5f582e740ed",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
-  "save-parser.js": "15892def8d8f71b3a1fc065414a6147ea51c5aee99ce032c0bc69b8676b22d6d",
+  "save-parser.js": "4af079dad97f2c5b1aba91aaf36eb528f3dece46e842320e71b7bcd1846e2491",
   "fzstd.js": "505a947edf70b86ab2a480dac7d11dd06e4994ae1c2f24150b7c851aea57dbba",
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35"
  },

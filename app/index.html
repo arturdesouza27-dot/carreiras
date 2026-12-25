@@ -1082,6 +1082,7 @@ button.d56>em{position:absolute;left:7px;top:4px;font-style:normal;font-size:14p
 .f56 img.op{height:100px;width:100px;border-radius:50%;object-fit:cover;margin-bottom:10px}.f56.g img.op{height:124px;width:124px;margin-bottom:12px}
 #v-grupo .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){#v-grupo .pgrid{grid-template-columns:1fr}}
 .cl56-m .chips{flex-wrap:wrap;overflow:visible;flex:none}.j1-56 .hj-c{white-space:normal;line-height:1.25;border-radius:14px}
+.cl56 img{filter:drop-shadow(0 0 1px rgba(255,255,255,.75)) drop-shadow(0 0 1px rgba(255,255,255,.5))}
 </style>
 </head>
 <body>
@@ -1758,8 +1759,8 @@ async function importSave(buf,auto){
   const r=FifaSave.parseSave(buf,{dataPadrao:isFC()?`${2000+jogoNum()-1}-07-01`:undefined});
   const prev=S.game;
   if(r.fc){
-    // EA FC: o save não guarda a data do calendário; mantém a que o app já sabia (prints) e o nome do técnico que você digitou
-    if(prev?.gameDate&&(prev.semSave||prev.clube?.id===r.clube.id)&&prev.gameDate>r.gameDate){r.gameDate=prev.gameDate;const y=+prev.gameDate.slice(0,4)-(+prev.gameDate.slice(5,7)<7?1:0);r.temporada=`${y}/${String(y+1).slice(2)}`}
+    // EA FC: sem a data do save, mantém a que o app já sabia (prints); mantém também o nome do técnico que você digitou
+    if(!r.dataSave&&prev?.gameDate&&(prev.semSave||prev.clube?.id===r.clube.id)&&prev.gameDate>r.gameDate){r.gameDate=prev.gameDate;const y=+prev.gameDate.slice(0,4)-(+prev.gameDate.slice(5,7)<7?1:0);r.temporada=`${y}/${String(y+1).slice(2)}`}
     if(prev?.semSave&&prev.tecnico)r.tecnico=prev.tecnico;
   }
   pool=r.pool;
@@ -2715,7 +2716,7 @@ function rJogo(){
   const sel=$('g-jogo');if(!sel.options.length)sel.innerHTML=JOGOS.map(j=>`<option>${j}</option>`).join('');
   if(document.activeElement!==sel)sel.value=jogo();
   const ok=lerSave();
-  if(isFC()){$('g-info').innerHTML='O app lê do save do EA FC o clube, a liga, o elenco (idade, posição, número e contrato), o técnico e o banco de jogadores para o scouting. A data e parte dos nomes não ficam no save: esses vêm dos <b>prints</b>. No modo automático, cada vez que o jogo salva, o app relê o save e procura o placar na tela.';}else
+  if(isFC()){$('g-info').innerHTML='O app lê do save do EA FC o clube, a liga, o elenco (idade, posição, número e contrato), o técnico, a data, o calendário com os resultados, a tabela e o banco de jogadores para o scouting. Os autores dos gols e parte dos nomes não ficam no save: esses vêm dos <b>prints</b>. No modo automático, cada vez que o jogo salva, o app relê o save e procura o placar na tela.';}else
   $('g-info').innerHTML=ok?'O app lê o save deste jogo: elenco, notícias, transferências e banco de jogadores para o scouting.':`O save do ${esc(jogo())} não é lido pelo app. Ele acompanha a carreira pelos <b>prints</b>: resultado, elenco, tabela e data. No modo automático, cada vez que o jogo salva, ele procura o placar na tela. O scouting usa a IA com jogadores reais, sem o banco do jogo.`;
   $('g-form').hidden=ok||!!S.game;$('i-savecard').hidden=false;
   {const d=fifaDirPadrao().replace(/^.*?\\(Documents|AppData)\\/,(m,x)=>x==='Documents'?'Documentos\\':'AppData\\');$('i-dir').textContent=d;const q=$('i-pre');if(q)q.textContent=saveDesc()}
@@ -5616,7 +5617,7 @@ function hoje55(){
   if(m.q==='depois')meio=`${selo55(c)}<div class="hj-x pl55">${fora?m.u.gc:m.u.gp} x ${fora?m.u.gp:m.u.gc}</div><div class="hj-s">${esc({V:'Vitória',E:'Empate',D:'Derrota'}[resOf(m.u)]||'')}${m.u.fonte==='save'?' · lido do save':''}</div>${btn}`;
   else if(m.q==='antes')meio=`${selo55(c)}<div class="hj-x">${esc(quando55(m.n))}</div><div class="hj-s">${m.n.data?fdate(m.n.data)+' · ':''}${fora?'Fora de casa':'Em casa'}${cl?' · '+esc(cl):''}</div>${btn}`;
   if(m.q!=='livre')campo=fora?ele+`<div>${meio}</div>`+eu:eu+`<div>${meio}</div>`+ele;
-  else campo=eu+`<div>${j?selo55(c):''}<div class="hj-x">${j?(m.dn!=null?`${m.dn} dias até o próximo jogo`:'Semana livre'):S.career.cal?.jogos?.length?'Temporada encerrada':'Sem calendário'}</div><div class="hj-s">${j?`${esc(quando55(j))}, ${fdate(j.data)} · ${fora?'fora':'em casa'}`:S.career.cal?.jogos?.length?'':isFC()?'O save do EA FC ainda não traz os jogos. Mande o print do calendário do jogo.':'Carregue o save ou mande o print do calendário.'}</div>${j||S.career.cal?.jogos?.length?btn:'<button class="go55" data-go="importar">Mandar o print</button>'}</div>`+(ele||'<div></div>');
+  else campo=eu+`<div>${j?selo55(c):''}<div class="hj-x">${j?(m.dn!=null?`${m.dn} dias até o próximo jogo`:'Semana livre'):S.career.cal?.jogos?.length?'Temporada encerrada':'Sem calendário'}</div><div class="hj-s">${j?`${esc(quando55(j))}, ${fdate(j.data)} · ${fora?'fora':'em casa'}`:S.career.cal?.jogos?.length?'':isFC()?'Salve a carreira no jogo para o app ler o calendário, ou mande o print.':'Carregue o save ou mande o print do calendário.'}</div>${j||S.career.cal?.jogos?.length?btn:'<button class="go55" data-go="importar">Mandar o print</button>'}</div>`+(ele||'<div></div>');
   const M=msgs().filter(x=>x.n).slice(0,5),tb=S.tabela?.linhas||[],mi=tb.findIndex(l=>isMe(l.time)),ini=Math.max(0,Math.min((mi<0?0:mi)-2,tb.length-5));
   const U=ult55().slice(0,5),auto=typeof AUTO!=='undefined'&&AUTO.run,u0=sorted('matches')[0];
   return `<div class="hj"><div class="hj-p" style="${est55(c)}">${campo55(c)}<div class="hj-j">${campo}</div></div>
@@ -5735,7 +5736,7 @@ document.addEventListener('click',e=>{
 // foto com fundo próprio (sem recorte): vira círculo para não parecer um quadrado colado no card
 document.addEventListener('load',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.closest('.f56'))return;try{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(i,0,0,8,8);if(x.getImageData(0,0,1,1).data[3]>200)i.classList.add('op')}catch(err){}},true);
 document.addEventListener('change',e=>{if(e.target.id==='o56'){JG56.ord=e.target.value;rJogadores();$('jg-box').querySelector('.jg56-g').scrollTop=0;$('o56').focus()}});
-// Carreiras gravadas antes da v56 não têm as habilidades: lê o mesmo save só para completar o elenco, sem mexer em mais nada
+// Carreiras gravadas por versões antigas não têm as habilidades (v56) nem o calendário do EA FC (v57): lê o mesmo save só para completar isso, sem mexer em mais nada
 async function lerHab(btn){
   if(lerHab.b)return;if(!DK){if(btn)toast('Isso funciona no programa do PC. Aqui, carregue o save em Ajustes.',6000);return}
   lerHab.b=true;const g=S.game,tx=btn?.textContent;if(btn){btn.disabled=true;btn.textContent='Lendo o save…'}
@@ -5747,15 +5748,18 @@ async function lerHab(btn){
       if(S.game!==g)return;
       if(r.clube.id!==g.clube?.id)msg=`O save mais novo é do ${r.clube.nome}, não do ${club()}. Escolha o arquivo certo em Ajustes.`;
       else{const M=new Map(r.squad.map(p=>[p.id,p]));let n=0;for(const p of g.squad){const x=M.get(p.id);if(x?.hab){p.hab=x.hab;p.dri=x.dri;p.pr=x.pr;if(x.est)p.est=x.est;n++}}
+        if(r.fc&&r.comps?.jogos?.length&&S.career.cal?.fonte!=='save'){if(r.dataSave&&!(g.gameDate>r.dataSave)){g.gameDate=r.dataSave;g.temporada=r.temporada}
+          await saveDoc('game');await aplicaComps(r.comps,r,'');if(!btn)notify(`${r.comps.jogos.length} jogos lidos do save.`,'#calendario');render()}
         if(n){await saveDoc('game');msg=`Habilidades de ${n} jogadores lidas do save.`}else msg='Esse save não trouxe as habilidades dos jogadores.'}}
   }catch(e){console.warn('habilidades',e);msg='Não consegui ler o save: '+e.message}
   finally{lerHab.b=false;if(btn){btn.disabled=false;btn.textContent=tx}}
   if(btn)toast(msg,7000);if(curView()==='jogadores')rJogadores();
 }
+const falta56=g=>!g.squad.some(p=>p.hab)||(isFC()&&S.career?.cal?.fonte!=='save');
 function lerHabAuto(){
   const g=S.game,k=(S.career?.criada||'')+'|'+(g?.clube?.id||'');
-  if(!DK||!g?.squad?.length||g.semSave||g.squad.some(p=>p.hab)||!(lerSave()||isFC())||lerHabAuto.k===k)return;
-  lerHabAuto.k=k;setTimeout(()=>{if(!saveBusy&&S.game===g&&!g.squad.some(p=>p.hab))lerHab()},6000);
+  if(!DK||!g?.squad?.length||g.semSave||!falta56(g)||!(lerSave()||isFC())||lerHabAuto.k===k)return;
+  lerHabAuto.k=k;setTimeout(()=>{if(!saveBusy&&S.game===g&&falta56(g))lerHab()},6000);
 }
 
 /* ---------- calendário do mês ---------- */
@@ -5788,7 +5792,7 @@ rCalendario=function(){
     lado=`<div class="j1-56" style="${est55(c)}">${campo55(c)}<div><div class="es">${fora?ele:eu}<div>${m?`<span class="pl">${fora?m.gc:m.gp} x ${fora?m.gp:m.gc}</span>`:selo55(c)}</div>${fora?eu:ele}</div>
     <div class="tt">${esc(fora?s.adv+' x '+club():club()+' x '+s.adv)}</div><div>${s.data?`${DIA55[new Date(s.data+'T12:00:00Z').getUTCDay()]}, ${fdate(s.data)}`:'Data a definir'}${s.hora?', '+esc(s.hora):''}</div><div>${esc(nomeComp(s.comp))} · ${fora?'fora de casa':'em casa'}${cl?' · '+esc(cl):''}</div>${m?.aut?`<div style="margin-top:6px">${esc(m.aut)}</div>`:s.feito&&!m?'<div style="margin-top:6px">Sem resultado registrado</div>':''}
     <div class="bt56">${s.feito?(m?'':'<button class="pri" data-go="importar">Registrar resultado</button>'):`<button class="pri" data-pv56="${esc(s.adv)}">Ver prévia</button>`}<button class="ghost" data-cf56="${esc(s.adv)}">Confronto</button></div></div></div>`}
-  else lado=`<div class="cx56"><h3>${calF?'Nenhum jogo nessa competição':'Sem calendário ainda'}</h3><p style="margin:6px 0 12px">${isFC()?'O save do EA FC ainda não traz os jogos. Mande o print da tela de calendário e eles aparecem aqui.':'Os jogos vêm do save. Carregue o save ou mande o print da tela de calendário.'}</p><button class="pri" data-go="importar">Mandar o print</button></div>`;
+  else lado=`<div class="cx56"><h3>${calF?'Nenhum jogo nessa competição':'Sem calendário ainda'}</h3><p style="margin:6px 0 12px">${isFC()?'Os jogos vêm do save da carreira. Salve a carreira no jogo e eles aparecem aqui. Se não vierem, mande o print da tela de calendário.':'Os jogos vêm do save. Carregue o save ou mande o print da tela de calendário.'}</p><button class="pri" data-go="importar">Mandar o print</button></div>`;
   box.innerHTML=`<div class="cl56"><div class="cx56 cl56-m"><div class="cl56-h"><h2>${MES56[am-1]} ${ay}</h2><button class="ghost" data-mv56="-1" ${C56.m<=mi?'disabled':''} aria-label="Mês anterior">‹</button><button class="ghost" data-mv56="1" ${C56.m>=ma?'disabled':''} aria-label="Próximo mês">›</button>${prox?'<button class="ghost" data-mv56="0">Próximo jogo</button>':''}<button class="ghost" data-go="importar">Registrar resultado</button><span class="lbl" style="margin-left:auto">${T.length?`${T.length} jogos, ${T.filter(j=>j.feito).length} feitos${fonte==='save'?' · lido do save':fonte==='print'?' · dos prints':fonte==='ia'?' · montado pela IA':''}`:''}</span></div>
   ${comps.length>1?`<div class="chips" style="padding:0;margin:0">${['',...comps].map(c=>`<button aria-pressed="${c===calF}" data-fc56="${esc(c)}">${esc(c?nomeComp(c):'Todas')}</button>`).join('')}</div>`:''}
   <div class="g56">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<span>${d}</span>`).join('')}${'<div></div>'.repeat(v0)}${Array.from({length:n},(_,i)=>cel(i+1)).join('')}</div></div>
