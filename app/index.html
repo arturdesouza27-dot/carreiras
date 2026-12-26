@@ -6648,6 +6648,33 @@ rSala=function(){
   <section class="bl63 c363 hi63"><div class="cb63"><h2>História do clube</h2></div><p>Origem, região e rivalidades</p><button type="button" class="bt63" data-go="clube">Conhecer</button>${esc63(me,club())}</section></div>`;
   luz63(el);
 };
+/* ===================== v64: carreira sem FIFA dentro do menu (as telas dela ficam em jogo.html) ===================== */
+const SF64={L:[],sel:'',ap:''},tem64=()=>!!window.NATIVO?.api;
+async function le64(){if(!tem64())return;try{const r=await NATIVO.api('db/get',{path:'semfifa/indice'});SF64.L=r.exists?JSON.parse(r.data.t):[]}catch(e){console.error(e);SF64.L=[]}SF64.L.sort((a,b)=>b.ult-a.ult)}
+const vai64=id=>{try{sessionStorage.setItem('acNT',JSON.stringify([window.__NT,window.__NV,window.__NEXE]))}catch(e){}location.href='jogo.html'+(id?'#'+encodeURIComponent(id):'')};
+const ini64=(x,c)=>x.esc?`<img class="${c}" src="${esc(x.esc)}" alt="">`:`<span class="mv60">${esc((x.clube||'?').slice(0,2).toUpperCase())}</span>`;
+{const _d=desenhaMenu;desenhaMenu=function(){
+  _d.apply(this,arguments);const el=$('cm-menu');if(!el||!tem64())return;const ab=el.querySelector('.ab60'),nv=ab?.querySelector('.nv');if(!ab||!nv)return;
+  const x=SF64.L.find(y=>y.id===SF64.sel);
+  nv.insertAdjacentHTML('beforebegin',SF64.L.map(y=>`<button data-sf64="${esc(y.id)}" aria-pressed="${y===x}" style="${y===x?est60(y.pal):''}">${ini64(y,'')}<span><b>${esc(y.clube)}</b><small>Sem FIFA · ${esc(y.temp)}</small></span></button>`).join(''));
+  const g=el.querySelector('.gj60');if(g)g.insertAdjacentHTML('afterbegin','<button type="button" data-sf64-nova aria-pressed="false" style="--c:#27692f"><b>Sem FIFA</b><small>Jogue aqui mesmo, 2027</small></button>');
+  if(!x)return;ab.querySelectorAll('button:not([data-sf64])').forEach(b=>{b.setAttribute('aria-pressed','false');b.removeAttribute('style')});
+  const s=el.querySelector('.bd60'),p=x.prox,n=[['v','vitória','vitórias'],['e','empate','empates'],['d','derrota','derrotas'],['t','título','títulos']];s.style.cssText=est60(x.pal);
+  s.innerHTML=`<div class="bi60"><svg class="li60" viewBox="0 0 640 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M430 0H520L380 420H290Z"/><path d="M572 0H700L560 420H432Z"/></svg><div class="fx60"><div class="cr60">${ini64(x,'cr46')}</div><div class="tx60"><span class="jg60">Sem FIFA</span><h2 id="m46-t">${esc(x.clube)}</h2><p>${esc(x.tec)} · temporada ${esc(x.temp)} · ${esc(x.liga)}</p>
+  ${p?`<div class="px60">${p.esc?`<img src="${esc(p.esc)}" alt="">`:''}<span><small>Próximo jogo, ${esc(p.data)}</small><b>${esc(p.adv)}, ${esc(p.onde)}</b></span></div>`:''}
+  <div class="bt60">${SF64.ap===x.id?`<p style="flex-basis:100%"><b>Apagar esta carreira? Não dá para recuperar depois.</b></p><button class="pr60" data-sf64-nao>Voltar</button><button class="sc60" data-sf64-sim="${esc(x.id)}">Apagar</button>`:`<button class="pr60" data-sf64-abre="${esc(x.id)}">Continuar carreira</button><button class="sc60" data-sf64-del="${esc(x.id)}" aria-label="Apagar a carreira ${esc(x.clube)}">Apagar</button>`}</div><p class="ul60">Aberta em ${esc(fData(x.ult))}</p></div>
+  <div class="nu60">${n.map(a=>`<span><b>${x[a[0]]}</b>${x[a[0]]===1?a[1]:a[2]}</span>`).join('')}</div></div></div>`;
+  ab.querySelector(`[data-sf64="${CSS.escape(x.id)}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'})}}
+document.addEventListener('click',e=>{const m=e.target.closest?.('#cm-menu');if(!m)return;const q=s=>e.target.closest(s),b=q('[data-sf64]');
+  if(b){SF64.sel=b.dataset.sf64;SF64.ap='';M46.aba='continuar';desenhaMenu();$('cm-menu').querySelector('.ab60 [aria-pressed=true]')?.focus();return}
+  if(q('[data-m60],[data-m46-aba]')){SF64.sel='';SF64.ap='';return}
+  if(q('[data-sf64-nova]')){vai64('');return}if(q('[data-sf64-abre]')){vai64(q('[data-sf64-abre]').dataset.sf64Abre);return}
+  if(q('[data-sf64-del]')){SF64.ap=q('[data-sf64-del]').dataset.sf64Del;desenhaMenu();return}if(q('[data-sf64-nao]')){SF64.ap='';desenhaMenu();return}
+  const s=q('[data-sf64-sim]');if(s){const id=s.dataset.sf64Sim;SF64.L=SF64.L.filter(y=>y.id!==id);SF64.sel=SF64.ap='';NATIVO.api('db/del',{path:'semfifa/c-'+id}).then(()=>NATIVO.api('db/set',{path:'semfifa/indice',data:{t:JSON.stringify(SF64.L)}})).catch(console.error);desenhaMenu()}},true);
+{const _a=abreMenu;abreMenu=async function(){await le64();if(!SF64.L.some(x=>x.id===SF64.sel))SF64.sel='';return _a.apply(this,arguments)}}
+/* quem volta da carreira sem FIFA cai no menu, com ela selecionada */
+if(tem64())(async()=>{let v=null;try{v=sessionStorage.getItem('acMenu');sessionStorage.removeItem('acMenu')}catch(e){}await le64();for(let i=0;i<150&&!REG;i++)await new Promise(r=>setTimeout(r,100));const m=$('cm-menu');
+  if(v&&REG){await new Promise(r=>setTimeout(r,300));SF64.sel=SF64.L[0]?.id||'';await abreMenu()}else if(m&&!m.hidden)desenhaMenu()})();
 window.__t45={v62:{dj:()=>diaJogo62(),forms:()=>Object.keys(FORMS),form:f=>mudaForm(f),anda:anda62,pool:x=>{if(x)pool=x;return pool},prox:()=>proximos(1)[0],mom:()=>momento55()},m60:{M:()=>M46,R:()=>REG,abre:p=>abreMenu(p),des:()=>desenhaMenu(),res:()=>resumos46},i59:{I:()=>I59,sel:f=>pasta59sel(f),usa:()=>guarda59(),era:()=>era59(),foto:i=>fotoOf(i),esc:i=>crestOf(i),kit:i=>kitsOf(i),im:(k,i)=>im59(k,i)},cwd:(n,f)=>clubeWDcache(n,f),wdn:()=>WDN,alvM:()=>alvosMercado(),nwd:a=>nomesWD(a,false),pool:()=>pool,nb:id=>nameById(id),PN:()=>PN,ocr:b=>readShotOCR(b),txt:(k,c)=>txtPadrao(k,c),ctx:p=>ctxPadrao(p),exp:()=>exportaCarreira(),imp:f=>importaCarreira(f)};
 addEventListener('hashchange',route);route();
 window.__app={S,applyShot,fillById,ensureNames,render:()=>render(),saveDoc};

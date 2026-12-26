@@ -1,13 +1,16 @@
 {
- "versao": 61,
- "notas": "v61: Jogos, Mercado, Mídia e Clube com cara de jogo; amistoso da pré-temporada aparece no calendário; estante com os títulos reais do clube",
+ "versao": 62,
+ "notas": "v62: novo modo Sem FIFA: escolha um clube e jogue a carreira no próprio app, com ligas, copas, mercado e base. Dá para voltar em todas as telas e sair de um jogo começado.",
  "arquivos": {
-  "index.html": "548f3db18318b9c6489e0a3f7f2514b4f6940463889885d9cb93f2f26b465bcd",
+  "index.html": "ac24129132aea43a75b62ce9b343bf03a0790f68e84944c29dec58c5a4e359a4",
   "nativo.js": "457c70292626625dd13a6a879e863e82393913e35b664e76964ec5f582e740ed",
   "voz.html": "825b5593d50c74124cad0e2fb6ba6c0baed77f3b445b31d2f301bf99c98be552",
   "save-parser.js": "4af079dad97f2c5b1aba91aaf36eb528f3dece46e842320e71b7bcd1846e2491",
   "fzstd.js": "505a947edf70b86ab2a480dac7d11dd06e4994ae1c2f24150b7c851aea57dbba",
   "times.json": "472ff49a6039844efdc84aeef9e898a5ec839d6ada459065af85c6b76d5b1b35",
-  "fm-ids.json": "d60f0fbe09d805b1afd8cfbfc561e8d621d975f395c76e516b7e7fd87b3fd12f"
+  "fm-ids.json": "d60f0fbe09d805b1afd8cfbfc561e8d621d975f395c76e516b7e7fd87b3fd12f",
+  "jogo.html": "126a85f0edd19850bdf50210d27a4db13b35381308c69236b71f9db028aaefc7",
+  "jogo.js": "d08306bad213d5b6068f285b1619f8dc50df4af60536c1ff53fce28c4721759f",
+  "jogo-dados.json": "4f42ad19c9d0058e7013c872dbf57e498c47e09fe3f03ec84cd6e0b8b6c0a44e"
  }
 }
